@@ -1,0 +1,19 @@
+{
+ "summary": {
+  "errors": 777,
+  "warnings": 3,
+  "infos": 1
+ },
+ "byRule": {
+  "lint/nursery/useExplicitType": 437,
+  "lint/style/useNamingConvention": 182,
+  "lint/performance/noBarrelFile": 86,
+  "lint/nursery/noUnsafeTypeAssertion": 44,
+  "lint/nursery/noFloatingPromises": 13,
+  "lint/performance/noReExportAll": 10,
+  "suppressions/unused": 3,
+  "lint/a11y/noLabelWithoutControl": 3,
+  "lint/complexity/useMaxParams": 2,
+  "deserialize": 1
+ }
+}

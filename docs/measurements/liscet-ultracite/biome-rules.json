@@ -1,0 +1,6376 @@
+{
+ "a11y/noAccessKey": {
+  "recommended": true,
+  "severity": "error",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "a11y/noAmbiguousAnchorText": {
+  "recommended": true,
+  "severity": "error",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "a11y/noAriaHiddenOnFocusable": {
+  "recommended": true,
+  "severity": "error",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "a11y/noAriaUnsupportedElements": {
+  "recommended": true,
+  "severity": "error",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "a11y/noAutofocus": {
+  "recommended": true,
+  "severity": "error",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "a11y/noDistractingElements": {
+  "recommended": true,
+  "severity": "error",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "a11y/noHeaderScope": {
+  "recommended": true,
+  "severity": "error",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "a11y/noInteractiveElementToNoninteractiveRole": {
+  "recommended": true,
+  "severity": "error",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "a11y/noLabelWithoutControl": {
+  "recommended": true,
+  "severity": "error",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "a11y/noNoninteractiveElementInteractions": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "a11y/noNoninteractiveElementToInteractiveRole": {
+  "recommended": true,
+  "severity": "error",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "a11y/noNoninteractiveTabindex": {
+  "recommended": true,
+  "severity": "error",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "a11y/noPositiveTabindex": {
+  "recommended": true,
+  "severity": "error",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "a11y/noRedundantAlt": {
+  "recommended": true,
+  "severity": "error",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "a11y/noRedundantRoles": {
+  "recommended": true,
+  "severity": "error",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "a11y/noStaticElementInteractions": {
+  "recommended": true,
+  "severity": "error",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "a11y/noSvgWithoutTitle": {
+  "recommended": true,
+  "severity": "error",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "a11y/useAltText": {
+  "recommended": true,
+  "severity": "error",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "a11y/useAnchorContent": {
+  "recommended": true,
+  "severity": "error",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "a11y/useAriaActivedescendantWithTabindex": {
+  "recommended": true,
+  "severity": "error",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "a11y/useAriaPropsForRole": {
+  "recommended": true,
+  "severity": "error",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "a11y/useAriaPropsSupportedByRole": {
+  "recommended": true,
+  "severity": "error",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "a11y/useButtonType": {
+  "recommended": true,
+  "severity": "error",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "a11y/useFocusableInteractive": {
+  "recommended": true,
+  "severity": "error",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "a11y/useGenericFontNames": {
+  "recommended": true,
+  "severity": "error",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "a11y/useHeadingContent": {
+  "recommended": true,
+  "severity": "error",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "a11y/useHtmlLang": {
+  "recommended": true,
+  "severity": "error",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "a11y/useIframeTitle": {
+  "recommended": true,
+  "severity": "error",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "a11y/useKeyWithClickEvents": {
+  "recommended": true,
+  "severity": "error",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "a11y/useKeyWithMouseEvents": {
+  "recommended": true,
+  "severity": "error",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "a11y/useMediaCaption": {
+  "recommended": true,
+  "severity": "error",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "a11y/useSemanticElements": {
+  "recommended": true,
+  "severity": "error",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "a11y/useValidAnchor": {
+  "recommended": true,
+  "severity": "error",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "a11y/useValidAriaProps": {
+  "recommended": true,
+  "severity": "error",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "a11y/useValidAriaRole": {
+  "recommended": true,
+  "severity": "error",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "a11y/useValidAriaValues": {
+  "recommended": true,
+  "severity": "error",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "a11y/useValidAutocomplete": {
+  "recommended": true,
+  "severity": "error",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "a11y/useValidLang": {
+  "recommended": true,
+  "severity": "error",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "complexity/noAdjacentSpacesInRegex": {
+  "recommended": true,
+  "severity": "warn",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "complexity/noArguments": {
+  "recommended": true,
+  "severity": "warn",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "complexity/noBannedTypes": {
+  "recommended": true,
+  "severity": "warn",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "complexity/noCommaOperator": {
+  "recommended": true,
+  "severity": "warn",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "complexity/noDivRegex": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "complexity/noEmptyTypeParameters": {
+  "recommended": true,
+  "severity": "warn",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "complexity/noExcessiveCognitiveComplexity": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "complexity/noExcessiveLinesPerFunction": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "complexity/noExcessiveNestedCallbacks": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "complexity/noExcessiveNestedTestSuites": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [
+   "test"
+  ],
+  "domainRecommended": []
+ },
+ "complexity/noExcessiveSelectorClasses": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "complexity/noExtraBooleanCast": {
+  "recommended": true,
+  "severity": "info",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "complexity/noFlatMapIdentity": {
+  "recommended": true,
+  "severity": "info",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "complexity/noForEach": {
+  "recommended": false,
+  "severity": "warn",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "complexity/noImplicitCoercions": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "complexity/noImportantStyles": {
+  "recommended": true,
+  "severity": "warn",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "complexity/noPlaywrightUselessAwait": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [
+   "playwright"
+  ],
+  "domainRecommended": []
+ },
+ "complexity/noRedundantDefaultExport": {
+  "recommended": false,
+  "severity": "warn",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "complexity/noStaticOnlyClass": {
+  "recommended": true,
+  "severity": "warn",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "complexity/noThisInStatic": {
+  "recommended": true,
+  "severity": "warn",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "complexity/noUnnecessaryTemplateExpression": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "complexity/noUselessCatch": {
+  "recommended": true,
+  "severity": "info",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "complexity/noUselessCatchBinding": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "complexity/noUselessConstructor": {
+  "recommended": true,
+  "severity": "info",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "complexity/noUselessContinue": {
+  "recommended": true,
+  "severity": "info",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "complexity/noUselessEmptyExport": {
+  "recommended": true,
+  "severity": "info",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "complexity/noUselessEscapeInRegex": {
+  "recommended": true,
+  "severity": "info",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "complexity/noUselessFragments": {
+  "recommended": true,
+  "severity": "info",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "complexity/noUselessLabel": {
+  "recommended": true,
+  "severity": "info",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "complexity/noUselessLoneBlockStatements": {
+  "recommended": true,
+  "severity": "info",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "complexity/noUselessRename": {
+  "recommended": true,
+  "severity": "info",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "complexity/noUselessReturn": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "complexity/noUselessStringConcat": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "complexity/noUselessStringRaw": {
+  "recommended": true,
+  "severity": "info",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "complexity/noUselessSwitchCase": {
+  "recommended": true,
+  "severity": "info",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "complexity/noUselessTernary": {
+  "recommended": true,
+  "severity": "info",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "complexity/noUselessThisAlias": {
+  "recommended": true,
+  "severity": "info",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "complexity/noUselessTypeConstraint": {
+  "recommended": true,
+  "severity": "info",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "complexity/noUselessUndefined": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "complexity/noUselessUndefinedInitialization": {
+  "recommended": true,
+  "severity": "info",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "complexity/noVoid": {
+  "recommended": false,
+  "severity": "warn",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "complexity/useArrayFind": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [
+   "types"
+  ],
+  "domainRecommended": []
+ },
+ "complexity/useArraySome": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "complexity/useArrowFunction": {
+  "recommended": true,
+  "severity": "warn",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "complexity/useDateNow": {
+  "recommended": true,
+  "severity": "warn",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "complexity/useFlatMap": {
+  "recommended": true,
+  "severity": "info",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "complexity/useIndexOf": {
+  "recommended": true,
+  "severity": "info",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "complexity/useLiteralKeys": {
+  "recommended": true,
+  "severity": "info",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "complexity/useMathMinMax": {
+  "recommended": true,
+  "severity": "warn",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "complexity/useMaxParams": {
+  "recommended": false,
+  "severity": "warn",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "complexity/useNumericLiterals": {
+  "recommended": true,
+  "severity": "warn",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "complexity/useOptionalChain": {
+  "recommended": true,
+  "severity": "warn",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "complexity/useRegexLiterals": {
+  "recommended": true,
+  "severity": "warn",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "complexity/useRegexpTest": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "complexity/useSimpleNumberKeys": {
+  "recommended": true,
+  "severity": "warn",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "complexity/useSimplifiedLogicExpression": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "complexity/useWhile": {
+  "recommended": false,
+  "severity": "warn",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "correctness/noBeforeInteractiveScriptOutsideDocument": {
+  "recommended": false,
+  "severity": "error",
+  "domains": [
+   "next"
+  ],
+  "domainRecommended": []
+ },
+ "correctness/noChildrenProp": {
+  "recommended": false,
+  "severity": "error",
+  "domains": [
+   "react"
+  ],
+  "domainRecommended": [
+   "react"
+  ]
+ },
+ "correctness/noComponentHookFactories": {
+  "recommended": false,
+  "severity": "error",
+  "domains": [
+   "react"
+  ],
+  "domainRecommended": [
+   "react"
+  ]
+ },
+ "correctness/noConstAssign": {
+  "recommended": true,
+  "severity": "error",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "correctness/noConstantCondition": {
+  "recommended": true,
+  "severity": "error",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "correctness/noConstantMathMinMaxClamp": {
+  "recommended": true,
+  "severity": "error",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "correctness/noConstructorReturn": {
+  "recommended": true,
+  "severity": "error",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "correctness/noDuplicateArgumentNames": {
+  "recommended": true,
+  "severity": "error",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "correctness/noDuplicateAttributes": {
+  "recommended": true,
+  "severity": "error",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "correctness/noDuplicateEnumValueNames": {
+  "recommended": true,
+  "severity": "error",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "correctness/noDuplicateFieldDefinitionNames": {
+  "recommended": true,
+  "severity": "error",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "correctness/noDuplicateInputFieldNames": {
+  "recommended": true,
+  "severity": "error",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "correctness/noDuplicateVariableNames": {
+  "recommended": true,
+  "severity": "error",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "correctness/noEmptyCharacterClassInRegex": {
+  "recommended": true,
+  "severity": "error",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "correctness/noEmptyPattern": {
+  "recommended": true,
+  "severity": "error",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "correctness/noGlobalDirnameFilename": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "correctness/noGlobalObjectCalls": {
+  "recommended": true,
+  "severity": "error",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "correctness/noInnerDeclarations": {
+  "recommended": true,
+  "severity": "error",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "correctness/noInvalidBuiltinInstantiation": {
+  "recommended": true,
+  "severity": "error",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "correctness/noInvalidConstructorSuper": {
+  "recommended": true,
+  "severity": "error",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "correctness/noInvalidDirectionInLinearGradient": {
+  "recommended": true,
+  "severity": "error",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "correctness/noInvalidGridAreas": {
+  "recommended": true,
+  "severity": "error",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "correctness/noInvalidPositionAtImportRule": {
+  "recommended": true,
+  "severity": "error",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "correctness/noInvalidUseBeforeDeclaration": {
+  "recommended": true,
+  "severity": "error",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "correctness/noJsxNamespace": {
+  "recommended": false,
+  "severity": "error",
+  "domains": [
+   "react"
+  ],
+  "domainRecommended": [
+   "react"
+  ]
+ },
+ "correctness/noMissingVarFunction": {
+  "recommended": true,
+  "severity": "error",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "correctness/noNestedComponentDefinitions": {
+  "recommended": false,
+  "severity": "error",
+  "domains": [
+   "react"
+  ],
+  "domainRecommended": []
+ },
+ "correctness/noNextAsyncClientComponent": {
+  "recommended": false,
+  "severity": "error",
+  "domains": [
+   "next"
+  ],
+  "domainRecommended": []
+ },
+ "correctness/noNodejsModules": {
+  "recommended": false,
+  "severity": "warn",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "correctness/noNonoctalDecimalEscape": {
+  "recommended": true,
+  "severity": "error",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "correctness/noPlaywrightMissingAwait": {
+  "recommended": false,
+  "severity": "error",
+  "domains": [
+   "playwright"
+  ],
+  "domainRecommended": [
+   "playwright"
+  ]
+ },
+ "correctness/noPrecisionLoss": {
+  "recommended": true,
+  "severity": "error",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "correctness/noPrivateImports": {
+  "recommended": false,
+  "severity": "warn",
+  "domains": [
+   "project"
+  ],
+  "domainRecommended": [
+   "project"
+  ]
+ },
+ "correctness/noProcessGlobal": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "correctness/noQwikUseVisibleTask": {
+  "recommended": false,
+  "severity": "error",
+  "domains": [
+   "qwik"
+  ],
+  "domainRecommended": [
+   "qwik"
+  ]
+ },
+ "correctness/noReactNativeRawText": {
+  "recommended": false,
+  "severity": "error",
+  "domains": [
+   "reactNative"
+  ],
+  "domainRecommended": [
+   "reactNative"
+  ]
+ },
+ "correctness/noReactPropAssignments": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [
+   "react"
+  ],
+  "domainRecommended": []
+ },
+ "correctness/noRenderReturnValue": {
+  "recommended": false,
+  "severity": "error",
+  "domains": [
+   "react"
+  ],
+  "domainRecommended": [
+   "react"
+  ]
+ },
+ "correctness/noRestrictedElements": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "correctness/noSelfAssign": {
+  "recommended": true,
+  "severity": "error",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "correctness/noSetterReturn": {
+  "recommended": true,
+  "severity": "error",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "correctness/noSolidDestructuredProps": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [
+   "solid"
+  ],
+  "domainRecommended": []
+ },
+ "correctness/noStringCaseMismatch": {
+  "recommended": true,
+  "severity": "error",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "correctness/noSwitchDeclarations": {
+  "recommended": true,
+  "severity": "error",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "correctness/noUndeclaredDependencies": {
+  "recommended": false,
+  "severity": "error",
+  "domains": [
+   "project"
+  ],
+  "domainRecommended": []
+ },
+ "correctness/noUndeclaredVariables": {
+  "recommended": false,
+  "severity": "error",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "correctness/noUnknownFunction": {
+  "recommended": true,
+  "severity": "error",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "correctness/noUnknownMediaFeatureName": {
+  "recommended": true,
+  "severity": "error",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "correctness/noUnknownProperty": {
+  "recommended": true,
+  "severity": "error",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "correctness/noUnknownPseudoClass": {
+  "recommended": true,
+  "severity": "error",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "correctness/noUnknownPseudoElement": {
+  "recommended": true,
+  "severity": "error",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "correctness/noUnknownTypeSelector": {
+  "recommended": true,
+  "severity": "error",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "correctness/noUnknownUnit": {
+  "recommended": true,
+  "severity": "error",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "correctness/noUnmatchableAnbSelector": {
+  "recommended": true,
+  "severity": "error",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "correctness/noUnreachable": {
+  "recommended": true,
+  "severity": "error",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "correctness/noUnreachableSuper": {
+  "recommended": true,
+  "severity": "error",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "correctness/noUnresolvedImports": {
+  "recommended": false,
+  "severity": "error",
+  "domains": [
+   "project"
+  ],
+  "domainRecommended": []
+ },
+ "correctness/noUnsafeFinally": {
+  "recommended": true,
+  "severity": "error",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "correctness/noUnsafeOptionalChaining": {
+  "recommended": true,
+  "severity": "error",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "correctness/noUnusedFunctionParameters": {
+  "recommended": true,
+  "severity": "warn",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "correctness/noUnusedImports": {
+  "recommended": true,
+  "severity": "warn",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "correctness/noUnusedInstantiation": {
+  "recommended": false,
+  "severity": "error",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "correctness/noUnusedLabels": {
+  "recommended": true,
+  "severity": "warn",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "correctness/noUnusedPrivateClassMembers": {
+  "recommended": true,
+  "severity": "warn",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "correctness/noUnusedVariables": {
+  "recommended": true,
+  "severity": "warn",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "correctness/noVoidElementsWithChildren": {
+  "recommended": true,
+  "severity": "error",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "correctness/noVoidTypeReturn": {
+  "recommended": true,
+  "severity": "error",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "correctness/noVueDataObjectDeclaration": {
+  "recommended": false,
+  "severity": "error",
+  "domains": [
+   "vue"
+  ],
+  "domainRecommended": [
+   "vue"
+  ]
+ },
+ "correctness/noVueDuplicateKeys": {
+  "recommended": false,
+  "severity": "error",
+  "domains": [
+   "vue"
+  ],
+  "domainRecommended": [
+   "vue"
+  ]
+ },
+ "correctness/noVueImportCompilerMacros": {
+  "recommended": false,
+  "severity": "error",
+  "domains": [
+   "vue"
+  ],
+  "domainRecommended": [
+   "vue"
+  ]
+ },
+ "correctness/noVueRefAsOperand": {
+  "recommended": false,
+  "severity": "error",
+  "domains": [
+   "vue"
+  ],
+  "domainRecommended": [
+   "vue"
+  ]
+ },
+ "correctness/noVueReservedKeys": {
+  "recommended": false,
+  "severity": "error",
+  "domains": [
+   "vue"
+  ],
+  "domainRecommended": [
+   "vue"
+  ]
+ },
+ "correctness/noVueReservedProps": {
+  "recommended": false,
+  "severity": "error",
+  "domains": [
+   "vue"
+  ],
+  "domainRecommended": [
+   "vue"
+  ]
+ },
+ "correctness/noVueSetupPropsReactivityLoss": {
+  "recommended": false,
+  "severity": "error",
+  "domains": [
+   "vue"
+  ],
+  "domainRecommended": []
+ },
+ "correctness/noVueVIfWithVFor": {
+  "recommended": false,
+  "severity": "error",
+  "domains": [
+   "vue"
+  ],
+  "domainRecommended": [
+   "vue"
+  ]
+ },
+ "correctness/noVueVOnNumberValues": {
+  "recommended": false,
+  "severity": "error",
+  "domains": [
+   "vue"
+  ],
+  "domainRecommended": [
+   "vue"
+  ]
+ },
+ "correctness/useExhaustiveDependencies": {
+  "recommended": false,
+  "severity": "error",
+  "domains": [
+   "react",
+   "next"
+  ],
+  "domainRecommended": [
+   "react",
+   "next"
+  ]
+ },
+ "correctness/useGraphqlNamedOperations": {
+  "recommended": true,
+  "severity": "error",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "correctness/useHookAtTopLevel": {
+  "recommended": false,
+  "severity": "error",
+  "domains": [
+   "react",
+   "next"
+  ],
+  "domainRecommended": [
+   "react",
+   "next"
+  ]
+ },
+ "correctness/useImageSize": {
+  "recommended": false,
+  "severity": "error",
+  "domains": [
+   "qwik"
+  ],
+  "domainRecommended": [
+   "qwik"
+  ]
+ },
+ "correctness/useImportExtensions": {
+  "recommended": false,
+  "severity": "warn",
+  "domains": [
+   "project"
+  ],
+  "domainRecommended": []
+ },
+ "correctness/useInlineScriptId": {
+  "recommended": false,
+  "severity": "error",
+  "domains": [
+   "next"
+  ],
+  "domainRecommended": [
+   "next"
+  ]
+ },
+ "correctness/useIsNan": {
+  "recommended": true,
+  "severity": "error",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "correctness/useJsonImportAttributes": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [
+   "project"
+  ],
+  "domainRecommended": []
+ },
+ "correctness/useJsxKeyInIterable": {
+  "recommended": false,
+  "severity": "error",
+  "domains": [
+   "react",
+   "qwik"
+  ],
+  "domainRecommended": [
+   "react",
+   "qwik"
+  ]
+ },
+ "correctness/useLoneAnonymousOperation": {
+  "recommended": true,
+  "severity": "error",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "correctness/useParseIntRadix": {
+  "recommended": true,
+  "severity": "info",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "correctness/usePlaywrightValidDescribeCallback": {
+  "recommended": false,
+  "severity": "error",
+  "domains": [
+   "playwright"
+  ],
+  "domainRecommended": [
+   "playwright"
+  ]
+ },
+ "correctness/useQwikClasslist": {
+  "recommended": false,
+  "severity": "error",
+  "domains": [
+   "qwik"
+  ],
+  "domainRecommended": [
+   "qwik"
+  ]
+ },
+ "correctness/useQwikLoaderLocation": {
+  "recommended": false,
+  "severity": "error",
+  "domains": [
+   "qwik"
+  ],
+  "domainRecommended": [
+   "qwik"
+  ]
+ },
+ "correctness/useQwikMethodUsage": {
+  "recommended": false,
+  "severity": "error",
+  "domains": [
+   "qwik"
+  ],
+  "domainRecommended": [
+   "qwik"
+  ]
+ },
+ "correctness/useQwikValidLexicalScope": {
+  "recommended": false,
+  "severity": "error",
+  "domains": [
+   "qwik"
+  ],
+  "domainRecommended": [
+   "qwik"
+  ]
+ },
+ "correctness/useReactAsyncServerFunction": {
+  "recommended": false,
+  "severity": "error",
+  "domains": [
+   "react"
+  ],
+  "domainRecommended": [
+   "react"
+  ]
+ },
+ "correctness/useReactNativePlatformComponents": {
+  "recommended": false,
+  "severity": "error",
+  "domains": [
+   "reactNative"
+  ],
+  "domainRecommended": [
+   "reactNative"
+  ]
+ },
+ "correctness/useSingleJsDocAsterisk": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "correctness/useUniqueElementIds": {
+  "recommended": false,
+  "severity": "error",
+  "domains": [
+   "react"
+  ],
+  "domainRecommended": []
+ },
+ "correctness/useValidForDirection": {
+  "recommended": true,
+  "severity": "error",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "correctness/useValidTypeof": {
+  "recommended": true,
+  "severity": "error",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "correctness/useVueVForKey": {
+  "recommended": false,
+  "severity": "error",
+  "domains": [
+   "vue"
+  ],
+  "domainRecommended": [
+   "vue"
+  ]
+ },
+ "correctness/useVueValidTemplateRoot": {
+  "recommended": false,
+  "severity": "error",
+  "domains": [
+   "vue"
+  ],
+  "domainRecommended": [
+   "vue"
+  ]
+ },
+ "correctness/useVueValidVBind": {
+  "recommended": false,
+  "severity": "error",
+  "domains": [
+   "vue"
+  ],
+  "domainRecommended": [
+   "vue"
+  ]
+ },
+ "correctness/useVueValidVCloak": {
+  "recommended": false,
+  "severity": "error",
+  "domains": [
+   "vue"
+  ],
+  "domainRecommended": [
+   "vue"
+  ]
+ },
+ "correctness/useVueValidVElse": {
+  "recommended": false,
+  "severity": "error",
+  "domains": [
+   "vue"
+  ],
+  "domainRecommended": [
+   "vue"
+  ]
+ },
+ "correctness/useVueValidVElseIf": {
+  "recommended": false,
+  "severity": "error",
+  "domains": [
+   "vue"
+  ],
+  "domainRecommended": [
+   "vue"
+  ]
+ },
+ "correctness/useVueValidVFor": {
+  "recommended": false,
+  "severity": "error",
+  "domains": [
+   "vue"
+  ],
+  "domainRecommended": [
+   "vue"
+  ]
+ },
+ "correctness/useVueValidVHtml": {
+  "recommended": false,
+  "severity": "error",
+  "domains": [
+   "vue"
+  ],
+  "domainRecommended": [
+   "vue"
+  ]
+ },
+ "correctness/useVueValidVIf": {
+  "recommended": false,
+  "severity": "error",
+  "domains": [
+   "vue"
+  ],
+  "domainRecommended": [
+   "vue"
+  ]
+ },
+ "correctness/useVueValidVOn": {
+  "recommended": false,
+  "severity": "error",
+  "domains": [
+   "vue"
+  ],
+  "domainRecommended": [
+   "vue"
+  ]
+ },
+ "correctness/useVueValidVOnce": {
+  "recommended": false,
+  "severity": "error",
+  "domains": [
+   "vue"
+  ],
+  "domainRecommended": [
+   "vue"
+  ]
+ },
+ "correctness/useVueValidVPre": {
+  "recommended": false,
+  "severity": "error",
+  "domains": [
+   "vue"
+  ],
+  "domainRecommended": [
+   "vue"
+  ]
+ },
+ "correctness/useVueValidVText": {
+  "recommended": false,
+  "severity": "error",
+  "domains": [
+   "vue"
+  ],
+  "domainRecommended": [
+   "vue"
+  ]
+ },
+ "correctness/useYield": {
+  "recommended": true,
+  "severity": "error",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "nursery/noAccidentalBitwiseOperators": {
+  "recommended": true,
+  "severity": "warn",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "nursery/noAmd": {
+  "recommended": false,
+  "severity": "warn",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "nursery/noArgumentsCallerOrCallee": {
+  "recommended": true,
+  "severity": "warn",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "nursery/noArrayDelete": {
+  "recommended": false,
+  "severity": "error",
+  "domains": [
+   "types"
+  ],
+  "domainRecommended": [
+   "types"
+  ]
+ },
+ "nursery/noArrayForEach": {
+  "recommended": true,
+  "severity": "warn",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "nursery/noArrayMethodsOnArguments": {
+  "recommended": true,
+  "severity": "error",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "nursery/noArrayReduce": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "nursery/noArraySortForMinMax": {
+  "recommended": true,
+  "severity": "warn",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "nursery/noAstroComponentDefaultExport": {
+  "recommended": false,
+  "severity": "error",
+  "domains": [
+   "astro"
+  ],
+  "domainRecommended": [
+   "astro"
+  ]
+ },
+ "nursery/noAstroConflictingSetDirectives": {
+  "recommended": false,
+  "severity": "error",
+  "domains": [
+   "astro"
+  ],
+  "domainRecommended": [
+   "astro"
+  ]
+ },
+ "nursery/noAstroSetHtmlDirective": {
+  "recommended": false,
+  "severity": "error",
+  "domains": [
+   "astro"
+  ],
+  "domainRecommended": [
+   "astro"
+  ]
+ },
+ "nursery/noAsyncPromiseFinally": {
+  "recommended": true,
+  "severity": "warn",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "nursery/noAwaitInPromiseMethods": {
+  "recommended": true,
+  "severity": "warn",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "nursery/noBaseToString": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [
+   "types"
+  ],
+  "domainRecommended": []
+ },
+ "nursery/noBooleanSortComparator": {
+  "recommended": true,
+  "severity": "error",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "nursery/noBreakInNestedLoop": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "nursery/noBufferConstructor": {
+  "recommended": false,
+  "severity": "warn",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "nursery/noBunModules": {
+  "recommended": false,
+  "severity": "warn",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "nursery/noCanvasToImage": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "nursery/noChainedComparison": {
+  "recommended": true,
+  "severity": "error",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "nursery/noCollectionBracketAccess": {
+  "recommended": false,
+  "severity": "error",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "nursery/noConfusingArraySplice": {
+  "recommended": true,
+  "severity": "warn",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "nursery/noConsoleSpaces": {
+  "recommended": true,
+  "severity": "warn",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "nursery/noConstantComparisons": {
+  "recommended": true,
+  "severity": "error",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "nursery/noConvexCollectInQuery": {
+  "recommended": false,
+  "severity": "warn",
+  "domains": [
+   "convex"
+  ],
+  "domainRecommended": []
+ },
+ "nursery/noConvexDuplicateIndexes": {
+  "recommended": false,
+  "severity": "warn",
+  "domains": [
+   "convex"
+  ],
+  "domainRecommended": [
+   "convex"
+  ]
+ },
+ "nursery/noConvexOldRegisteredFunctionSyntax": {
+  "recommended": false,
+  "severity": "error",
+  "domains": [
+   "convex"
+  ],
+  "domainRecommended": [
+   "convex"
+  ]
+ },
+ "nursery/noConvexProcessEnv": {
+  "recommended": false,
+  "severity": "warn",
+  "domains": [
+   "convex"
+  ],
+  "domainRecommended": [
+   "convex"
+  ]
+ },
+ "nursery/noConvexQueryFilter": {
+  "recommended": false,
+  "severity": "warn",
+  "domains": [
+   "convex"
+  ],
+  "domainRecommended": [
+   "convex"
+  ]
+ },
+ "nursery/noConvexTimeOrRandomInQueries": {
+  "recommended": false,
+  "severity": "warn",
+  "domains": [
+   "convex"
+  ],
+  "domainRecommended": [
+   "convex"
+  ]
+ },
+ "nursery/noConvexTopOfHourCrons": {
+  "recommended": false,
+  "severity": "warn",
+  "domains": [
+   "convex"
+  ],
+  "domainRecommended": [
+   "convex"
+  ]
+ },
+ "nursery/noConvexWrongRuntimeImports": {
+  "recommended": false,
+  "severity": "warn",
+  "domains": [
+   "convex",
+   "project"
+  ],
+  "domainRecommended": []
+ },
+ "nursery/noDanglingUnderscore": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "nursery/noDisabledAttribute": {
+  "recommended": false,
+  "severity": "warn",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "nursery/noDoubleComparison": {
+  "recommended": true,
+  "severity": "warn",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "nursery/noDrizzleDbObjectInsideTransaction": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [
+   "drizzle"
+  ],
+  "domainRecommended": []
+ },
+ "nursery/noDuplicateExports": {
+  "recommended": false,
+  "severity": "error",
+  "domains": [
+   "project"
+  ],
+  "domainRecommended": [
+   "project"
+  ]
+ },
+ "nursery/noDuplicateIfBranches": {
+  "recommended": false,
+  "severity": "warn",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "nursery/noDuplicateMapKeys": {
+  "recommended": true,
+  "severity": "error",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "nursery/noDuplicateTypeConstituents": {
+  "recommended": true,
+  "severity": "warn",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "nursery/noDynamicDelete": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "nursery/noDynamicRequire": {
+  "recommended": false,
+  "severity": "warn",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "nursery/noEagerArrayMethodsInLoops": {
+  "recommended": true,
+  "severity": "warn",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "nursery/noErasingOperation": {
+  "recommended": true,
+  "severity": "error",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "nursery/noExcessiveNestedBlocks": {
+  "recommended": false,
+  "severity": "warn",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "nursery/noExcessiveSelectorComplexity": {
+  "recommended": false,
+  "severity": "warn",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "nursery/noExcessiveStatementsPerFunction": {
+  "recommended": false,
+  "severity": "warn",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "nursery/noExpectToHaveBeenCalledOnce": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [
+   "test"
+  ],
+  "domainRecommended": []
+ },
+ "nursery/noExtendNative": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "nursery/noFloatingPromises": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [
+   "types"
+  ],
+  "domainRecommended": [
+   "types"
+  ]
+ },
+ "nursery/noImmediateMutation": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "nursery/noImpliedEval": {
+  "recommended": true,
+  "severity": "error",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "nursery/noInvalidFetchOptions": {
+  "recommended": true,
+  "severity": "error",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "nursery/noInvalidFileInputAccept": {
+  "recommended": false,
+  "severity": "error",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "nursery/noInvalidPropertyInitValue": {
+  "recommended": true,
+  "severity": "info",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "nursery/noInvalidRemoveEventListener": {
+  "recommended": true,
+  "severity": "error",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "nursery/noInvalidThis": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "nursery/noJasmineGlobals": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "nursery/noJsRestrictedProperties": {
+  "recommended": false,
+  "severity": "warn",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "nursery/noJsonUnsafeValues": {
+  "recommended": true,
+  "severity": "warn",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "nursery/noLateCurrentTargetAccess": {
+  "recommended": true,
+  "severity": "warn",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "nursery/noLateEventControl": {
+  "recommended": true,
+  "severity": "warn",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "nursery/noMagicArrayFlatDepth": {
+  "recommended": true,
+  "severity": "info",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "nursery/noMapSpread": {
+  "recommended": false,
+  "severity": "warn",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "nursery/noMeaninglessVoidOperator": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [
+   "types"
+  ],
+  "domainRecommended": []
+ },
+ "nursery/noMisleadingReturnType": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [
+   "types"
+  ],
+  "domainRecommended": []
+ },
+ "nursery/noMismatchedMapKey": {
+  "recommended": false,
+  "severity": "warn",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "nursery/noMisplacedListElements": {
+  "recommended": true,
+  "severity": "error",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "nursery/noMissingScssInterpolation": {
+  "recommended": false,
+  "severity": "error",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "nursery/noMissingThrow": {
+  "recommended": true,
+  "severity": "error",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "nursery/noMisusedPromises": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [
+   "types"
+  ],
+  "domainRecommended": [
+   "types"
+  ]
+ },
+ "nursery/noMisusedSpread": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [
+   "types"
+  ],
+  "domainRecommended": []
+ },
+ "nursery/noMixedReturns": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "nursery/noMutableExports": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "nursery/noNegatedArrayPredicate": {
+  "recommended": true,
+  "severity": "info",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "nursery/noNegatedComparison": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "nursery/noNegationInEqualityCheck": {
+  "recommended": false,
+  "severity": "warn",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "nursery/noNestedSwitch": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "nursery/noNestedTemplateLiterals": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "nursery/noNewArray": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "nursery/noNewRequire": {
+  "recommended": false,
+  "severity": "warn",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "nursery/noNonScalableViewport": {
+  "recommended": false,
+  "severity": "error",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "nursery/noNull": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "nursery/noNumberArgumentOutOfRange": {
+  "recommended": true,
+  "severity": "error",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "nursery/noObjectConstructor": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "nursery/noObjectLiteralComparison": {
+  "recommended": true,
+  "severity": "error",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "nursery/noObsoleteAttributes": {
+  "recommended": true,
+  "severity": "warn",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "nursery/noObsoleteTags": {
+  "recommended": false,
+  "severity": "warn",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "nursery/noOctal": {
+  "recommended": true,
+  "severity": "warn",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "nursery/noOuterScopeInIsolatedFunctions": {
+  "recommended": false,
+  "severity": "error",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "nursery/noPathConcat": {
+  "recommended": true,
+  "severity": "warn",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "nursery/noPlaywrightNthMethods": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [
+   "playwright"
+  ],
+  "domainRecommended": []
+ },
+ "nursery/noPlaywrightUnsafeReferences": {
+  "recommended": false,
+  "severity": "error",
+  "domains": [
+   "playwright"
+  ],
+  "domainRecommended": [
+   "playwright"
+  ]
+ },
+ "nursery/noProcessExit": {
+  "recommended": false,
+  "severity": "warn",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "nursery/noPromiseExecutorReturn": {
+  "recommended": false,
+  "severity": "warn",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "nursery/noPseudoElementInFunctionalPseudoClass": {
+  "recommended": false,
+  "severity": "error",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "nursery/noReactDirectStateMutation": {
+  "recommended": false,
+  "severity": "error",
+  "domains": [
+   "react"
+  ],
+  "domainRecommended": []
+ },
+ "nursery/noReactObjectTypeAsDefaultProp": {
+  "recommended": false,
+  "severity": "error",
+  "domains": [
+   "react"
+  ],
+  "domainRecommended": [
+   "react"
+  ]
+ },
+ "nursery/noRedundantTypeConstituents": {
+  "recommended": true,
+  "severity": "warn",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "nursery/noRestrictedDependencies": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "nursery/noReturnArrayPush": {
+  "recommended": true,
+  "severity": "warn",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "nursery/noReturnInFinally": {
+  "recommended": true,
+  "severity": "info",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "nursery/noReturnInTest": {
+  "recommended": false,
+  "severity": "warn",
+  "domains": [
+   "test"
+  ],
+  "domainRecommended": [
+   "test"
+  ]
+ },
+ "nursery/noScssDeprecatedColorFunctions": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "nursery/noScssNullComparison": {
+  "recommended": true,
+  "severity": "info",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "nursery/noSelfImport": {
+  "recommended": false,
+  "severity": "error",
+  "domains": [
+   "project"
+  ],
+  "domainRecommended": []
+ },
+ "nursery/noSelfNestedLayer": {
+  "recommended": false,
+  "severity": "warn",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "nursery/noSharedBranchCode": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "nursery/noShortTimeValues": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "nursery/noSinglePromiseInPromiseMethods": {
+  "recommended": true,
+  "severity": "warn",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "nursery/noSubtractionComparison": {
+  "recommended": true,
+  "severity": "warn",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "nursery/noSvelteAddEventListener": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [
+   "svelte"
+  ],
+  "domainRecommended": [
+   "svelte"
+  ]
+ },
+ "nursery/noSvelteAsyncStore": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [
+   "svelte"
+  ],
+  "domainRecommended": [
+   "svelte"
+  ]
+ },
+ "nursery/noSvelteAtDebugTags": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [
+   "svelte"
+  ],
+  "domainRecommended": [
+   "svelte"
+  ]
+ },
+ "nursery/noSvelteAtHtmlTags": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [
+   "svelte"
+  ],
+  "domainRecommended": [
+   "svelte"
+  ]
+ },
+ "nursery/noSvelteBindValueOnCheckableInputs": {
+  "recommended": false,
+  "severity": "error",
+  "domains": [
+   "svelte"
+  ],
+  "domainRecommended": [
+   "svelte"
+  ]
+ },
+ "nursery/noSvelteClassDirective": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [
+   "svelte"
+  ],
+  "domainRecommended": [
+   "svelte"
+  ]
+ },
+ "nursery/noSvelteExportLet": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [
+   "svelte"
+  ],
+  "domainRecommended": [
+   "svelte"
+  ]
+ },
+ "nursery/noSvelteIgnoredUnsubscribe": {
+  "recommended": false,
+  "severity": "warn",
+  "domains": [
+   "svelte"
+  ],
+  "domainRecommended": []
+ },
+ "nursery/noSvelteInspect": {
+  "recommended": false,
+  "severity": "warn",
+  "domains": [
+   "svelte"
+  ],
+  "domainRecommended": [
+   "svelte"
+  ]
+ },
+ "nursery/noSvelteInternal": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [
+   "svelte"
+  ],
+  "domainRecommended": [
+   "svelte"
+  ]
+ },
+ "nursery/noSvelteLegacyConst": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [
+   "svelte"
+  ],
+  "domainRecommended": []
+ },
+ "nursery/noSvelteObjectInTextMustaches": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [
+   "svelte"
+  ],
+  "domainRecommended": [
+   "svelte"
+  ]
+ },
+ "nursery/noSvelteUnnecessaryStateWrap": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [
+   "svelte"
+  ],
+  "domainRecommended": [
+   "svelte"
+  ]
+ },
+ "nursery/noSvelteUselessDerivedBy": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [
+   "svelte"
+  ],
+  "domainRecommended": [
+   "svelte"
+  ]
+ },
+ "nursery/noSyncMethods": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "nursery/noTailwindArbitraryValue": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [
+   "tailwind"
+  ],
+  "domainRecommended": []
+ },
+ "nursery/noTailwindConflictingClasses": {
+  "recommended": false,
+  "severity": "warn",
+  "domains": [
+   "tailwind"
+  ],
+  "domainRecommended": [
+   "tailwind"
+  ]
+ },
+ "nursery/noTailwindLegacyImportant": {
+  "recommended": false,
+  "severity": "warn",
+  "domains": [
+   "tailwind"
+  ],
+  "domainRecommended": [
+   "tailwind"
+  ]
+ },
+ "nursery/noTailwindLegacyUtilities": {
+  "recommended": false,
+  "severity": "warn",
+  "domains": [
+   "tailwind"
+  ],
+  "domainRecommended": [
+   "tailwind"
+  ]
+ },
+ "nursery/noTailwindRawColors": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [
+   "tailwind"
+  ],
+  "domainRecommended": []
+ },
+ "nursery/noTailwindRestrictedClasses": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [
+   "tailwind"
+  ],
+  "domainRecommended": []
+ },
+ "nursery/noTailwindRestyledComponents": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [
+   "tailwind"
+  ],
+  "domainRecommended": []
+ },
+ "nursery/noTanstackQueryRestDestructuring": {
+  "recommended": false,
+  "severity": "warn",
+  "domains": [
+   "tanstackQuery"
+  ],
+  "domainRecommended": [
+   "tanstackQuery"
+  ]
+ },
+ "nursery/noTanstackQueryUnstableDeps": {
+  "recommended": false,
+  "severity": "warn",
+  "domains": [
+   "tanstackQuery"
+  ],
+  "domainRecommended": [
+   "tanstackQuery"
+  ]
+ },
+ "nursery/noTanstackQueryVoidQueryFn": {
+  "recommended": false,
+  "severity": "error",
+  "domains": [
+   "tanstackQuery",
+   "types"
+  ],
+  "domainRecommended": [
+   "tanstackQuery",
+   "types"
+  ]
+ },
+ "nursery/noTestGlobals": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [
+   "test"
+  ],
+  "domainRecommended": []
+ },
+ "nursery/noTestHooks": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [
+   "test"
+  ],
+  "domainRecommended": []
+ },
+ "nursery/noThisOutsideOfClass": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "nursery/noTripleSlashReference": {
+  "recommended": true,
+  "severity": "warn",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "nursery/noUndeclaredClasses": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [
+   "project"
+  ],
+  "domainRecommended": []
+ },
+ "nursery/noUndeclaredCustomProperties": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [
+   "project"
+  ],
+  "domainRecommended": []
+ },
+ "nursery/noUninvokedArrayCallback": {
+  "recommended": true,
+  "severity": "error",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "nursery/noUnmodifiedLoopCondition": {
+  "recommended": false,
+  "severity": "warn",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "nursery/noUnnecessaryStringTrim": {
+  "recommended": true,
+  "severity": "info",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "nursery/noUnreadableForOfExpression": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "nursery/noUnreadableIife": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "nursery/noUnresolvedDefaultImport": {
+  "recommended": false,
+  "severity": "error",
+  "domains": [
+   "project"
+  ],
+  "domainRecommended": [
+   "project"
+  ]
+ },
+ "nursery/noUnsafeIframeSandbox": {
+  "recommended": true,
+  "severity": "error",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "nursery/noUnsafePlusOperands": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [
+   "types"
+  ],
+  "domainRecommended": []
+ },
+ "nursery/noUnsafeReturn": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [
+   "types"
+  ],
+  "domainRecommended": []
+ },
+ "nursery/noUnsafeSqliteInterpolation": {
+  "recommended": false,
+  "severity": "error",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "nursery/noUnsafeTypeAssertion": {
+  "recommended": false,
+  "severity": "error",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "nursery/noUnsafeUnaryMinus": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [
+   "types"
+  ],
+  "domainRecommended": [
+   "types"
+  ]
+ },
+ "nursery/noUnusedClasses": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [
+   "project"
+  ],
+  "domainRecommended": []
+ },
+ "nursery/noUselessAssignment": {
+  "recommended": true,
+  "severity": "warn",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "nursery/noUselessAwait": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "nursery/noUselessBind": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "nursery/noUselessCall": {
+  "recommended": true,
+  "severity": "info",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "nursery/noUselessDateGetTime": {
+  "recommended": true,
+  "severity": "warn",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "nursery/noUselessDefaultAssignment": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [
+   "types"
+  ],
+  "domainRecommended": []
+ },
+ "nursery/noUselessFallbackInSpread": {
+  "recommended": true,
+  "severity": "warn",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "nursery/noUselessLengthCheck": {
+  "recommended": true,
+  "severity": "info",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "nursery/noUselessNestedTernary": {
+  "recommended": true,
+  "severity": "info",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "nursery/noUselessParameterPropertyAssignment": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "nursery/noUselessQualifier": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "nursery/noUselessReExportAll": {
+  "recommended": false,
+  "severity": "warn",
+  "domains": [
+   "project"
+  ],
+  "domainRecommended": [
+   "project"
+  ]
+ },
+ "nursery/noUselessRecursion": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "nursery/noUselessSetConstruction": {
+  "recommended": true,
+  "severity": "warn",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "nursery/noUselessSplice": {
+  "recommended": true,
+  "severity": "warn",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "nursery/noUselessSpread": {
+  "recommended": true,
+  "severity": "info",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "nursery/noUselessTypeAssertion": {
+  "recommended": false,
+  "severity": "warn",
+  "domains": [
+   "types"
+  ],
+  "domainRecommended": [
+   "types"
+  ]
+ },
+ "nursery/noUselessTypeConversion": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [
+   "types"
+  ],
+  "domainRecommended": []
+ },
+ "nursery/noVueAsyncComputed": {
+  "recommended": false,
+  "severity": "error",
+  "domains": [
+   "vue"
+  ],
+  "domainRecommended": [
+   "vue"
+  ]
+ },
+ "nursery/noVueBooleanDefault": {
+  "recommended": false,
+  "severity": "warn",
+  "domains": [
+   "vue"
+  ],
+  "domainRecommended": [
+   "vue"
+  ]
+ },
+ "nursery/noVueChildContent": {
+  "recommended": false,
+  "severity": "error",
+  "domains": [
+   "vue"
+  ],
+  "domainRecommended": [
+   "vue"
+  ]
+ },
+ "nursery/noVueComputedPropertiesInData": {
+  "recommended": false,
+  "severity": "error",
+  "domains": [
+   "vue"
+  ],
+  "domainRecommended": [
+   "vue"
+  ]
+ },
+ "nursery/noVueComputedPropertyCall": {
+  "recommended": false,
+  "severity": "error",
+  "domains": [
+   "vue"
+  ],
+  "domainRecommended": [
+   "vue"
+  ]
+ },
+ "nursery/noVueContentOutsideBlock": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [
+   "vue"
+  ],
+  "domainRecommended": []
+ },
+ "nursery/noVueDefineModelDefault": {
+  "recommended": false,
+  "severity": "warn",
+  "domains": [
+   "vue"
+  ],
+  "domainRecommended": []
+ },
+ "nursery/noVueDeprecatedConfigKeyCodes": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [
+   "vue"
+  ],
+  "domainRecommended": [
+   "vue"
+  ]
+ },
+ "nursery/noVueDeprecatedDeleteSet": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [
+   "vue"
+  ],
+  "domainRecommended": [
+   "vue"
+  ]
+ },
+ "nursery/noVueDeprecatedDestroyedLifecycle": {
+  "recommended": false,
+  "severity": "error",
+  "domains": [
+   "vue"
+  ],
+  "domainRecommended": [
+   "vue"
+  ]
+ },
+ "nursery/noVueDeprecatedEventsApi": {
+  "recommended": false,
+  "severity": "error",
+  "domains": [
+   "vue"
+  ],
+  "domainRecommended": [
+   "vue"
+  ]
+ },
+ "nursery/noVueDeprecatedFilter": {
+  "recommended": false,
+  "severity": "error",
+  "domains": [
+   "vue"
+  ],
+  "domainRecommended": [
+   "vue"
+  ]
+ },
+ "nursery/noVueDeprecatedFunctionalTemplate": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [
+   "vue"
+  ],
+  "domainRecommended": [
+   "vue"
+  ]
+ },
+ "nursery/noVueDeprecatedHtmlElementIs": {
+  "recommended": false,
+  "severity": "error",
+  "domains": [
+   "vue"
+  ],
+  "domainRecommended": [
+   "vue"
+  ]
+ },
+ "nursery/noVueDeprecatedInlineTemplate": {
+  "recommended": false,
+  "severity": "error",
+  "domains": [
+   "vue"
+  ],
+  "domainRecommended": [
+   "vue"
+  ]
+ },
+ "nursery/noVueDeprecatedListeners": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [
+   "vue"
+  ],
+  "domainRecommended": [
+   "vue"
+  ]
+ },
+ "nursery/noVueDeprecatedModelDefinition": {
+  "recommended": false,
+  "severity": "error",
+  "domains": [
+   "vue"
+  ],
+  "domainRecommended": [
+   "vue"
+  ]
+ },
+ "nursery/noVueDeprecatedPropsDefaultThis": {
+  "recommended": false,
+  "severity": "error",
+  "domains": [
+   "vue"
+  ],
+  "domainRecommended": [
+   "vue"
+  ]
+ },
+ "nursery/noVueDeprecatedRouterLinkTagProp": {
+  "recommended": false,
+  "severity": "error",
+  "domains": [
+   "vue"
+  ],
+  "domainRecommended": [
+   "vue"
+  ]
+ },
+ "nursery/noVueDeprecatedScopeAttribute": {
+  "recommended": false,
+  "severity": "error",
+  "domains": [
+   "vue"
+  ],
+  "domainRecommended": [
+   "vue"
+  ]
+ },
+ "nursery/noVueDeprecatedScopedSlots": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [
+   "vue"
+  ],
+  "domainRecommended": [
+   "vue"
+  ]
+ },
+ "nursery/noVueDeprecatedSlotAttribute": {
+  "recommended": false,
+  "severity": "error",
+  "domains": [
+   "vue"
+  ],
+  "domainRecommended": [
+   "vue"
+  ]
+ },
+ "nursery/noVueDeprecatedSlotScope": {
+  "recommended": false,
+  "severity": "error",
+  "domains": [
+   "vue"
+  ],
+  "domainRecommended": [
+   "vue"
+  ]
+ },
+ "nursery/noVueDeprecatedVBindSync": {
+  "recommended": false,
+  "severity": "error",
+  "domains": [
+   "vue"
+  ],
+  "domainRecommended": [
+   "vue"
+  ]
+ },
+ "nursery/noVueDeprecatedVIs": {
+  "recommended": false,
+  "severity": "warn",
+  "domains": [
+   "vue"
+  ],
+  "domainRecommended": [
+   "vue"
+  ]
+ },
+ "nursery/noVueDeprecatedVOnNativeModifier": {
+  "recommended": false,
+  "severity": "error",
+  "domains": [
+   "vue"
+  ],
+  "domainRecommended": [
+   "vue"
+  ]
+ },
+ "nursery/noVueDuplicateVElseIf": {
+  "recommended": false,
+  "severity": "error",
+  "domains": [
+   "vue"
+  ],
+  "domainRecommended": [
+   "vue"
+  ]
+ },
+ "nursery/noVueExcessiveProps": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [
+   "vue"
+  ],
+  "domainRecommended": []
+ },
+ "nursery/noVueExportInScriptSetup": {
+  "recommended": false,
+  "severity": "error",
+  "domains": [
+   "vue"
+  ],
+  "domainRecommended": [
+   "vue"
+  ]
+ },
+ "nursery/noVueExposeAfterAwait": {
+  "recommended": false,
+  "severity": "error",
+  "domains": [
+   "vue"
+  ],
+  "domainRecommended": [
+   "vue"
+  ]
+ },
+ "nursery/noVueLifecycleAfterAwait": {
+  "recommended": false,
+  "severity": "error",
+  "domains": [
+   "vue"
+  ],
+  "domainRecommended": [
+   "vue"
+  ]
+ },
+ "nursery/noVueLoneTemplate": {
+  "recommended": false,
+  "severity": "error",
+  "domains": [
+   "vue"
+  ],
+  "domainRecommended": [
+   "vue"
+  ]
+ },
+ "nursery/noVueMixin": {
+  "recommended": false,
+  "severity": "warn",
+  "domains": [
+   "vue"
+  ],
+  "domainRecommended": [
+   "vue"
+  ]
+ },
+ "nursery/noVueMultipleObjectsInClass": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [
+   "vue"
+  ],
+  "domainRecommended": []
+ },
+ "nursery/noVueMultipleSlotArgs": {
+  "recommended": false,
+  "severity": "warn",
+  "domains": [
+   "vue"
+  ],
+  "domainRecommended": [
+   "vue"
+  ]
+ },
+ "nursery/noVueMutatingProps": {
+  "recommended": false,
+  "severity": "error",
+  "domains": [
+   "vue"
+  ],
+  "domainRecommended": [
+   "vue"
+  ]
+ },
+ "nursery/noVueNegationElse": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [
+   "vue"
+  ],
+  "domainRecommended": []
+ },
+ "nursery/noVueRefObjectReactivityLoss": {
+  "recommended": false,
+  "severity": "warn",
+  "domains": [
+   "vue"
+  ],
+  "domainRecommended": []
+ },
+ "nursery/noVueRequiredPropWithDefault": {
+  "recommended": false,
+  "severity": "warn",
+  "domains": [
+   "vue"
+  ],
+  "domainRecommended": [
+   "vue"
+  ]
+ },
+ "nursery/noVueRestrictedCallAfterAwait": {
+  "recommended": false,
+  "severity": "error",
+  "domains": [
+   "vue"
+  ],
+  "domainRecommended": []
+ },
+ "nursery/noVueRestrictedComponentOptions": {
+  "recommended": false,
+  "severity": "error",
+  "domains": [
+   "vue"
+  ],
+  "domainRecommended": []
+ },
+ "nursery/noVueRestrictedVOn": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [
+   "vue"
+  ],
+  "domainRecommended": []
+ },
+ "nursery/noVueRootVIf": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [
+   "vue"
+  ],
+  "domainRecommended": [
+   "vue"
+  ]
+ },
+ "nursery/noVueShadowNativeEvents": {
+  "recommended": false,
+  "severity": "warn",
+  "domains": [
+   "vue"
+  ],
+  "domainRecommended": []
+ },
+ "nursery/noVueSideEffectsInComputed": {
+  "recommended": false,
+  "severity": "error",
+  "domains": [
+   "vue"
+  ],
+  "domainRecommended": [
+   "vue"
+  ]
+ },
+ "nursery/noVueTemplateKey": {
+  "recommended": false,
+  "severity": "error",
+  "domains": [
+   "vue"
+  ],
+  "domainRecommended": [
+   "vue"
+  ]
+ },
+ "nursery/noVueTemplateShadow": {
+  "recommended": false,
+  "severity": "warn",
+  "domains": [
+   "vue"
+  ],
+  "domainRecommended": [
+   "vue"
+  ]
+ },
+ "nursery/noVueTextareaMustache": {
+  "recommended": false,
+  "severity": "error",
+  "domains": [
+   "vue"
+  ],
+  "domainRecommended": [
+   "vue"
+  ]
+ },
+ "nursery/noVueThisInBeforeRouteEnter": {
+  "recommended": false,
+  "severity": "error",
+  "domains": [
+   "vue"
+  ],
+  "domainRecommended": []
+ },
+ "nursery/noVueThisInTemplate": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [
+   "vue"
+  ],
+  "domainRecommended": [
+   "vue"
+  ]
+ },
+ "nursery/noVueUndeclaredDirectives": {
+  "recommended": false,
+  "severity": "error",
+  "domains": [
+   "vue"
+  ],
+  "domainRecommended": []
+ },
+ "nursery/noVueUndeclaredEmits": {
+  "recommended": false,
+  "severity": "warn",
+  "domains": [
+   "vue"
+  ],
+  "domainRecommended": [
+   "vue"
+  ]
+ },
+ "nursery/noVueUndeclaredProperties": {
+  "recommended": false,
+  "severity": "error",
+  "domains": [
+   "vue"
+  ],
+  "domainRecommended": []
+ },
+ "nursery/noVueUndeclaredSlots": {
+  "recommended": false,
+  "severity": "warn",
+  "domains": [
+   "vue"
+  ],
+  "domainRecommended": []
+ },
+ "nursery/noVueUnusedEmitDeclarations": {
+  "recommended": false,
+  "severity": "warn",
+  "domains": [
+   "vue"
+  ],
+  "domainRecommended": [
+   "vue"
+  ]
+ },
+ "nursery/noVueUnusedRefs": {
+  "recommended": false,
+  "severity": "warn",
+  "domains": [
+   "vue"
+  ],
+  "domainRecommended": []
+ },
+ "nursery/noVueUselessTemplateAttributes": {
+  "recommended": false,
+  "severity": "error",
+  "domains": [
+   "vue"
+  ],
+  "domainRecommended": [
+   "vue"
+  ]
+ },
+ "nursery/noVueUselessVBind": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [
+   "vue"
+  ],
+  "domainRecommended": []
+ },
+ "nursery/noVueVForTemplateKeyOnChild": {
+  "recommended": false,
+  "severity": "error",
+  "domains": [
+   "vue"
+  ],
+  "domainRecommended": [
+   "vue"
+  ]
+ },
+ "nursery/noVueVHtml": {
+  "recommended": false,
+  "severity": "error",
+  "domains": [
+   "vue"
+  ],
+  "domainRecommended": [
+   "vue"
+  ]
+ },
+ "nursery/noVueVText": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [
+   "vue"
+  ],
+  "domainRecommended": []
+ },
+ "nursery/noVueVTextVHtmlOnComponent": {
+  "recommended": false,
+  "severity": "error",
+  "domains": [
+   "vue"
+  ],
+  "domainRecommended": [
+   "vue"
+  ]
+ },
+ "nursery/noVueWatchAfterAwait": {
+  "recommended": false,
+  "severity": "error",
+  "domains": [
+   "vue"
+  ],
+  "domainRecommended": [
+   "vue"
+  ]
+ },
+ "nursery/noXorAsExponentiation": {
+  "recommended": true,
+  "severity": "warn",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "nursery/noYamlBooleanKeys": {
+  "recommended": true,
+  "severity": "warn",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "nursery/noYamlEmptyMapKeys": {
+  "recommended": true,
+  "severity": "error",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "nursery/noYamlEmptyMapValues": {
+  "recommended": true,
+  "severity": "warn",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "nursery/noYamlEmptySequenceEntries": {
+  "recommended": true,
+  "severity": "warn",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "nursery/noZeroFractions": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "nursery/noZeroLengthUnit": {
+  "recommended": true,
+  "severity": "info",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "nursery/useAccessorPairs": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "nursery/useAstroClientOnlyDirectiveValue": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [
+   "astro"
+  ],
+  "domainRecommended": []
+ },
+ "nursery/useAtomicUpdates": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "nursery/useAwaitThenable": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [
+   "types"
+  ],
+  "domainRecommended": []
+ },
+ "nursery/useBetterDomTraversing": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "nursery/useBigintLiterals": {
+  "recommended": true,
+  "severity": "warn",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "nursery/useBiomeKindSets": {
+  "recommended": false,
+  "severity": "warn",
+  "domains": [
+   "biomePlugin"
+  ],
+  "domainRecommended": [
+   "biomePlugin"
+  ]
+ },
+ "nursery/useBiomeTopLevelTypes": {
+  "recommended": false,
+  "severity": "warn",
+  "domains": [
+   "biomePlugin"
+  ],
+  "domainRecommended": [
+   "biomePlugin"
+  ]
+ },
+ "nursery/useBlockStatementOverIife": {
+  "recommended": true,
+  "severity": "info",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "nursery/useCalledWith": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [
+   "test"
+  ],
+  "domainRecommended": []
+ },
+ "nursery/useCapitalizedConstructors": {
+  "recommended": true,
+  "severity": "warn",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "nursery/useCatchErrorName": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "nursery/useConsistentBlockLang": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [
+   "vue",
+   "svelte"
+  ],
+  "domainRecommended": []
+ },
+ "nursery/useConsistentBooleanName": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "nursery/useConsistentBooleanProps": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "nursery/useConsistentDefaultExportStyle": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "nursery/useConsistentExistenceIndexCheck": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "nursery/useConsistentFontWeightNotation": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "nursery/useConsistentFunctionStyle": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "nursery/useConsistentHeadingLevel": {
+  "recommended": true,
+  "severity": "info",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "nursery/useConsistentIndexedObjectStyle": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "nursery/useConsistentJsonFileRead": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "nursery/useConsistentLightnessNotation": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "nursery/useConsistentObjectKeys": {
+  "recommended": true,
+  "severity": "warn",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "nursery/useConsistentTupleLabels": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "nursery/useConsistentUnicodeBom": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "nursery/useControlLabel": {
+  "recommended": false,
+  "severity": "error",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "nursery/useConvexAccessControl": {
+  "recommended": false,
+  "severity": "warn",
+  "domains": [
+   "convex"
+  ],
+  "domainRecommended": [
+   "convex"
+  ]
+ },
+ "nursery/useConvexArgsValidator": {
+  "recommended": false,
+  "severity": "error",
+  "domains": [
+   "convex"
+  ],
+  "domainRecommended": [
+   "convex"
+  ]
+ },
+ "nursery/useConvexExplicitTableIds": {
+  "recommended": false,
+  "severity": "warn",
+  "domains": [
+   "convex"
+  ],
+  "domainRecommended": [
+   "convex"
+  ]
+ },
+ "nursery/useCustomErrorDefinition": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "nursery/useDescribeFunctionTitle": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [
+   "test"
+  ],
+  "domainRecommended": []
+ },
+ "nursery/useDisposables": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [
+   "types"
+  ],
+  "domainRecommended": []
+ },
+ "nursery/useEarlyContinue": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "nursery/useElseIf": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "nursery/useExhaustiveSwitchCases": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [
+   "types"
+  ],
+  "domainRecommended": [
+   "types"
+  ]
+ },
+ "nursery/useExpectEqualityMatcher": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [
+   "test"
+  ],
+  "domainRecommended": []
+ },
+ "nursery/useExpectToContain": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [
+   "test"
+  ],
+  "domainRecommended": []
+ },
+ "nursery/useExpectToHaveBeenCalled": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [
+   "test"
+  ],
+  "domainRecommended": []
+ },
+ "nursery/useExpectToHaveBeenCalledTimes": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [
+   "test"
+  ],
+  "domainRecommended": []
+ },
+ "nursery/useExpectToHaveLength": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [
+   "test"
+  ],
+  "domainRecommended": []
+ },
+ "nursery/useExpectToStrictEqual": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [
+   "test"
+  ],
+  "domainRecommended": []
+ },
+ "nursery/useExplicitReturnType": {
+  "recommended": false,
+  "severity": "warn",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "nursery/useExplicitType": {
+  "recommended": false,
+  "severity": "error",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "nursery/useFencedCodeLanguage": {
+  "recommended": true,
+  "severity": "info",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "nursery/useFlatMathMinMax": {
+  "recommended": true,
+  "severity": "warn",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "nursery/useGlobalRegexInMatchAll": {
+  "recommended": true,
+  "severity": "error",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "nursery/useGlobalRegexInReplaceAll": {
+  "recommended": true,
+  "severity": "error",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "nursery/useIncludes": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [
+   "types"
+  ],
+  "domainRecommended": []
+ },
+ "nursery/useIteratorZip": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "nursery/useLayeredStyles": {
+  "recommended": false,
+  "severity": "warn",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "nursery/useLogicalProperties": {
+  "recommended": false,
+  "severity": "warn",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "nursery/useLowercaseTestTitle": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [
+   "test"
+  ],
+  "domainRecommended": []
+ },
+ "nursery/useMatchingFunctionName": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "nursery/useMathAbs": {
+  "recommended": true,
+  "severity": "warn",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "nursery/useMathTrunc": {
+  "recommended": true,
+  "severity": "warn",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "nursery/useModernMathApis": {
+  "recommended": true,
+  "severity": "warn",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "nursery/useNamedFunction": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "nursery/useNamedLayer": {
+  "recommended": false,
+  "severity": "warn",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "nursery/useNegativeIndex": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "nursery/useNextScriptForGoogleAnalytics": {
+  "recommended": false,
+  "severity": "warn",
+  "domains": [
+   "next"
+  ],
+  "domainRecommended": []
+ },
+ "nursery/useNullishCoalescing": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [
+   "types"
+  ],
+  "domainRecommended": []
+ },
+ "nursery/useObjectFromEntries": {
+  "recommended": true,
+  "severity": "warn",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "nursery/usePackageJsonCpu": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "nursery/usePackageJsonEngines": {
+  "recommended": false,
+  "severity": "warn",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "nursery/usePackageJsonValidCpu": {
+  "recommended": true,
+  "severity": "warn",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "nursery/usePackageJsonValidEngines": {
+  "recommended": true,
+  "severity": "warn",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "nursery/usePackageJsonValidLicense": {
+  "recommended": true,
+  "severity": "warn",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "nursery/usePromiseRejectErrors": {
+  "recommended": false,
+  "severity": "warn",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "nursery/useReactCompiler": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [
+   "react"
+  ],
+  "domainRecommended": []
+ },
+ "nursery/useReactFunctionComponentDefinition": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [
+   "react"
+  ],
+  "domainRecommended": []
+ },
+ "nursery/useReactNamingConvention": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [
+   "react"
+  ],
+  "domainRecommended": []
+ },
+ "nursery/useReactNativeValidPlatformColors": {
+  "recommended": false,
+  "severity": "error",
+  "domains": [
+   "reactNative"
+  ],
+  "domainRecommended": [
+   "reactNative"
+  ]
+ },
+ "nursery/useRegexpExec": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [
+   "types"
+  ],
+  "domainRecommended": []
+ },
+ "nursery/useSetMethods": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "nursery/useSetSize": {
+  "recommended": true,
+  "severity": "warn",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "nursery/useSimplifiedBooleanReturn": {
+  "recommended": true,
+  "severity": "info",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "nursery/useSingleTopLevelHeading": {
+  "recommended": true,
+  "severity": "info",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "nursery/useSpyOn": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [
+   "test"
+  ],
+  "domainRecommended": []
+ },
+ "nursery/useStrictBooleanExpressions": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [
+   "types"
+  ],
+  "domainRecommended": []
+ },
+ "nursery/useStringStartsEndsWith": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [
+   "types"
+  ],
+  "domainRecommended": [
+   "types"
+  ]
+ },
+ "nursery/useSvelteEventDispatcherTypes": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [
+   "svelte"
+  ],
+  "domainRecommended": [
+   "svelte"
+  ]
+ },
+ "nursery/useSvelteKitResolve": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [
+   "svelte"
+  ],
+  "domainRecommended": [
+   "svelte"
+  ]
+ },
+ "nursery/useSvelteKitRuneImports": {
+  "recommended": false,
+  "severity": "warn",
+  "domains": [
+   "svelte"
+  ],
+  "domainRecommended": [
+   "svelte"
+  ]
+ },
+ "nursery/useSvelteReactiveClasses": {
+  "recommended": false,
+  "severity": "warn",
+  "domains": [
+   "svelte"
+  ],
+  "domainRecommended": [
+   "svelte"
+  ]
+ },
+ "nursery/useSvelteRequireEachKey": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [
+   "svelte"
+  ],
+  "domainRecommended": [
+   "svelte"
+  ]
+ },
+ "nursery/useSvelteShorthandDirective": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [
+   "svelte"
+  ],
+  "domainRecommended": [
+   "svelte"
+  ]
+ },
+ "nursery/useSvelteStoreInitialValue": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [
+   "svelte"
+  ],
+  "domainRecommended": []
+ },
+ "nursery/useTailwindShorthandClasses": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [
+   "tailwind"
+  ],
+  "domainRecommended": []
+ },
+ "nursery/useTailwindSortedClasses": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [
+   "tailwind"
+  ],
+  "domainRecommended": []
+ },
+ "nursery/useTailwindStaticClassStrings": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [
+   "tailwind"
+  ],
+  "domainRecommended": []
+ },
+ "nursery/useTailwindVariablesShorthand": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [
+   "tailwind"
+  ],
+  "domainRecommended": [
+   "tailwind"
+  ]
+ },
+ "nursery/useTanstackQueryExhaustiveDependencies": {
+  "recommended": false,
+  "severity": "error",
+  "domains": [
+   "tanstackQuery"
+  ],
+  "domainRecommended": [
+   "tanstackQuery"
+  ]
+ },
+ "nursery/useTanstackQueryInfiniteQueryPropertyOrder": {
+  "recommended": false,
+  "severity": "warn",
+  "domains": [
+   "tanstackQuery"
+  ],
+  "domainRecommended": [
+   "tanstackQuery"
+  ]
+ },
+ "nursery/useTanstackQueryMutationPropertyOrder": {
+  "recommended": false,
+  "severity": "warn",
+  "domains": [
+   "tanstackQuery"
+  ],
+  "domainRecommended": [
+   "tanstackQuery"
+  ]
+ },
+ "nursery/useTanstackQueryQueryOptions": {
+  "recommended": false,
+  "severity": "warn",
+  "domains": [
+   "tanstackQuery"
+  ],
+  "domainRecommended": [
+   "tanstackQuery"
+  ]
+ },
+ "nursery/useTanstackQueryStableQueryClient": {
+  "recommended": false,
+  "severity": "error",
+  "domains": [
+   "react",
+   "tanstackQuery"
+  ],
+  "domainRecommended": [
+   "react",
+   "tanstackQuery"
+  ]
+ },
+ "nursery/useTopLevelDescribe": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [
+   "test"
+  ],
+  "domainRecommended": []
+ },
+ "nursery/useTopLevelHeading": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "nursery/useTopLevelRequire": {
+  "recommended": false,
+  "severity": "warn",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "nursery/useUnaryMinus": {
+  "recommended": true,
+  "severity": "warn",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "nursery/useValidCharacterComparison": {
+  "recommended": true,
+  "severity": "error",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "nursery/useValidNamespaceImports": {
+  "recommended": false,
+  "severity": "error",
+  "domains": [
+   "project"
+  ],
+  "domainRecommended": [
+   "project"
+  ]
+ },
+ "nursery/useValidTestTitle": {
+  "recommended": false,
+  "severity": "warn",
+  "domains": [
+   "test"
+  ],
+  "domainRecommended": []
+ },
+ "nursery/useVueBaseImport": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [
+   "vue"
+  ],
+  "domainRecommended": [
+   "vue"
+  ]
+ },
+ "nursery/useVueBlockOrder": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [
+   "vue"
+  ],
+  "domainRecommended": [
+   "vue"
+  ]
+ },
+ "nursery/useVueBooleanPropTypeFirst": {
+  "recommended": false,
+  "severity": "warn",
+  "domains": [
+   "vue"
+  ],
+  "domainRecommended": []
+ },
+ "nursery/useVueComponentIs": {
+  "recommended": false,
+  "severity": "error",
+  "domains": [
+   "vue"
+  ],
+  "domainRecommended": [
+   "vue"
+  ]
+ },
+ "nursery/useVueComputedPropertyReturn": {
+  "recommended": false,
+  "severity": "error",
+  "domains": [
+   "vue"
+  ],
+  "domainRecommended": [
+   "vue"
+  ]
+ },
+ "nursery/useVueConsistentBooleanPropStyle": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [
+   "vue"
+  ],
+  "domainRecommended": []
+ },
+ "nursery/useVueConsistentDefineEmitsDeclaration": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [
+   "vue"
+  ],
+  "domainRecommended": []
+ },
+ "nursery/useVueConsistentEventHyphenation": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [
+   "vue"
+  ],
+  "domainRecommended": []
+ },
+ "nursery/useVueConsistentPropNameCasing": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [
+   "vue"
+  ],
+  "domainRecommended": [
+   "vue"
+  ]
+ },
+ "nursery/useVueConsistentVForDelimiter": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [
+   "vue"
+  ],
+  "domainRecommended": []
+ },
+ "nursery/useVueConsistentVOnHandlerStyle": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [
+   "vue"
+  ],
+  "domainRecommended": []
+ },
+ "nursery/useVueConsistentVSlotStyle": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [
+   "vue"
+  ],
+  "domainRecommended": [
+   "vue"
+  ]
+ },
+ "nursery/useVueDefaultExport": {
+  "recommended": false,
+  "severity": "error",
+  "domains": [
+   "vue"
+  ],
+  "domainRecommended": []
+ },
+ "nursery/useVueDefaultProp": {
+  "recommended": false,
+  "severity": "warn",
+  "domains": [
+   "vue"
+  ],
+  "domainRecommended": [
+   "vue"
+  ]
+ },
+ "nursery/useVueDefineOptions": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [
+   "vue"
+  ],
+  "domainRecommended": [
+   "vue"
+  ]
+ },
+ "nursery/useVueDefinePropsDestructuring": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [
+   "vue"
+  ],
+  "domainRecommended": []
+ },
+ "nursery/useVueEmitValidator": {
+  "recommended": false,
+  "severity": "warn",
+  "domains": [
+   "vue"
+  ],
+  "domainRecommended": []
+ },
+ "nursery/useVueEmitsValidatorReturn": {
+  "recommended": false,
+  "severity": "error",
+  "domains": [
+   "vue"
+  ],
+  "domainRecommended": [
+   "vue"
+  ]
+ },
+ "nursery/useVueMacroVariableName": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [
+   "vue"
+  ],
+  "domainRecommended": []
+ },
+ "nursery/useVueMatchingComponentFileName": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [
+   "vue"
+  ],
+  "domainRecommended": []
+ },
+ "nursery/useVueOneComponentPerFile": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [
+   "vue"
+  ],
+  "domainRecommended": [
+   "vue"
+  ]
+ },
+ "nursery/useVuePropTypeConstructor": {
+  "recommended": false,
+  "severity": "error",
+  "domains": [
+   "vue"
+  ],
+  "domainRecommended": [
+   "vue"
+  ]
+ },
+ "nursery/useVueRegisteredComponentNameCasing": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [
+   "vue"
+  ],
+  "domainRecommended": []
+ },
+ "nursery/useVueRenderReturn": {
+  "recommended": false,
+  "severity": "error",
+  "domains": [
+   "vue"
+  ],
+  "domainRecommended": [
+   "vue"
+  ]
+ },
+ "nursery/useVueSeparateStaticClass": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [
+   "vue"
+  ],
+  "domainRecommended": [
+   "vue"
+  ]
+ },
+ "nursery/useVueSingleEventPayload": {
+  "recommended": false,
+  "severity": "warn",
+  "domains": [
+   "vue"
+  ],
+  "domainRecommended": []
+ },
+ "nursery/useVueSlotNameCasing": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [
+   "vue"
+  ],
+  "domainRecommended": []
+ },
+ "nursery/useVueSlotsAsFunctions": {
+  "recommended": false,
+  "severity": "error",
+  "domains": [
+   "vue"
+  ],
+  "domainRecommended": [
+   "vue"
+  ]
+ },
+ "nursery/useVueTemplateRef": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [
+   "vue"
+  ],
+  "domainRecommended": []
+ },
+ "nursery/useVueToggleInsideTransition": {
+  "recommended": false,
+  "severity": "warn",
+  "domains": [
+   "vue"
+  ],
+  "domainRecommended": [
+   "vue"
+  ]
+ },
+ "nursery/useVueTypedObjectProps": {
+  "recommended": false,
+  "severity": "warn",
+  "domains": [
+   "vue"
+  ],
+  "domainRecommended": []
+ },
+ "nursery/useVueTypedProps": {
+  "recommended": false,
+  "severity": "warn",
+  "domains": [
+   "vue"
+  ],
+  "domainRecommended": [
+   "vue"
+  ]
+ },
+ "nursery/useVueTypedRef": {
+  "recommended": false,
+  "severity": "warn",
+  "domains": [
+   "vue"
+  ],
+  "domainRecommended": []
+ },
+ "nursery/useVueVModel": {
+  "recommended": false,
+  "severity": "warn",
+  "domains": [
+   "vue"
+  ],
+  "domainRecommended": [
+   "vue"
+  ]
+ },
+ "nursery/useVueVOnExact": {
+  "recommended": false,
+  "severity": "warn",
+  "domains": [
+   "vue"
+  ],
+  "domainRecommended": [
+   "vue"
+  ]
+ },
+ "nursery/useVueValidAttributeName": {
+  "recommended": false,
+  "severity": "error",
+  "domains": [
+   "vue"
+  ],
+  "domainRecommended": [
+   "vue"
+  ]
+ },
+ "nursery/useVueValidDefaultProp": {
+  "recommended": false,
+  "severity": "error",
+  "domains": [
+   "vue"
+  ],
+  "domainRecommended": [
+   "vue"
+  ]
+ },
+ "nursery/useVueValidDefineEmits": {
+  "recommended": false,
+  "severity": "error",
+  "domains": [
+   "vue"
+  ],
+  "domainRecommended": [
+   "vue"
+  ]
+ },
+ "nursery/useVueValidDefineOptions": {
+  "recommended": false,
+  "severity": "error",
+  "domains": [
+   "vue"
+  ],
+  "domainRecommended": [
+   "vue"
+  ]
+ },
+ "nursery/useVueValidDefineProps": {
+  "recommended": false,
+  "severity": "error",
+  "domains": [
+   "vue"
+  ],
+  "domainRecommended": [
+   "vue"
+  ]
+ },
+ "nursery/useVueValidNextTick": {
+  "recommended": false,
+  "severity": "error",
+  "domains": [
+   "vue"
+  ],
+  "domainRecommended": [
+   "vue"
+  ]
+ },
+ "nursery/useVueValidVIs": {
+  "recommended": false,
+  "severity": "error",
+  "domains": [
+   "vue"
+  ],
+  "domainRecommended": [
+   "vue"
+  ]
+ },
+ "nursery/useVueValidVMemo": {
+  "recommended": false,
+  "severity": "error",
+  "domains": [
+   "vue"
+  ],
+  "domainRecommended": [
+   "vue"
+  ]
+ },
+ "nursery/useVueValidVModel": {
+  "recommended": false,
+  "severity": "error",
+  "domains": [
+   "vue"
+  ],
+  "domainRecommended": [
+   "vue"
+  ]
+ },
+ "nursery/useVueValidVShow": {
+  "recommended": false,
+  "severity": "error",
+  "domains": [
+   "vue"
+  ],
+  "domainRecommended": [
+   "vue"
+  ]
+ },
+ "nursery/useVueValidVSlot": {
+  "recommended": false,
+  "severity": "error",
+  "domains": [
+   "vue"
+  ],
+  "domainRecommended": [
+   "vue"
+  ]
+ },
+ "nursery/useWhileLoopCondition": {
+  "recommended": true,
+  "severity": "info",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "performance/noAccumulatingSpread": {
+  "recommended": true,
+  "severity": "warn",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "performance/noAwaitInLoops": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "performance/noBarrelFile": {
+  "recommended": false,
+  "severity": "warn",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "performance/noDelete": {
+  "recommended": false,
+  "severity": "warn",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "performance/noDynamicNamespaceImportAccess": {
+  "recommended": true,
+  "severity": "warn",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "performance/noImgElement": {
+  "recommended": false,
+  "severity": "warn",
+  "domains": [
+   "next"
+  ],
+  "domainRecommended": [
+   "next"
+  ]
+ },
+ "performance/noJsxPropsBind": {
+  "recommended": false,
+  "severity": "warn",
+  "domains": [
+   "react"
+  ],
+  "domainRecommended": []
+ },
+ "performance/noNamespaceImport": {
+  "recommended": false,
+  "severity": "warn",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "performance/noReExportAll": {
+  "recommended": false,
+  "severity": "warn",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "performance/noSyncScripts": {
+  "recommended": false,
+  "severity": "warn",
+  "domains": [
+   "react",
+   "next"
+  ],
+  "domainRecommended": []
+ },
+ "performance/noUnwantedPolyfillio": {
+  "recommended": false,
+  "severity": "warn",
+  "domains": [
+   "next"
+  ],
+  "domainRecommended": [
+   "next"
+  ]
+ },
+ "performance/useDomNodeTextContent": {
+  "recommended": true,
+  "severity": "warn",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "performance/useGoogleFontPreconnect": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [
+   "next"
+  ],
+  "domainRecommended": [
+   "next"
+  ]
+ },
+ "performance/useSolidForComponent": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [
+   "solid"
+  ],
+  "domainRecommended": []
+ },
+ "performance/useTopLevelRegex": {
+  "recommended": false,
+  "severity": "warn",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "performance/useVueVapor": {
+  "recommended": false,
+  "severity": "warn",
+  "domains": [
+   "vue"
+  ],
+  "domainRecommended": []
+ },
+ "security/noBlankTarget": {
+  "recommended": true,
+  "severity": "error",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "security/noDangerouslySetInnerHtml": {
+  "recommended": false,
+  "severity": "error",
+  "domains": [
+   "react"
+  ],
+  "domainRecommended": [
+   "react"
+  ]
+ },
+ "security/noDangerouslySetInnerHtmlWithChildren": {
+  "recommended": false,
+  "severity": "error",
+  "domains": [
+   "react"
+  ],
+  "domainRecommended": [
+   "react"
+  ]
+ },
+ "security/noGlobalEval": {
+  "recommended": true,
+  "severity": "error",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "security/noScriptUrl": {
+  "recommended": true,
+  "severity": "error",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "security/noSecrets": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "security/useIframeSandbox": {
+  "recommended": false,
+  "severity": "error",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "style/noCommonJs": {
+  "recommended": false,
+  "severity": "warn",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "style/noContinue": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "style/noDefaultExport": {
+  "recommended": false,
+  "severity": "warn",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "style/noDescendingSpecificity": {
+  "recommended": true,
+  "severity": "warn",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "style/noDoneCallback": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "style/noEnum": {
+  "recommended": false,
+  "severity": "warn",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "style/noExcessiveClassesPerFile": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "style/noExcessiveLinesPerFile": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "style/noExportedImports": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "style/noHeadElement": {
+  "recommended": false,
+  "severity": "warn",
+  "domains": [
+   "next"
+  ],
+  "domainRecommended": [
+   "next"
+  ]
+ },
+ "style/noHexColors": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "style/noImplicitBoolean": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "style/noIncrementDecrement": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "style/noInferrableTypes": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "style/noInlineStyles": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "style/noJsxLiterals": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "style/noMagicNumbers": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "style/noMultiAssign": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "style/noMultilineString": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "style/noNamespace": {
+  "recommended": false,
+  "severity": "warn",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "style/noNegationElse": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "style/noNestedTernary": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "style/noNonNullAssertion": {
+  "recommended": true,
+  "severity": "warn",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "style/noParameterAssign": {
+  "recommended": false,
+  "severity": "warn",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "style/noParameterProperties": {
+  "recommended": false,
+  "severity": "warn",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "style/noPlaywrightElementHandle": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [
+   "playwright"
+  ],
+  "domainRecommended": []
+ },
+ "style/noPlaywrightEval": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [
+   "playwright"
+  ],
+  "domainRecommended": []
+ },
+ "style/noPlaywrightWaitForSelector": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [
+   "playwright"
+  ],
+  "domainRecommended": []
+ },
+ "style/noProcessEnv": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "style/noReactNativeLiteralColors": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [
+   "reactNative"
+  ],
+  "domainRecommended": []
+ },
+ "style/noRestrictedGlobals": {
+  "recommended": false,
+  "severity": "warn",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "style/noRestrictedImports": {
+  "recommended": false,
+  "severity": "warn",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "style/noRestrictedTypes": {
+  "recommended": false,
+  "severity": "warn",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "style/noRootType": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "style/noShoutyConstants": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "style/noSubstr": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "style/noTernary": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "style/noTopLevelLiterals": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "style/noUnusedTemplateLiteral": {
+  "recommended": false,
+  "severity": "warn",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "style/noUselessElse": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "style/noValueAtRule": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "style/noVueOptionsApi": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [
+   "vue"
+  ],
+  "domainRecommended": []
+ },
+ "style/noYodaExpression": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "style/useArrayLiterals": {
+  "recommended": true,
+  "severity": "info",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "style/useAsConstAssertion": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "style/useAtIndex": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "style/useBlockStatements": {
+  "recommended": false,
+  "severity": "warn",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "style/useCollapsedElseIf": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "style/useCollapsedIf": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "style/useComponentExportOnlyModules": {
+  "recommended": false,
+  "severity": "warn",
+  "domains": [
+   "react"
+  ],
+  "domainRecommended": []
+ },
+ "style/useConsistentArrayType": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "style/useConsistentArrowReturn": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "style/useConsistentBuiltinInstantiation": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "style/useConsistentCurlyBraces": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "style/useConsistentEnumValueType": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [
+   "types"
+  ],
+  "domainRecommended": []
+ },
+ "style/useConsistentGraphqlDescriptions": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "style/useConsistentMemberAccessibility": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "style/useConsistentMethodSignatures": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "style/useConsistentObjectDefinitions": {
+  "recommended": false,
+  "severity": "warn",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "style/useConsistentTestIt": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [
+   "test"
+  ],
+  "domainRecommended": []
+ },
+ "style/useConsistentTypeDefinitions": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "style/useConst": {
+  "recommended": true,
+  "severity": "warn",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "style/useDefaultParameterLast": {
+  "recommended": false,
+  "severity": "warn",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "style/useDefaultSwitchClause": {
+  "recommended": false,
+  "severity": "warn",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "style/useDeprecatedReason": {
+  "recommended": true,
+  "severity": "warn",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "style/useDestructuring": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "style/useDomQuerySelector": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "style/useEnumInitializers": {
+  "recommended": false,
+  "severity": "warn",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "style/useErrorCause": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "style/useExplicitLengthCheck": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "style/useExponentiationOperator": {
+  "recommended": true,
+  "severity": "info",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "style/useExportType": {
+  "recommended": true,
+  "severity": "warn",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "style/useExportsLast": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "style/useFilenamingConvention": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "style/useForOf": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "style/useFragmentSyntax": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "style/useGlobalThis": {
+  "recommended": false,
+  "severity": "warn",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "style/useGraphqlNamingConvention": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "style/useGroupedAccessorPairs": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "style/useImportType": {
+  "recommended": true,
+  "severity": "warn",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "style/useImportsFirst": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "style/useInputName": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "style/useLiteralEnumMembers": {
+  "recommended": true,
+  "severity": "warn",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "style/useLoneExecutableDefinition": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "style/useNamedCaptureGroup": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "style/useNamingConvention": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "style/useNodeAssertStrict": {
+  "recommended": false,
+  "severity": "warn",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "style/useNodejsImportProtocol": {
+  "recommended": true,
+  "severity": "info",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "style/useNumberNamespace": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "style/useNumericSeparators": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "style/useObjectSpread": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "style/useReactFunctionComponents": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [
+   "react"
+  ],
+  "domainRecommended": []
+ },
+ "style/useReadonlyClassProperties": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "style/useReduceTypeParameter": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "style/useSelfClosingElements": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "style/useShorthandAssign": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "style/useShorthandFunctionType": {
+  "recommended": true,
+  "severity": "info",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "style/useSingleVarDeclarator": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "style/useSpreadOverApply": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "style/useSymbolDescription": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "style/useTemplate": {
+  "recommended": true,
+  "severity": "info",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "style/useTestHooksInOrder": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [
+   "test"
+  ],
+  "domainRecommended": []
+ },
+ "style/useTestHooksOnTop": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [
+   "test"
+  ],
+  "domainRecommended": []
+ },
+ "style/useThisInClassMethods": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "style/useThrowNewError": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "style/useThrowOnlyError": {
+  "recommended": false,
+  "severity": "warn",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "style/useTrimStartEnd": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "style/useUnicodeRegex": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "style/useUnifiedTypeSignatures": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "style/useVarsOnTop": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "style/useVueConsistentDefinePropsDeclaration": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [
+   "vue"
+  ],
+  "domainRecommended": []
+ },
+ "style/useVueConsistentVBindStyle": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [
+   "vue"
+  ],
+  "domainRecommended": [
+   "vue"
+  ]
+ },
+ "style/useVueConsistentVOnStyle": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [
+   "vue"
+  ],
+  "domainRecommended": [
+   "vue"
+  ]
+ },
+ "style/useVueDefineMacrosOrder": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [
+   "vue"
+  ],
+  "domainRecommended": []
+ },
+ "style/useVueHyphenatedAttributes": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [
+   "vue"
+  ],
+  "domainRecommended": [
+   "vue"
+  ]
+ },
+ "style/useVueMultiWordComponentNames": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [
+   "vue"
+  ],
+  "domainRecommended": [
+   "vue"
+  ]
+ },
+ "style/useVueNextTickPromise": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [
+   "vue"
+  ],
+  "domainRecommended": [
+   "vue"
+  ]
+ },
+ "suspicious/noAlert": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "suspicious/noApproximativeNumericConstant": {
+  "recommended": true,
+  "severity": "warn",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "suspicious/noArrayIndexKey": {
+  "recommended": false,
+  "severity": "error",
+  "domains": [
+   "react"
+  ],
+  "domainRecommended": [
+   "react"
+  ]
+ },
+ "suspicious/noAssignInExpressions": {
+  "recommended": true,
+  "severity": "error",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "suspicious/noAsyncPromiseExecutor": {
+  "recommended": true,
+  "severity": "error",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "suspicious/noBiomeFirstException": {
+  "recommended": true,
+  "severity": "error",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "suspicious/noBitwiseOperators": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "suspicious/noCatchAssign": {
+  "recommended": true,
+  "severity": "warn",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "suspicious/noClassAssign": {
+  "recommended": true,
+  "severity": "error",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "suspicious/noCommentText": {
+  "recommended": true,
+  "severity": "error",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "suspicious/noCompareNegZero": {
+  "recommended": true,
+  "severity": "error",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "suspicious/noConditionalExpect": {
+  "recommended": false,
+  "severity": "warn",
+  "domains": [
+   "test"
+  ],
+  "domainRecommended": []
+ },
+ "suspicious/noConfusingLabels": {
+  "recommended": true,
+  "severity": "warn",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "suspicious/noConfusingVoidType": {
+  "recommended": true,
+  "severity": "warn",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "suspicious/noConsole": {
+  "recommended": false,
+  "severity": "warn",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "suspicious/noConstEnum": {
+  "recommended": true,
+  "severity": "warn",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "suspicious/noConstantBinaryExpressions": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "suspicious/noControlCharactersInRegex": {
+  "recommended": true,
+  "severity": "error",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "suspicious/noDebugger": {
+  "recommended": true,
+  "severity": "error",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "suspicious/noDeprecatedImports": {
+  "recommended": false,
+  "severity": "warn",
+  "domains": [
+   "project"
+  ],
+  "domainRecommended": []
+ },
+ "suspicious/noDeprecatedMediaType": {
+  "recommended": true,
+  "severity": "warn",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "suspicious/noDocumentCookie": {
+  "recommended": true,
+  "severity": "warn",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "suspicious/noDocumentImportInPage": {
+  "recommended": false,
+  "severity": "warn",
+  "domains": [
+   "next"
+  ],
+  "domainRecommended": [
+   "next"
+  ]
+ },
+ "suspicious/noDoubleEquals": {
+  "recommended": true,
+  "severity": "error",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "suspicious/noDrizzleDeleteWithoutWhere": {
+  "recommended": false,
+  "severity": "error",
+  "domains": [
+   "drizzle"
+  ],
+  "domainRecommended": [
+   "drizzle"
+  ]
+ },
+ "suspicious/noDrizzleUpdateWithoutWhere": {
+  "recommended": false,
+  "severity": "error",
+  "domains": [
+   "drizzle"
+  ],
+  "domainRecommended": [
+   "drizzle"
+  ]
+ },
+ "suspicious/noDuplicateAtImportRules": {
+  "recommended": true,
+  "severity": "error",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "suspicious/noDuplicateCase": {
+  "recommended": true,
+  "severity": "error",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "suspicious/noDuplicateClassMembers": {
+  "recommended": true,
+  "severity": "error",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "suspicious/noDuplicateCustomProperties": {
+  "recommended": true,
+  "severity": "error",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "suspicious/noDuplicateDependencies": {
+  "recommended": false,
+  "severity": "warn",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "suspicious/noDuplicateElseIf": {
+  "recommended": true,
+  "severity": "error",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "suspicious/noDuplicateEnumValues": {
+  "recommended": true,
+  "severity": "warn",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "suspicious/noDuplicateFields": {
+  "recommended": true,
+  "severity": "info",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "suspicious/noDuplicateFontNames": {
+  "recommended": true,
+  "severity": "error",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "suspicious/noDuplicateGraphqlOperationName": {
+  "recommended": false,
+  "severity": "warn",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "suspicious/noDuplicateJsxProps": {
+  "recommended": true,
+  "severity": "error",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "suspicious/noDuplicateObjectKeys": {
+  "recommended": true,
+  "severity": "error",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "suspicious/noDuplicateParameters": {
+  "recommended": true,
+  "severity": "error",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "suspicious/noDuplicateProperties": {
+  "recommended": true,
+  "severity": "error",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "suspicious/noDuplicateSelectors": {
+  "recommended": false,
+  "severity": "warn",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "suspicious/noDuplicateSelectorsKeyframeBlock": {
+  "recommended": true,
+  "severity": "error",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "suspicious/noDuplicateTestHooks": {
+  "recommended": false,
+  "severity": "error",
+  "domains": [
+   "test"
+  ],
+  "domainRecommended": [
+   "test"
+  ]
+ },
+ "suspicious/noDuplicatedSpreadProps": {
+  "recommended": false,
+  "severity": "warn",
+  "domains": [
+   "react",
+   "solid"
+  ],
+  "domainRecommended": []
+ },
+ "suspicious/noEmptyBlock": {
+  "recommended": true,
+  "severity": "warn",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "suspicious/noEmptyBlockStatements": {
+  "recommended": false,
+  "severity": "warn",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "suspicious/noEmptyInterface": {
+  "recommended": true,
+  "severity": "error",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "suspicious/noEmptyObjectKeys": {
+  "recommended": false,
+  "severity": "warn",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "suspicious/noEmptySource": {
+  "recommended": false,
+  "severity": "warn",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "suspicious/noEqualsToNull": {
+  "recommended": false,
+  "severity": "warn",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "suspicious/noEvolvingTypes": {
+  "recommended": false,
+  "severity": "warn",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "suspicious/noExplicitAny": {
+  "recommended": true,
+  "severity": "warn",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "suspicious/noExportsInTest": {
+  "recommended": false,
+  "severity": "error",
+  "domains": [
+   "test"
+  ],
+  "domainRecommended": [
+   "test"
+  ]
+ },
+ "suspicious/noExtraNonNullAssertion": {
+  "recommended": true,
+  "severity": "warn",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "suspicious/noFallthroughSwitchClause": {
+  "recommended": true,
+  "severity": "error",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "suspicious/noFocusedTests": {
+  "recommended": false,
+  "severity": "warn",
+  "domains": [
+   "test"
+  ],
+  "domainRecommended": [
+   "test"
+  ]
+ },
+ "suspicious/noForIn": {
+  "recommended": false,
+  "severity": "warn",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "suspicious/noFunctionAssign": {
+  "recommended": true,
+  "severity": "error",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "suspicious/noGlobalAssign": {
+  "recommended": true,
+  "severity": "error",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "suspicious/noGlobalIsFinite": {
+  "recommended": true,
+  "severity": "warn",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "suspicious/noGlobalIsNan": {
+  "recommended": true,
+  "severity": "warn",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "suspicious/noHeadImportInDocument": {
+  "recommended": false,
+  "severity": "warn",
+  "domains": [
+   "next"
+  ],
+  "domainRecommended": [
+   "next"
+  ]
+ },
+ "suspicious/noIdenticalTestTitle": {
+  "recommended": false,
+  "severity": "warn",
+  "domains": [
+   "test"
+  ],
+  "domainRecommended": [
+   "test"
+  ]
+ },
+ "suspicious/noImplicitAnyLet": {
+  "recommended": true,
+  "severity": "error",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "suspicious/noImportAssign": {
+  "recommended": true,
+  "severity": "error",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "suspicious/noImportCycles": {
+  "recommended": false,
+  "severity": "warn",
+  "domains": [
+   "project"
+  ],
+  "domainRecommended": []
+ },
+ "suspicious/noImportantInKeyframe": {
+  "recommended": true,
+  "severity": "error",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "suspicious/noIrregularWhitespace": {
+  "recommended": true,
+  "severity": "warn",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "suspicious/noJsxLeakedDollar": {
+  "recommended": false,
+  "severity": "warn",
+  "domains": [
+   "react"
+  ],
+  "domainRecommended": []
+ },
+ "suspicious/noLabelVar": {
+  "recommended": true,
+  "severity": "error",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "suspicious/noLeakedRender": {
+  "recommended": false,
+  "severity": "warn",
+  "domains": [
+   "react"
+  ],
+  "domainRecommended": []
+ },
+ "suspicious/noLoopFunc": {
+  "recommended": false,
+  "severity": "warn",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "suspicious/noMisleadingCharacterClass": {
+  "recommended": true,
+  "severity": "error",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "suspicious/noMisleadingInstantiator": {
+  "recommended": true,
+  "severity": "error",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "suspicious/noMisplacedAssertion": {
+  "recommended": false,
+  "severity": "warn",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "suspicious/noMisrefactoredShorthandAssign": {
+  "recommended": true,
+  "severity": "error",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "suspicious/noNestedPromises": {
+  "recommended": false,
+  "severity": "warn",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "suspicious/noNonNullAssertedOptionalChain": {
+  "recommended": true,
+  "severity": "error",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "suspicious/noOctalEscape": {
+  "recommended": true,
+  "severity": "warn",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "suspicious/noParametersOnlyUsedInRecursion": {
+  "recommended": false,
+  "severity": "warn",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "suspicious/noPlaywrightForceOption": {
+  "recommended": false,
+  "severity": "warn",
+  "domains": [
+   "playwright"
+  ],
+  "domainRecommended": []
+ },
+ "suspicious/noPlaywrightNetworkidle": {
+  "recommended": false,
+  "severity": "warn",
+  "domains": [
+   "playwright"
+  ],
+  "domainRecommended": []
+ },
+ "suspicious/noPlaywrightPagePause": {
+  "recommended": false,
+  "severity": "warn",
+  "domains": [
+   "playwright"
+  ],
+  "domainRecommended": []
+ },
+ "suspicious/noPlaywrightWaitForNavigation": {
+  "recommended": false,
+  "severity": "warn",
+  "domains": [
+   "playwright"
+  ],
+  "domainRecommended": []
+ },
+ "suspicious/noPlaywrightWaitForTimeout": {
+  "recommended": false,
+  "severity": "warn",
+  "domains": [
+   "playwright"
+  ],
+  "domainRecommended": []
+ },
+ "suspicious/noProto": {
+  "recommended": true,
+  "severity": "warn",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "suspicious/noPrototypeBuiltins": {
+  "recommended": true,
+  "severity": "warn",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "suspicious/noQuickfixBiome": {
+  "recommended": true,
+  "severity": "info",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "suspicious/noReactForwardRef": {
+  "recommended": false,
+  "severity": "warn",
+  "domains": [
+   "react"
+  ],
+  "domainRecommended": []
+ },
+ "suspicious/noReactNativeDeepImports": {
+  "recommended": false,
+  "severity": "error",
+  "domains": [
+   "reactNative"
+  ],
+  "domainRecommended": [
+   "reactNative"
+  ]
+ },
+ "suspicious/noReactSpecificProps": {
+  "recommended": false,
+  "severity": "warn",
+  "domains": [
+   "solid",
+   "qwik"
+  ],
+  "domainRecommended": [
+   "solid",
+   "qwik"
+  ]
+ },
+ "suspicious/noReactStringRefs": {
+  "recommended": false,
+  "severity": "warn",
+  "domains": [
+   "react"
+  ],
+  "domainRecommended": [
+   "react"
+  ]
+ },
+ "suspicious/noRedeclare": {
+  "recommended": true,
+  "severity": "error",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "suspicious/noRedundantUseStrict": {
+  "recommended": true,
+  "severity": "warn",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "suspicious/noReturnAssign": {
+  "recommended": false,
+  "severity": "error",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "suspicious/noSelfCompare": {
+  "recommended": true,
+  "severity": "error",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "suspicious/noShadow": {
+  "recommended": false,
+  "severity": "warn",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "suspicious/noShadowRestrictedNames": {
+  "recommended": true,
+  "severity": "error",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "suspicious/noShorthandPropertyOverrides": {
+  "recommended": true,
+  "severity": "error",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "suspicious/noSkippedTests": {
+  "recommended": false,
+  "severity": "warn",
+  "domains": [
+   "test"
+  ],
+  "domainRecommended": []
+ },
+ "suspicious/noSparseArray": {
+  "recommended": true,
+  "severity": "error",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "suspicious/noSuspiciousSemicolonInJsx": {
+  "recommended": true,
+  "severity": "warn",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "suspicious/noTemplateCurlyInString": {
+  "recommended": true,
+  "severity": "warn",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "suspicious/noThenProperty": {
+  "recommended": true,
+  "severity": "error",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "suspicious/noTsIgnore": {
+  "recommended": true,
+  "severity": "warn",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "suspicious/noUnassignedVariables": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "suspicious/noUndeclaredEnvVars": {
+  "recommended": false,
+  "severity": "warn",
+  "domains": [
+   "turborepo"
+  ],
+  "domainRecommended": [
+   "turborepo"
+  ]
+ },
+ "suspicious/noUnknownAtRules": {
+  "recommended": true,
+  "severity": "error",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "suspicious/noUnknownAttribute": {
+  "recommended": false,
+  "severity": "warn",
+  "domains": [
+   "react"
+  ],
+  "domainRecommended": []
+ },
+ "suspicious/noUnnecessaryConditions": {
+  "recommended": false,
+  "severity": "warn",
+  "domains": [
+   "types"
+  ],
+  "domainRecommended": []
+ },
+ "suspicious/noUnsafeDeclarationMerging": {
+  "recommended": true,
+  "severity": "error",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "suspicious/noUnsafeNegation": {
+  "recommended": true,
+  "severity": "error",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "suspicious/noUntrustedLicenses": {
+  "recommended": false,
+  "severity": "warn",
+  "domains": [
+   "project"
+  ],
+  "domainRecommended": []
+ },
+ "suspicious/noUnusedExpressions": {
+  "recommended": false,
+  "severity": "warn",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "suspicious/noUselessEscapeInString": {
+  "recommended": true,
+  "severity": "warn",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "suspicious/noUselessRegexBackrefs": {
+  "recommended": true,
+  "severity": "warn",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "suspicious/noVar": {
+  "recommended": false,
+  "severity": "warn",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "suspicious/noVueArrowFuncInWatch": {
+  "recommended": false,
+  "severity": "warn",
+  "domains": [
+   "vue"
+  ],
+  "domainRecommended": [
+   "vue"
+  ]
+ },
+ "suspicious/noWith": {
+  "recommended": true,
+  "severity": "error",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "suspicious/useAdjacentOverloadSignatures": {
+  "recommended": true,
+  "severity": "warn",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "suspicious/useArraySortCompare": {
+  "recommended": false,
+  "severity": "warn",
+  "domains": [
+   "types"
+  ],
+  "domainRecommended": []
+ },
+ "suspicious/useAwait": {
+  "recommended": false,
+  "severity": "warn",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "suspicious/useBaseline": {
+  "recommended": false,
+  "severity": "warn",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "suspicious/useBiomeIgnoreFolder": {
+  "recommended": true,
+  "severity": "warn",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "suspicious/useDefaultSwitchClauseLast": {
+  "recommended": true,
+  "severity": "warn",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "suspicious/useDeprecatedDate": {
+  "recommended": false,
+  "severity": "warn",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "suspicious/useErrorMessage": {
+  "recommended": false,
+  "severity": "warn",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "suspicious/useExpect": {
+  "recommended": false,
+  "severity": "warn",
+  "domains": [
+   "test"
+  ],
+  "domainRecommended": []
+ },
+ "suspicious/useGetterReturn": {
+  "recommended": true,
+  "severity": "error",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "suspicious/useGoogleFontDisplay": {
+  "recommended": true,
+  "severity": "warn",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "suspicious/useGuardForIn": {
+  "recommended": false,
+  "severity": "warn",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "suspicious/useIsArray": {
+  "recommended": true,
+  "severity": "warn",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "suspicious/useIterableCallbackReturn": {
+  "recommended": true,
+  "severity": "error",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "suspicious/useNamespaceKeyword": {
+  "recommended": true,
+  "severity": "error",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "suspicious/useNumberToFixedDigitsArgument": {
+  "recommended": false,
+  "severity": "warn",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "suspicious/useRequiredScripts": {
+  "recommended": false,
+  "severity": "warn",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "suspicious/useScopedStyles": {
+  "recommended": false,
+  "severity": "warn",
+  "domains": [
+   "vue"
+  ],
+  "domainRecommended": [
+   "vue"
+  ]
+ },
+ "suspicious/useStaticResponseMethods": {
+  "recommended": false,
+  "severity": "info",
+  "domains": [],
+  "domainRecommended": []
+ },
+ "suspicious/useStrictMode": {
+  "recommended": false,
+  "severity": "warn",
+  "domains": [],
+  "domainRecommended": []
+ }
+}

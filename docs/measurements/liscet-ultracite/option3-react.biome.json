@@ -1,0 +1,305 @@
+{
+ "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
+ "extends": [
+  "./kempt-base.json"
+ ],
+ "files": {
+  "includes": [
+   "!packages/db/drizzle"
+  ]
+ },
+ "plugins": [
+  "./tooling/biome/feature-relative-imports.grit"
+ ],
+ "javascript": {
+  "formatter": {
+   "semicolons": "asNeeded"
+  }
+ },
+ "markdown": {
+  "formatter": {
+   "enabled": false
+  },
+  "linter": {
+   "enabled": false
+  }
+ },
+ "linter": {
+  "rules": {
+   "suspicious": {
+    "noExplicitAny": "error",
+    "noTsIgnore": "error",
+    "noConsole": "error"
+   },
+   "style": {
+    "noNonNullAssertion": "error",
+    "useConsistentTypeDefinitions": {
+     "level": "error",
+     "options": {
+      "style": "type"
+     }
+    },
+    "useConsistentArrayType": {
+     "level": "error",
+     "options": {
+      "syntax": "generic"
+     }
+    },
+    "useImportType": "error",
+    "noEnum": "error",
+    "noNamespace": "error",
+    "noDefaultExport": "error",
+    "noRestrictedTypes": {
+     "level": "error",
+     "options": {
+      "types": {
+       "React.FC": {
+        "message": "Type props inline instead of React.FC."
+       },
+       "React.FunctionComponent": {
+        "message": "Type props inline instead of React.FunctionComponent."
+       },
+       "FC": {
+        "message": "Type props inline instead of FC."
+       }
+      }
+     }
+    },
+    "useNamingConvention": {
+     "level": "error",
+     "options": {
+      "conventions": [
+       {
+        "selector": {
+         "kind": "typeParameter"
+        },
+        "match": "T([A-Z][A-Za-z0-9]*)?",
+        "formats": [
+         "PascalCase"
+        ]
+       }
+      ]
+     }
+    }
+   },
+   "complexity": {
+    "useMaxParams": {
+     "level": "error",
+     "options": {
+      "max": 3
+     }
+    }
+   },
+   "performance": {
+    "noBarrelFile": "error",
+    "noReExportAll": "error",
+    "noJsxPropsBind": "off",
+    "noAwaitInLoops": "off"
+   },
+   "nursery": {
+    "useExhaustiveSwitchCases": "error",
+    "noUnsafeTypeAssertion": "error",
+    "useExplicitType": "error"
+   },
+   "recommended": true
+  },
+  "domains": {
+   "react": "recommended",
+   "next": "recommended"
+  }
+ },
+ "overrides": [
+  {
+   "includes": [
+    "apps/**/app/**/*.ts",
+    "apps/**/app/**/*.tsx",
+    "apps/**/middleware.ts",
+    "apps/storybook/.storybook/**/*.ts",
+    "apps/storybook/.storybook/**/*.tsx",
+    "**/*.stories.ts",
+    "**/*.stories.tsx",
+    "**/*.config.ts",
+    "**/*.config.js",
+    "**/*.config.mjs",
+    "**/*.config.cjs",
+    "apps/e2e/global-setup.ts",
+    "apps/e2e/global-teardown.ts",
+    "packages/emails/src/**/*.tsx"
+   ],
+   "linter": {
+    "rules": {
+     "style": {
+      "noDefaultExport": "off"
+     }
+    }
+   }
+  },
+  {
+   "includes": [
+    "packages/ui/**",
+    "packages/chrome/**",
+    "packages/utils/**",
+    "packages/logger/**",
+    "packages/rules-engine/**",
+    "packages/db/**",
+    "packages/db-seed/**",
+    "packages/emails/**",
+    "apps/web/src/components/**",
+    "apps/web/src/features/*/components/**"
+   ],
+   "linter": {
+    "rules": {
+     "style": {
+      "useFilenamingConvention": {
+       "level": "error",
+       "options": {
+        "requireAscii": true,
+        "filenameCases": [
+         "kebab-case"
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "includes": [
+    "packages/ui/**"
+   ],
+   "linter": {
+    "rules": {
+     "style": {
+      "noRestrictedImports": {
+       "level": "error",
+       "options": {
+        "patterns": [
+         {
+          "group": [
+           "**/apps/**"
+          ],
+          "message": "@repo/ui must not import from any app. Apps depend on ui, never the other way around."
+         }
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "includes": [
+    "packages/chrome/**"
+   ],
+   "linter": {
+    "rules": {
+     "style": {
+      "noRestrictedImports": {
+       "level": "error",
+       "options": {
+        "patterns": [
+         {
+          "group": [
+           "**/apps/**"
+          ],
+          "message": "@repo/chrome must not import from any app. Apps depend on chrome, never the other way around."
+         }
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "includes": [
+    "apps/web/src/features/**"
+   ],
+   "linter": {
+    "rules": {
+     "style": {
+      "noRestrictedImports": {
+       "level": "error",
+       "options": {
+        "patterns": [
+         {
+          "group": [
+           "~/features",
+           "~/features/**",
+           "~/app",
+           "~/app/**"
+          ],
+          "message": "Code inside apps/web/src/features/** must not import via the `~/features/*` alias (cross-feature imports are banned, and intra-feature imports must use relative paths) and must not import from `~/app/**`. Hoist shared code into `~/lib` or `~/components`."
+         },
+         {
+          "group": [
+           "@repo/db-seed",
+           "@repo/db-seed/**"
+          ],
+          "message": "@repo/db-seed is a CLI-only seeder. Inside apps/web, it must only be imported from apps/web/src/scripts/**."
+         }
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "includes": [
+    "apps/web/**",
+    "!apps/web/src/features/**",
+    "!apps/web/src/scripts/**"
+   ],
+   "linter": {
+    "rules": {
+     "style": {
+      "noRestrictedImports": {
+       "level": "error",
+       "options": {
+        "patterns": [
+         {
+          "group": [
+           "@repo/db-seed",
+           "@repo/db-seed/**"
+          ],
+          "message": "@repo/db-seed is a CLI-only seeder. Inside apps/web, it must only be imported from apps/web/src/scripts/**."
+         }
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "includes": [
+    "packages/rules-engine/**"
+   ],
+   "linter": {
+    "rules": {
+     "style": {
+      "noRestrictedImports": {
+       "level": "error",
+       "options": {
+        "patterns": [
+         {
+          "group": [
+           "next",
+           "next/**",
+           "react",
+           "react/**",
+           "react-dom",
+           "react-dom/**"
+          ],
+          "message": "@repo/rules-engine is pure TypeScript \u2014 no Next or React. Its workspace dependencies are limited by Turborepo boundary tags in turbo.json."
+         }
+        ]
+       }
+      }
+     }
+    }
+   }
+  }
+ ]
+}
