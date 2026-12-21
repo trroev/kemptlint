@@ -1,0 +1,40 @@
+# kemptlint
+
+Installs one person's lint and format conventions into a repo, in whichever toolchain the repo chooses.
+
+## Language
+
+**Convention**:
+A style decision held independently of any tool, such as "no enums".
+_Avoid_: Rule (when meaning the decision), standard
+
+**Rule**:
+One toolchain's enforcement of a Convention, such as Biome's `noEnum`.
+_Avoid_: Lint, check
+
+**Canonical rule list**:
+The single list of Conventions, each mapped to a Rule in every Toolchain or marked as a Gap. Every Toolchain's config is generated from it.
+_Avoid_: Preset, rule set
+
+**Toolchain**:
+A linter and formatter pair a repo can choose: Biome; oxlint + oxfmt; ESLint + Prettier.
+_Avoid_: Stack, provider
+
+**Baseline**:
+A Toolchain's own recommended set of Rules, turned on as-is. Not part of the Canonical rule list, not fixture-tested, not claimed.
+_Avoid_: Defaults, core
+
+**Gap**:
+A Convention with no Rule in a given Toolchain.
+_Avoid_: Unsupported, missing rule
+
+**Fixture**:
+A source file that violates exactly one Convention, shared by every Toolchain's tests. The clean Fixture violates none.
+_Avoid_: Sample, test case
+
+**Coverage**:
+Which Conventions each Toolchain enforces and where it has Gaps.
+
+**Judgement call**:
+A convention no Toolchain can check mechanically. It lives in the repo's `CODING_STANDARDS.md` for reviewers, not in the Canonical rule list.
+_Avoid_: Soft rule, guideline
