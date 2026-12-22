@@ -37,14 +37,14 @@ oxlint and oxfmt release a minor nearly every week. Skipping some is fine: repos
 
 ## Once, before the first release
 
-- [ ] Install [Renovate's GitHub App](https://github.com/apps/renovate) on this repo only.
-- [ ] Under Settings > Actions > General, turn on **Allow GitHub Actions to create and approve pull requests**. Without it the version PR can't be opened.
+- [x] Install [Renovate's GitHub App](https://github.com/apps/renovate) on this repo only.
+- [x] Under Settings > Actions > General, turn on **Allow GitHub Actions to create and approve pull requests**. Without it the version PR can't be opened.
 
 ## The first publish
 
 npm can only link a trusted publisher to a package that exists, so `0.1.0` goes out by hand, without provenance.
 
-1. Remove "Not yet published" from both READMEs, and check that CI passes on `main`.
+1. Check that CI passes on `main`.
 2. Check what going public exposes: issues, every branch (including `research/*` and `prototype/*`), and the email address in the commits. Then make the repo public. Provenance needs that.
 3. Publish from an up-to-date `main`, then tag it straight away. The tag workflow can't: it looks for the commit that set the version, and `0.1.0` was there from the start.
 
