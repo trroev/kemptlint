@@ -1,0 +1,55 @@
+{
+  "name": "kemptlint",
+  "version": "0.1.0",
+  "description": "TypeScript and React lint and format conventions, installed into any repo",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/trroev/kemptlint.git",
+    "directory": "packages/kemptlint"
+  },
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "bin": {
+    "kemptlint": "./dist/cli.js"
+  },
+  "exports": {
+    "./biome": "./dist/biome.json",
+    "./biome/next": "./dist/biome-next.json",
+    "./tsconfig": "./tsconfig.strict.json",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "tsconfig.strict.json",
+    "CODING_STANDARDS.md"
+  ],
+  "scripts": {
+    "build": "node scripts/build.ts",
+    "prepack": "node scripts/build.ts",
+    "test": "node scripts/build.ts && node --test",
+    "coverage": "node scripts/coverage.ts && biome format --write README.md",
+    "typecheck": "tsc --noEmit"
+  },
+  "peerDependencies": {
+    "@biomejs/biome": ">=2.6.10 <2.7.0"
+  },
+  "peerDependenciesMeta": {
+    "@biomejs/biome": {
+      "optional": true
+    }
+  },
+  "dependencies": {
+    "@clack/prompts": "^1.9.0",
+    "jsonc-parser": "^3.3.1"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.11",
+    "@types/node": "^22",
+    "biome-lowest": "npm:@biomejs/biome@2.6.10",
+    "typescript": "^7.1.2",
+    "typescript-lowest": "npm:typescript@5.8.3"
+  }
+}

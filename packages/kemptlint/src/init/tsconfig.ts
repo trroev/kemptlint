@@ -1,0 +1,164 @@
+import type { Package } from "./repo.ts"
+
+import { existsSync, readFileSync } from "node:fs"
+import { createRequire } from "node:module"
+import { dirname, join, resolve } from "node:path"
+
+import { packageDir } from "../own-package.ts"
+import { readJsonc } from "./json-file.ts"
+import { versionOf } from "./repo.ts"
+import { isOlderThan } from "./toolchains.ts"
+
+type CompilerOptions = Record<string, unknown>
+
+type Tsconfig = {
+  extends?: string | string[]
+  files?: string[]
+  references?: unknown[]
+  compilerOptions?: CompilerOptions
+}
+
+/** What `init` can do with the repo's tsconfig. */
+export type TsconfigPlan =
+  | { kind: "present" }
+  | { kind: "edit"; file: string; overrides: string[] }
+  | { kind: "print"; reason: string }
+  | { kind: "skip"; reason: string }
+
+export const SHARED_TSCONFIG = "kemptlint/tsconfig"
+const MINIMUM_TYPESCRIPT = [5, 8] as const
+
+const STRICT_FAMILY = [
+  "alwaysStrict",
+  "noImplicitAny",
+  "noImplicitThis",
+  "strictBindCallApply",
+  "strictBuiltinIteratorReturn",
+  "strictFunctionTypes",
+  "strictNullChecks",
+  "strictPropertyInitialization",
+  "useUnknownInCatchVariables",
+]
+
+const listOf = (value: string | string[] | undefined): string[] =>
+  typeof value === "string" ? [value] : (value ?? [])
+
+const read = (path: string): Tsconfig =>
+  // An empty tsconfig is valid, and parses to undefined.
+  readJsonc(path) ?? {}
+
+const resolveExtends = (from: string, target: string): string | undefined => {
+  if (/^\.{0,2}\//.test(target)) {
+    const path = resolve(dirname(from), target)
+    return [path, `${path}.json`].find((file) => existsSync(file))
+  }
+  const require = createRequire(from)
+  for (const id of [target, `${target}.json`, `${target}/tsconfig.json`]) {
+    try {
+      return require.resolve(id)
+    } catch {
+      // Try the next form. A base that isn't installed can't be read.
+    }
+  }
+  return undefined
+}
+
+/** An option's value after `extends`, where the file's own options win, then the last base. */
+const effective = (
+  file: string,
+  option: string,
+  seen: string[] = [],
+): unknown => {
+  const config = read(file)
+  const own = config.compilerOptions?.[option]
+  if (own !== undefined) {
+    return own
+  }
+  return listOf(config.extends)
+    .toReversed()
+    .map((target) => resolveExtends(file, target))
+    .filter((base) => base !== undefined && !seen.includes(base))
+    .map((base) => effective(base ?? "", option, [...seen, file]))
+    .find((value) => value !== undefined)
+}
+
+/** `verbatimModuleSyntax` rejects ordinary `export` in files compiled to CommonJS. */
+const isCommonJs = (
+  file: string,
+  packages: Package[],
+  typescript: string | undefined,
+): boolean => {
+  const module = effective(file, "module")
+  if (typeof module === "string") {
+    if (/^node/i.test(module)) {
+      // Node's modes follow the `type` of the package each file is in.
+      const [root, ...members] = packages
+      return (members.length > 0 ? members : [root]).some(
+        (member) => member?.manifest.type !== "module",
+      )
+    }
+    return /^commonjs$/i.test(module)
+  }
+  // Without `module`, TypeScript 5 emits CommonJS for its default target.
+  return (
+    typescript !== undefined &&
+    isOlderThan(typescript, [6, 0]) &&
+    /^es[35]$/i.test(String(effective(file, "target") ?? "es5"))
+  )
+}
+
+export const planTsconfig = (
+  root: string,
+  packages: Package[],
+): TsconfigPlan => {
+  const name = ["tsconfig.base.json", "tsconfig.json"].find((candidate) =>
+    existsSync(join(root, candidate)),
+  )
+  if (name === undefined) {
+    return { kind: "print", reason: "There is no tsconfig.json at the root." }
+  }
+
+  const file = join(root, name)
+  const config = read(file)
+  if (listOf(config.extends).includes(SHARED_TSCONFIG)) {
+    return { kind: "present" }
+  }
+
+  const versions = packages.flatMap(
+    (member) => versionOf(root, member, "typescript") ?? [],
+  )
+  const old = versions.find(
+    (version) =>
+      /\d+\.\d+/.test(version) && isOlderThan(version, MINIMUM_TYPESCRIPT),
+  )
+  if (old !== undefined) {
+    return {
+      kind: "skip",
+      reason: `It needs TypeScript ${MINIMUM_TYPESCRIPT.join(".")} or newer, and this repo has ${old}.`,
+    }
+  }
+  if (
+    config.references &&
+    (config.files?.length === 0 || !config.compilerOptions)
+  ) {
+    return { kind: "print", reason: `${name} only holds references.` }
+  }
+  if (isCommonJs(file, packages, versions[0])) {
+    return {
+      kind: "skip",
+      reason: "`verbatimModuleSyntax` doesn't work in a CommonJS package.",
+    }
+  }
+
+  const flags = Object.keys(
+    JSON.parse(readFileSync(join(packageDir, "tsconfig.strict.json"), "utf8"))
+      .compilerOptions,
+  )
+  return {
+    file: name,
+    kind: "edit",
+    overrides: [...flags, ...STRICT_FAMILY].filter(
+      (flag) => config.compilerOptions?.[flag] === false,
+    ),
+  }
+}

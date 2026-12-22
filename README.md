@@ -2,4 +2,16 @@
 
 Your lint and format conventions, installed into any repo in the toolchain it uses: Biome, oxlint + oxfmt, or ESLint + Prettier.
 
-Work in progress. Not yet published.
+Work in progress. Not yet published. Biome is built; see [`packages/kemptlint`](packages/kemptlint/README.md) for what it covers and how `init` works.
+
+## Development
+
+```sh
+pnpm install
+pnpm build      # generates the configs, which aren't committed
+pnpm test       # builds first
+pnpm lint
+pnpm typecheck
+```
+
+To add a convention, write its fixture in `packages/fixtures/src/<id>.ts`, add the entry to `packages/kemptlint/src/conventions.ts`, and run `pnpm --filter kemptlint coverage` to update the README's table.

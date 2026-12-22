@@ -1,0 +1,11 @@
+{
+  "extends": ["./packages/kemptlint/dist/biome.json"],
+  "vcs": { "clientKind": "git", "enabled": true, "useIgnoreFile": true },
+  "overrides": [
+    {
+      "includes": ["packages/kemptlint/test/**"],
+      "linter": { "rules": { "nursery": { "noUnsafeTypeAssertion": "off" } } }
+    }
+  ],
+  "files": { "includes": ["**", "!!**/dist", "!!packages/fixtures", "!!docs"] }
+}
