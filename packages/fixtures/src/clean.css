@@ -1,0 +1,34 @@
+@import "tailwindcss" source("../src");
+@import "tailwindcss/utilities" layer(utilities) prefix(tw);
+@source "../node_modules/@acme/ui";
+@source not "../legacy";
+@source inline("underline");
+@plugin "@tailwindcss/typography";
+@plugin "daisyui" {
+  themes: light;
+}
+@config "../tailwind.config.js";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme inline {
+  --color-*: initial;
+  --font-sans: var(--font-geist);
+}
+
+@utility tab-* {
+  tab-size: --value(--tab-size-*);
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+}
+
+.card {
+  margin: --spacing(4);
+  color: --alpha(var(--color-black) / 50%);
+  @variant dark {
+    color: white;
+  }
+}

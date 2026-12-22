@@ -66,6 +66,10 @@ If you add one of the other libraries later, run `init` again to see what's miss
 
 In Biome 2.6 three of these groups do little on their own. All the Tailwind and TanStack Query rules are still nursery rules, which `recommended` leaves off. The Drizzle rules report nothing until you name your database object in their [`drizzleObjectName` option](https://biomejs.dev/linter/rules/no-drizzle-delete-without-where/).
 
+### Tailwind CSS
+
+`kemptlint/biome` lets Biome parse Tailwind v4's CSS syntax, such as `@theme`, `@utility` and `@apply`. Without it, Biome reports those as errors. It's always on, because it doesn't change how plain CSS is checked or formatted. To turn it off, set `css.parser.tailwindDirectives` to `false` in `biome.json`.
+
 ### Overrides
 
 Anything you set in `biome.json` wins over kemptlint. To give your own packages their own import group, restate the whole list, because Biome replaces it:

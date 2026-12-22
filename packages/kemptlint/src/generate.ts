@@ -111,6 +111,9 @@ const nestBiomeRules = (
   }
 }
 
+/** Biome can't parse Tailwind v4's CSS without this. It changes nothing in plain CSS. */
+const TAILWIND_CSS = { css: { parser: { tailwindDirectives: true } } }
+
 /** The published `kemptlint/biome` and `kemptlint/biome/next`. */
 export const biomeConfigs = (list: RuleList): { base: Json; next: Json } => {
   const { base, format, off, scoped } = plan(list, "biome")
@@ -125,7 +128,7 @@ export const biomeConfigs = (list: RuleList): { base: Json; next: Json } => {
 
   return {
     base: {
-      ...format,
+      ...merge("Tailwind CSS", format, TAILWIND_CSS),
       linter: {
         // Biome only turns these on itself for versions it can read, so never in a `catalog:` repo.
         domains: { react: "recommended", test: "recommended" },
