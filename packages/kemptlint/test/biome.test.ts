@@ -2,7 +2,16 @@ import type { RuleList } from "../src/shape.ts"
 
 import assert from "node:assert/strict"
 import { execFileSync, spawnSync } from "node:child_process"
-import { cpSync, mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs"
+import {
+  cpSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  symlinkSync,
+  writeFileSync,
+} from "node:fs"
 import { createRequire } from "node:module"
 import { tmpdir } from "node:os"
 import { dirname, join } from "node:path"
@@ -23,12 +32,12 @@ type Diagnostic = {
   location: { path: string | { file: string } }
 }
 
-/** Runs Biome once over all the fixtures. Returns the rules reported per file, relative to `src`. */
-const check = (binary: string, ...args: string[]) => {
+/** Runs Biome once over a folder's `src`. Returns the rules reported per file, relative to it. */
+const checkIn = (cwd: string, binary: string, ...args: string[]) => {
   const { stdout, stderr } = spawnSync(
     binary,
     ["check", "--reporter=json", "--max-diagnostics=none", ...args, "src"],
-    { cwd: fixturesDir, encoding: "utf8", maxBuffer: 1e8 },
+    { cwd, encoding: "utf8", maxBuffer: 1e8 },
   )
   assert.ok(stdout.startsWith("{"), stderr)
   const found = new Map<string, Set<string>>()
@@ -46,6 +55,54 @@ const check = (binary: string, ...args: string[]) => {
     )
   }
   return found
+}
+const check = (binary: string, ...args: string[]) =>
+  checkIn(fixturesDir, binary, ...args)
+
+/** One violation of a baseline rule from each group Biome keeps for a library. */
+const GROUPS = {
+  "next.tsx": {
+    rule: "performance/noImgElement",
+    source: 'export const Logo = () => <img alt="Logo" src="/logo.png" />\n',
+  },
+  "react.tsx": {
+    rule: "correctness/useJsxKeyInIterable",
+    source:
+      "export const Names = ({ names }: { names: string[] }) => (\n  <ul>\n    {names.map((name) => (\n      <li>{name}</li>\n    ))}\n  </ul>\n)\n",
+  },
+  "unit.test.ts": {
+    rule: "suspicious/noFocusedTests",
+    source:
+      'import { expect, it } from "vitest"\n\nit.only("adds", () => {\n  expect(1 + 1).toBe(2)\n})\n',
+  },
+}
+
+/** Which groups run in a repo whose versions Biome can't read. */
+const groupsInCatalogRepo = (binary: string, config: object): string[] => {
+  const repo = mkdtempSync(join(tmpdir(), "kemptlint-catalog-"))
+  try {
+    const dependencies = { next: "catalog:", react: "catalog:" }
+    mkdirSync(join(repo, "node_modules"))
+    symlinkSync(
+      join(import.meta.dirname, ".."),
+      join(repo, "node_modules/kemptlint"),
+    )
+    writeFileSync(join(repo, "biome.json"), JSON.stringify(config))
+    writeFileSync(
+      join(repo, "package.json"),
+      JSON.stringify({ dependencies, devDependencies: { vitest: "catalog:" } }),
+    )
+    mkdirSync(join(repo, "src"))
+    for (const [file, { source }] of Object.entries(GROUPS)) {
+      writeFileSync(join(repo, "src", file), source)
+    }
+    const found = checkIn(repo, binary)
+    return Object.entries(GROUPS)
+      .filter(([file, { rule }]) => found.get(file)?.has(rule))
+      .map(([file]) => file)
+  } finally {
+    rmSync(repo, { force: true, recursive: true })
+  }
 }
 
 /** What an entry should report, as Biome names it. */
@@ -112,6 +169,36 @@ for (const name of ["biome-lowest", "@biomejs/biome"]) {
         assert.match(file, /^exempt\/next\//)
         assert.deepEqual([...rules], ["style/noDefaultExport"])
       }
+    })
+
+    describe("library rules, where Biome can't read the versions", () => {
+      const base = ["kemptlint/biome"]
+
+      test("the React and test rules run", () => {
+        assert.deepEqual(groupsInCatalogRepo(binary, { extends: base }), [
+          "react.tsx",
+          "unit.test.ts",
+        ])
+      })
+
+      test("the Next rules run too with the Next config", () => {
+        assert.deepEqual(
+          groupsInCatalogRepo(binary, {
+            extends: [...base, "kemptlint/biome/next"],
+          }),
+          ["next.tsx", "react.tsx", "unit.test.ts"],
+        )
+      })
+
+      test("a repo can opt out of the React rules", () => {
+        assert.deepEqual(
+          groupsInCatalogRepo(binary, {
+            extends: base,
+            linter: { domains: { react: "none" } },
+          }),
+          ["unit.test.ts"],
+        )
+      })
     })
 
     test("`format` rewrites formatting and import order as the conventions say", (t) => {

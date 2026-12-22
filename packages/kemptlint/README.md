@@ -32,11 +32,39 @@ Needs Biome `>=2.6.10 <2.7.0`. `init` writes this `biome.json`:
 }
 ```
 
-`kemptlint/biome/next` allows default exports in the files Next requires them in. Leave it out in other repos.
+`kemptlint/biome/next` turns on Biome's Next rules and allows default exports in the files Next requires them in. Leave it out in other repos. In a monorepo it reaches every package, so one that isn't a Next app, such as a package of emails that need `<img>`, needs an override.
 
 If the repo has a `.gitignore`, the config also tells Biome to skip the files it lists.
 
 Warnings must fail the run, so lint with `biome check --error-on-warnings`. Biome's own recommended rules stay on at their default severities, on top of the conventions below.
+
+### Library rules
+
+Biome groups some recommended rules by library, in what it calls domains. It turns a group on when it reads a supported version of the library in the `package.json` nearest to a file. It can't read `catalog:`, `workspace:`, `npm:`, a URL or path, or a tag such as `latest`, and it doesn't say so: the rules just never run. So kemptlint turns them on itself:
+
+- **React and test**: always on. The test rules cover Jest, Vitest, Mocha, Ava and `node:test`.
+- **Next**: on with `kemptlint/biome/next`.
+- **Drizzle, Playwright, Tailwind, TanStack Query and Turborepo**: `init` adds the group to `biome.json` if any package lists the library with a version Biome can't read.
+
+In a repo that doesn't use React, the React rules can misfire, for example on a function named `use…` that isn't a hook. Turn them off in `biome.json`:
+
+```json
+{
+  "extends": ["kemptlint/biome"],
+  "linter": { "domains": { "react": "none" } }
+}
+```
+
+If you add one of the other libraries later, run `init` again to see what's missing, or set its group yourself: `drizzle`, `playwright`, `tailwind`, `tanstackQuery` or `turborepo`.
+
+```json
+{
+  "extends": ["kemptlint/biome"],
+  "linter": { "domains": { "drizzle": "recommended" } }
+}
+```
+
+In Biome 2.6 three of these groups do little on their own. All the Tailwind and TanStack Query rules are still nursery rules, which `recommended` leaves off. The Drizzle rules report nothing until you name your database object in their [`drizzleObjectName` option](https://biomejs.dev/linter/rules/no-drizzle-delete-without-where/).
 
 ### Overrides
 

@@ -8,6 +8,7 @@ export type Manifest = {
   scripts?: Record<string, string>
   dependencies?: Record<string, string>
   devDependencies?: Record<string, string>
+  peerDependencies?: Record<string, string>
   workspaces?: string[] | { packages?: string[] }
   [key: string]: unknown
 }

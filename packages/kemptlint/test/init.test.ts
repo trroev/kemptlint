@@ -336,6 +336,77 @@ describe("init", { concurrency: 4 }, () => {
     ])
   })
 
+  describe("rules for libraries whose version Biome can't read", () => {
+    const domainsFor = async (files: Files) => {
+      const repo = new Repo(files)
+      const { code, output } = await repo.init(...BIOME)
+      assert.equal(code, 0, output)
+      return { domains: repo.json("biome.json").linter?.domains, output, repo }
+    }
+
+    test("are turned on in biome.json, whichever workspace package has them", async () => {
+      const { domains, output, repo } = await domainsFor({
+        "package.json": manifest({
+          devDependencies: { ...DEPS, turbo: "catalog:" },
+        }),
+        "pnpm-workspace.yaml": "packages:\n  - packages/*\n",
+        "packages/db/package.json": {
+          name: "db",
+          dependencies: { "drizzle-orm": "catalog:db" },
+        },
+        "packages/ui/package.json": {
+          name: "ui",
+          dependencies: { "@tanstack/vue-query": "catalog:" },
+          devDependencies: { "@playwright/test": "catalog:" },
+          peerDependencies: { tailwindcss: "catalog:" },
+        },
+      })
+      assert.deepEqual(domains, {
+        drizzle: "recommended",
+        playwright: "recommended",
+        tailwind: "recommended",
+        tanstackQuery: "recommended",
+        turborepo: "recommended",
+      })
+      assert.match(output, /drizzle, playwright, tailwind/)
+
+      const written = repo.read("biome.json")
+      await repo.run("npm", ["run", "format"])
+      assert.equal(repo.read("biome.json"), written)
+      const lint = await repo.run("npm", ["run", "lint"])
+      assert.equal(lint.code, 0, lint.output)
+    })
+
+    test("are left to Biome when it can read the version", async () => {
+      for (const spec of ["^2.0.0", "2.x", ">=1 <3", "v2.0.0", "*", ""]) {
+        const { domains } = await domainsFor({
+          "package.json": manifest({
+            devDependencies: { ...DEPS, turbo: spec },
+          }),
+        })
+        assert.equal(domains, undefined, `"${spec}"`)
+      }
+    })
+
+    test("are turned on for every other kind of version", async () => {
+      for (const spec of [
+        "latest",
+        "workspace:^2.0.0",
+        "npm:turbo@2.0.0",
+        "file:../turbo",
+        "vercel/turborepo#v2.0.0",
+        "https://example.com/turbo-2.0.0.tgz",
+      ]) {
+        const { domains } = await domainsFor({
+          "package.json": manifest({
+            devDependencies: { ...DEPS, turbo: spec },
+          }),
+        })
+        assert.deepEqual(domains, { turborepo: "recommended" }, `"${spec}"`)
+      }
+    })
+  })
+
   describe("without a terminal", () => {
     test("a missing --toolchain is an error that writes nothing", async () => {
       const repo = new Repo({ "package.json": manifest() })
@@ -522,6 +593,28 @@ describe("init", { concurrency: 4 }, () => {
       })
       assert.ok(repo.has("CODING_STANDARDS.md"))
       assert.match(output, /"kemptlint\/biome\/next"/)
+    })
+
+    test("prints a missing library domain, but not one the repo has set", async () => {
+      const config = {
+        ...kemptBiome,
+        linter: { domains: { turborepo: "none" } },
+      }
+      const repo = new Repo({
+        "package.json": manifest({
+          devDependencies: {
+            ...DEPS,
+            "drizzle-orm": "catalog:",
+            turbo: "catalog:",
+          },
+        }),
+        "biome.json": config,
+      })
+      const { code, output } = await repo.init(...BIOME)
+      assert.equal(code, 0, output)
+      assert.deepEqual(repo.json("biome.json"), config)
+      assert.match(output, /"drizzle": "recommended"/)
+      assert.doesNotMatch(output, /turborepo/)
     })
   })
 

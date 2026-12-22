@@ -13,12 +13,10 @@ describe("Biome configs", () => {
       a: { title: "A", ...lint({ "style/noEnum": true }) },
       b: { title: "B", ...lint({ "complexity/useMaxParams": { max: 3 } }) },
     })
-    assert.deepEqual(base.linter, {
-      rules: {
-        preset: "recommended",
-        style: { noEnum: "error" },
-        complexity: { useMaxParams: { level: "error", options: { max: 3 } } },
-      },
+    assert.deepEqual((base.linter as { rules: unknown }).rules, {
+      preset: "recommended",
+      style: { noEnum: "error" },
+      complexity: { useMaxParams: { level: "error", options: { max: 3 } } },
     })
   })
 
@@ -80,9 +78,7 @@ describe("Biome configs", () => {
     assert.deepEqual(base.overrides, [
       { includes: ["*.config.*"], linter: off },
     ])
-    assert.deepEqual(next, {
-      overrides: [{ includes: ["proxy.ts"], linter: off }],
-    })
+    assert.deepEqual(next.overrides, [{ includes: ["proxy.ts"], linter: off }])
   })
 })
 
