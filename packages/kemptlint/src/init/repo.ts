@@ -131,11 +131,16 @@ export const filesOf = (root: string, packages: Package[]): string[] => {
   const besideManifests = packages.flatMap(({ dir }) =>
     readdirSync(join(root, dir)).map((name) => join(dir, name)),
   )
-  return [
-    ...new Set([...known.split("\0").filter(Boolean), ...besideManifests]),
-  ]
-    .filter((path) => existsSync(join(root, path)))
-    .sort()
+  return (
+    [...new Set([...known.split("\0").filter(Boolean), ...besideManifests])]
+      // Without a .gitignore, git lists node_modules too.
+      .filter(
+        (path) =>
+          !path.split("/").includes("node_modules") &&
+          existsSync(join(root, path)),
+      )
+      .sort()
+  )
 }
 
 /** The files git has no committed, unmodified copy of. */
