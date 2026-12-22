@@ -29,7 +29,7 @@ The optional set of type-checker strictness settings a repo can extend, the same
 _Avoid_: Base tsconfig, TypeScript preset
 
 **Gap**:
-A Convention with no Rule in a given Toolchain.
+A Convention that a Toolchain doesn't enforce by default, including one it could enforce only if the user turned something on.
 _Avoid_: Unsupported, missing rule
 
 **Fixture**:
@@ -37,7 +37,7 @@ A source file that violates exactly one Convention, shared by every Toolchain's 
 _Avoid_: Sample, test case
 
 **Coverage**:
-Which Conventions each Toolchain enforces and where it has Gaps.
+Which Conventions each Toolchain enforces by default, proven by their Fixtures, and where it has Gaps. A Convention is either covered or a Gap; there is no partial state.
 
 **Judgement call**:
 A convention no Toolchain can check mechanically. It lives in the repo's `CODING_STANDARDS.md` for reviewers, not in the Canonical rule list.
