@@ -1,0 +1,25 @@
+== out/ultracite.json {'errors': 0, 'warnings': 0, 'infos': 0, 'diagnosticsNotPrinted': 0}
+== out/init.json {'errors': 966, 'warnings': 4, 'infos': 0, 'diagnosticsNotPrinted': 0}
+  367 error    assist/source/organizeImports
+  349 error    format
+  157 error    lint/style/useConsistentArrayType
+   44 error    lint/nursery/noUnsafeTypeAssertion
+   13 error    lint/nursery/noFloatingPromises
+   10 error    lint/performance/noReExportAll
+    9 error    parse
+    8 error    lint/style/noDefaultExport
+    4 warning  suppressions/unused
+    4 error    lint/nursery/useReactCompiler
+    3 error    lint/a11y/noLabelWithoutControl
+    2 error    lint/complexity/useMaxParams
+== out/kemptlint.json {'errors': 840, 'warnings': 4, 'infos': 0, 'diagnosticsNotPrinted': 0}
+  367 error    assist/source/organizeImports
+  240 error    format
+  157 error    lint/style/useConsistentArrayType
+   44 error    lint/nursery/noUnsafeTypeAssertion
+   13 error    lint/nursery/noFloatingPromises
+   10 error    lint/performance/noReExportAll
+    4 warning  suppressions/unused
+    4 error    lint/nursery/useReactCompiler
+    3 error    lint/a11y/noLabelWithoutControl
+    2 error    lint/complexity/useMaxParams
