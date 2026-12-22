@@ -222,7 +222,9 @@ describe("init", { concurrency: 4 }, () => {
         repo.json("package.json").devDependencies["@biomejs/biome"],
         /^~2\.6\.\d+$/,
       )
-      assert.deepEqual(repo.json("package.json").scripts, SCRIPTS)
+      // pnpm 12 also adds a placeholder `test` script when it creates package.json.
+      const { format, lint } = repo.json("package.json").scripts
+      assert.deepEqual({ format, lint }, SCRIPTS)
       assert.deepEqual(repo.json("biome.json").extends, ["kemptlint/biome"])
 
       // The steps `init` prints: format, then lint. pnpm creates package.json with tabs.
