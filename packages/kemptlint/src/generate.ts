@@ -126,7 +126,11 @@ export const biomeConfigs = (list: RuleList): { base: Json; next: Json } => {
   return {
     base: {
       ...format,
-      linter: { rules: { preset: "recommended", ...linter?.rules } },
+      linter: {
+        // Biome only turns these on itself for versions it can read, so never in a `catalog:` repo.
+        domains: { react: "recommended", test: "recommended" },
+        rules: { preset: "recommended", ...linter?.rules },
+      },
       ...(assist && { assist }),
       overrides: [
         ...scoped.map(({ files, rules }) => ({
@@ -136,7 +140,10 @@ export const biomeConfigs = (list: RuleList): { base: Json; next: Json } => {
         ...overridesFor(),
       ],
     },
-    next: { overrides: overridesFor("next") },
+    next: {
+      linter: { domains: { next: "recommended" } },
+      overrides: overridesFor("next"),
+    },
   }
 }
 

@@ -11,7 +11,7 @@ const HELP = `Usage: kemptlint init [options]
 Sets up lint and format conventions in this repo.
 
   --toolchain <name>  ${TOOLCHAINS.join(", ")}
-  --next, --no-next   Exempt the files Next needs default exports in
+  --next, --no-next   Add the Next rules, and allow default exports where Next needs them
                       (default: on if a package.json lists next)
   --no-tsconfig       Don't extend kemptlint/tsconfig
   --no-standards      Don't copy CODING_STANDARDS.md

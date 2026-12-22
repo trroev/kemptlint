@@ -237,21 +237,32 @@ const install = (root: string, command: string[]): void => {
   }
 }
 
+type ExistingConfig = {
+  file: string
+  extended: string[]
+  /** The library rule groups it sets, whether on or off. */
+  domains: string[]
+}
+
 /** The root config that already points at kemptlint, if there is one. */
 const kemptConfig = (
   root: string,
   { config, tools }: ToolchainSetup,
   files: string[],
-): { file: string; extended: string[] } | undefined => {
+): ExistingConfig | undefined => {
   for (const file of files) {
     const tool = toolOfConfig(file)
     if (tool && tools.includes(tool) && !file.includes("/")) {
-      const parsed: { extends?: string | string[] } | undefined = readJsonc(
-        join(root, file),
-      )
+      const parsed:
+        | {
+            extends?: string | string[]
+            linter?: { domains?: Record<string, unknown> }
+          }
+        | undefined = readJsonc(join(root, file))
       const extended = [parsed?.extends ?? []].flat()
       if (extended.includes(config.base)) {
-        return { extended, file }
+        const domains = Object.keys(parsed?.linter?.domains ?? {})
+        return { domains, extended, file }
       }
     }
   }
@@ -261,7 +272,7 @@ const kemptConfig = (
 const configText = (
   root: string,
   { config }: ToolchainSetup,
-  hasNext: boolean,
+  { domains, hasNext }: { domains: string[]; hasNext: boolean },
 ): string =>
   `${JSON.stringify(
     {
@@ -271,6 +282,13 @@ const configText = (
         vcs: { clientKind: "git", enabled: true, useIgnoreFile: true },
       }),
       extends: "EXTENDS",
+      ...(domains.length > 0 && {
+        linter: {
+          domains: Object.fromEntries(
+            domains.map((domain) => [domain, "recommended"]),
+          ),
+        },
+      }),
     },
     null,
     2,
@@ -349,6 +367,9 @@ export const init = async (cwd: string, flags: InitFlags): Promise<void> => {
   const missing = missingPackages(root, main, setup)
   const tsconfig = planTsconfig(root, packages)
   const hasStandards = existsSync(join(root, STANDARDS))
+  const domains = setup
+    .domainsFor(packages)
+    .filter((domain) => !existing?.domains.includes(domain))
 
   if (replaced.length > 0) {
     await confirmReplace({ changes: scripts.changes, old, root }, flags)
@@ -363,7 +384,8 @@ export const init = async (cwd: string, flags: InitFlags): Promise<void> => {
     ? (flags.next ?? isNextRepo)
     : await choose(flags, "next", {
         initialValue: isNextRepo,
-        message: "Exempt the files Next needs default exports in?",
+        message:
+          "Add the Next rules, and allow default exports in the files Next needs them in?",
       })
   // On a re-run, only an edit adds anything. The advice was given the first time.
   const canAddTsconfig = existing
@@ -411,12 +433,25 @@ export const init = async (cwd: string, flags: InitFlags): Promise<void> => {
     }
     writeFileSync(
       join(root, setup.config.file),
-      configText(root, setup, hasNext),
+      configText(root, setup, { domains, hasNext }),
     )
     done.push(`Wrote ${setup.config.file}.`)
-  } else if (hasNext && !existing.extended.includes(setup.config.next)) {
+    if (domains.length > 0) {
+      done.push(
+        `  It turns on ${setup.label}'s rules for ${domains.join(", ")}, because ${setup.label} can't read their versions.`,
+      )
+    }
+  } else {
+    if (hasNext && !existing.extended.includes(setup.config.next)) {
+      todo.push(
+        `For the Next rules and exemptions, add "${setup.config.next}" to extends in ${existing.file}, after "${setup.config.base}".`,
+      )
+    }
     todo.push(
-      `For the Next exemptions, add "${setup.config.next}" to extends in ${existing.file}, after "${setup.config.base}".`,
+      ...domains.map(
+        (domain) =>
+          `${setup.label} can't read the version behind its ${domain} rules. To turn them on, add this under linter.domains in ${existing.file}: "${domain}": "recommended"`,
+      ),
     )
   }
 
