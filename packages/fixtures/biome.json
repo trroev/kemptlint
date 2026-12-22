@@ -1,0 +1,1 @@
+{ "extends": ["kemptlint/biome", "kemptlint/biome/next"] }

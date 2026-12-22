@@ -1,0 +1,9 @@
+{
+  "extends": "kemptlint/tsconfig",
+  "compilerOptions": {
+    "target": "es2024",
+    "module": "nodenext",
+    "types": ["node"],
+    "noEmit": true
+  }
+}

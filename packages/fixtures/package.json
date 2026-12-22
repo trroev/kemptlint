@@ -1,0 +1,12 @@
+{
+  "name": "fixtures",
+  "private": true,
+  "type": "module",
+  "devDependencies": {
+    "@types/node": "^22",
+    "@types/react": "^19.3.4",
+    "kemptlint": "workspace:^",
+    "next": "^16.5.3",
+    "react": "^19.3.1"
+  }
+}

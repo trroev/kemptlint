@@ -1,0 +1,16 @@
+{
+  "name": "kemptlint-workspace",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@9.15.4",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "build": "pnpm --filter kemptlint build",
+    "lint": "pnpm --filter kemptlint exec biome check --error-on-warnings ../..",
+    "format": "pnpm --filter kemptlint exec biome check --write --linter-enabled=false ../..",
+    "test": "pnpm --filter kemptlint test",
+    "typecheck": "pnpm --filter kemptlint typecheck"
+  }
+}

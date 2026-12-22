@@ -1,0 +1,161 @@
+import type { RuleList } from "../src/shape.ts"
+
+import assert from "node:assert/strict"
+import { execFileSync, spawnSync } from "node:child_process"
+import { cpSync, mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs"
+import { createRequire } from "node:module"
+import { tmpdir } from "node:os"
+import { dirname, join } from "node:path"
+import { describe, test } from "node:test"
+
+import { conventions } from "../src/conventions.ts"
+
+const fixturesDir = join(import.meta.dirname, "../../fixtures")
+const list = Object.entries(conventions as RuleList)
+const files = readdirSync(join(fixturesDir, "src"), {
+  recursive: true,
+}) as string[]
+const require = createRequire(import.meta.url)
+
+type Diagnostic = {
+  category: string
+  severity: string
+  location: { path: string | { file: string } }
+}
+
+/** Runs Biome once over all the fixtures. Returns the rules reported per file, relative to `src`. */
+const check = (binary: string, ...args: string[]) => {
+  const { stdout, stderr } = spawnSync(
+    binary,
+    ["check", "--reporter=json", "--max-diagnostics=none", ...args, "src"],
+    { cwd: fixturesDir, encoding: "utf8", maxBuffer: 1e8 },
+  )
+  assert.ok(stdout.startsWith("{"), stderr)
+  const found = new Map<string, Set<string>>()
+  for (const { category, location, severity } of JSON.parse(stdout)
+    .diagnostics as Diagnostic[]) {
+    if (severity === "information" || severity === "hint") {
+      continue
+    }
+    const path =
+      typeof location.path === "string" ? location.path : location.path.file
+    const file = path.replace(/^.*?src\//, "")
+    found.set(
+      file,
+      (found.get(file) ?? new Set()).add(category.replace(/^lint\//, "")),
+    )
+  }
+  return found
+}
+
+/** What an entry should report, as Biome names it. */
+const rulesOf = (id: string): string[] => {
+  const entry = (conventions as RuleList)[id]?.biome
+  assert.ok(entry, id)
+  if ("gap" in entry) {
+    return []
+  }
+  return "format" in entry ? ["format"] : Object.keys(entry.lint)
+}
+const claimed = new Set(list.flatMap(([id]) => rulesOf(id)))
+
+/** Biome at both ends of the peer range. */
+for (const name of ["biome-lowest", "@biomejs/biome"]) {
+  const manifest = require.resolve(`${name}/package.json`)
+  const binary = join(
+    dirname(manifest),
+    JSON.parse(readFileSync(manifest, "utf8")).bin.biome,
+  )
+  const version = execFileSync(binary, ["--version"], {
+    encoding: "utf8",
+  }).trim()
+
+  describe(version, () => {
+    const found = check(binary)
+
+    for (const [id, { biome: entry, title }] of list) {
+      const own = files.filter(
+        (f) => f.startsWith(`${id}.`) || f.startsWith(`${id}/`),
+      )
+      const reported = own.flatMap((f) => [...(found.get(f) ?? [])])
+      const fromList = new Set(reported.filter((rule) => claimed.has(rule)))
+
+      test(`${"gap" in entry ? "gap" : "covers"}: ${title}`, () => {
+        assert.notEqual(own.length, 0, `no fixture for ${id}`)
+        // Baseline rules may fire too. Another convention's rule may not.
+        assert.deepEqual(
+          [...fromList].sort(),
+          rulesOf(id).sort(),
+          `reported: ${reported.join(", ") || "nothing"}`,
+        )
+      })
+    }
+
+    test("files a framework needs may break a convention", () => {
+      const exempt = files.filter(
+        (f) => f.startsWith("exempt/") && /\.tsx?$/.test(f),
+      )
+      assert.equal(exempt.length, 22)
+      assert.deepEqual(
+        exempt.flatMap((f) => [...(found.get(f) ?? [])]),
+        [],
+      )
+    })
+
+    test("without the Next config, Next's own files aren't exempt", () => {
+      const withoutNext = check(binary, "--config-path=without-next.json")
+      const reporting = [...withoutNext].filter(([f]) =>
+        f.startsWith("exempt/"),
+      )
+      assert.equal(reporting.length, 19)
+      for (const [file, rules] of reporting) {
+        assert.match(file, /^exempt\/next\//)
+        assert.deepEqual([...rules], ["style/noDefaultExport"])
+      }
+    })
+
+    test("`format` rewrites formatting and import order as the conventions say", (t) => {
+      const scratch = mkdtempSync(join(tmpdir(), "kemptlint-format-"))
+      t.after(() => rmSync(scratch, { force: true, recursive: true }))
+      const fixed = files
+        .filter((f) => f.startsWith("fixed/"))
+        .map((f) => f.replace("fixed/", ""))
+      for (const file of fixed) {
+        cpSync(join(fixturesDir, "src", file), join(scratch, file))
+      }
+      execFileSync(
+        binary,
+        [
+          "check",
+          "--write",
+          "--linter-enabled=false",
+          `--config-path=${join(fixturesDir, "biome.json")}`,
+          scratch,
+        ],
+        { cwd: scratch, stdio: "ignore" },
+      )
+      for (const file of fixed) {
+        const expected = readFileSync(
+          join(fixturesDir, "src/fixed", file),
+          "utf8",
+        )
+        assert.equal(readFileSync(join(scratch, file), "utf8"), expected, file)
+      }
+      const formats = list
+        .filter(([, { biome: entry }]) => "format" in entry)
+        .map(([id]) => id)
+      assert.deepEqual(
+        formats.filter((id) => !fixed.some((f) => f.startsWith(`${id}.`))),
+        [],
+      )
+    })
+
+    test("the clean fixture reports nothing", () => {
+      for (const file of files.filter(
+        (f) => f.startsWith("clean") || f.startsWith("fixed/"),
+      )) {
+        assert.deepEqual([...(found.get(file) ?? [])], [], file)
+      }
+    })
+  })
+}
