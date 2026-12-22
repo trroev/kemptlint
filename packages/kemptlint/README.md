@@ -20,7 +20,7 @@ npx kemptlint init --toolchain biome --yes
 
 Run `npx kemptlint --help` for the rest. Running `init` again adds only what's missing.
 
-Needs Node 22.18 or newer. Tested on macOS so far. Windows is untested.
+Needs Node 22.18 or newer. Tested on Linux in CI and on macOS by hand. Windows is untested.
 
 ## Biome
 

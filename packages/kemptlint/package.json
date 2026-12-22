@@ -49,6 +49,7 @@
     "@biomejs/biome": "2.6.11",
     "@types/node": "^22",
     "biome-lowest": "npm:@biomejs/biome@2.6.10",
+    "publint": "^0.3.25",
     "typescript": "^7.1.2",
     "typescript-lowest": "npm:typescript@5.8.3"
   }

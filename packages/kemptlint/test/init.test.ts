@@ -52,7 +52,10 @@ execFileSync(
     stdio: "ignore",
   },
 )
-const DEPS = { "@biomejs/biome": "~2.6.10", kemptlint: "^0.1.0" }
+const { version } = JSON.parse(
+  readFileSync(join(packageDir, "package.json"), "utf8"),
+)
+const DEPS = { "@biomejs/biome": "~2.6.10", kemptlint: `^${version}` }
 
 type Files = Record<string, string | object>
 type Result = { code: number; output: string }
@@ -257,9 +260,11 @@ describe("init", { concurrency: 4 }, () => {
       private: true,
       scripts: SCRIPTS,
     })
-    assert.match(
+    assert.ok(
+      output.includes(
+        `npm install --save-dev kemptlint@^${version} @biomejs/biome@~2.6.10`,
+      ),
       output,
-      /npm install --save-dev kemptlint@\^0\.1\.0 @biomejs\/biome@~2\.6\.10/,
     )
     assert.deepEqual(repo.changed(), [
       "CODING_STANDARDS.md",

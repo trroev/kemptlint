@@ -12,6 +12,9 @@ pnpm build      # generates the configs, which aren't committed
 pnpm test       # builds first
 pnpm lint
 pnpm typecheck
+pnpm publint    # checks what would be published
 ```
 
 To add a convention, write its fixture in `packages/fixtures/src/<id>.ts`, add the entry to `packages/kemptlint/src/conventions.ts`, and run `pnpm --filter kemptlint coverage` to update the README's table.
+
+A change that affects users needs a changeset: run `pnpm changeset` and pick the bump from the [versioning policy](packages/kemptlint/README.md#versioning). [`RELEASING.md`](RELEASING.md) covers the rest.

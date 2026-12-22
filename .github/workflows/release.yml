@@ -1,0 +1,127 @@
+name: Release
+
+# Opens the version PR while there are changesets, and stages the new version on
+# npm once that PR merges. Staging isn't publishing: see RELEASING.md.
+
+on:
+  push:
+    branches: [main]
+
+permissions: {}
+
+# Named so that bash also fails when an earlier command in a pipe does.
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  check:
+    permissions:
+      contents: read
+    uses: ./.github/workflows/ci.yml
+
+  plan:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      has-changesets: ${{ steps.plan.outputs.has-changesets }}
+      new-version: ${{ steps.plan.outputs.new-version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      # Only the push that changes the version stages it. Asking npm instead would
+      # stage again on every push made while a version waits for approval.
+      - id: plan
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          manifest=packages/kemptlint/package.json
+          version=$(jq -r .version "$manifest")
+          before=$(git show "$BEFORE:$manifest" | jq -r .version)
+          if [ "$version" != "$before" ]; then
+            echo "new-version=$version" >> "$GITHUB_OUTPUT"
+          fi
+          if [ -n "$(find .changeset -name '*.md' ! -name README.md)" ]; then
+            echo "has-changesets=true" >> "$GITHUB_OUTPUT"
+          fi
+
+  version:
+    needs: [check, plan]
+    if: needs.plan.outputs.has-changesets == 'true'
+    runs-on: ubuntu-latest
+    # On this job only: a queued run can be dropped, which must never happen to staging.
+    concurrency: version-pr
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+          package-manager-cache: false
+      - uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
+        with:
+          require-lockfile: true
+      - uses: changesets/action/version@8e7ff653316c02f4d48119ea3c54515d9625d65a # v2.2.0
+        with:
+          script: pnpm version-packages
+          commit-message: "chore: release kemptlint"
+          pr-title: "chore: release kemptlint"
+
+  pack:
+    needs: [check, plan]
+    if: needs.plan.outputs.new-version != ''
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+          package-manager-cache: false
+      - uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
+        with:
+          require-lockfile: true
+      # Builds first, through prepack.
+      - run: pnpm --filter kemptlint pack --out "$RUNNER_TEMP/kemptlint.tgz"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: tarball
+          path: ${{ runner.temp }}/kemptlint.tgz
+          if-no-files-found: error
+
+  # The only job that can get an npm token, so it installs no dependencies.
+  stage:
+    needs: pack
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      # For the pnpm version in package.json.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
+        with:
+          install: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: tarball
+          path: ${{ runner.temp }}
+      - run: |
+          pnpm stage publish "$RUNNER_TEMP/kemptlint.tgz" --access public --no-git-checks | tee staged.txt
+          {
+            cat staged.txt
+            echo
+            echo 'Not live yet. Approve or reject it on npmjs.com, or with pnpm stage approve. See RELEASING.md.'
+          } >> "$GITHUB_STEP_SUMMARY"
