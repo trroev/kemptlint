@@ -34,11 +34,11 @@ type Diagnostic = {
   location: { path: string | { file: string } }
 }
 
-/** Runs Biome once over a folder's `src`. Returns the rules reported per file, relative to it. */
-const checkIn = (cwd: string, binary: string, ...args: string[]) => {
+/** Runs Biome once. Returns the rules reported per file, relative to its `src`. */
+const checkIn = (cwd: string, binary: string, args = ["src"]) => {
   const { stdout, stderr } = spawnSync(
     binary,
-    ["check", "--reporter=json", "--max-diagnostics=none", ...args, "src"],
+    ["check", "--reporter=json", "--max-diagnostics=none", ...args],
     { cwd, encoding: "utf8", maxBuffer: 1e8 },
   )
   assert.ok(stdout.startsWith("{"), stderr)
@@ -59,7 +59,7 @@ const checkIn = (cwd: string, binary: string, ...args: string[]) => {
   return found
 }
 const check = (binary: string, ...args: string[]) =>
-  checkIn(fixturesDir, binary, ...args)
+  checkIn(fixturesDir, binary, [...args, "src"])
 
 /** One violation of a baseline rule from each group Biome keeps for a library. */
 const GROUPS = {
@@ -102,6 +102,69 @@ const groupsInCatalogRepo = (binary: string, config: object): string[] => {
     return Object.entries(GROUPS)
       .filter(([file, { rule }]) => found.get(file)?.has(rule))
       .map(([file]) => file)
+  } finally {
+    rmSync(repo, { force: true, recursive: true })
+  }
+}
+
+const ROOT_LIBRARY_RULES = [
+  "correctness/noPlaywrightMissingAwait",
+  "suspicious/noUndeclaredEnvVars",
+]
+
+/** Which library rules an app reports after `init`, in a monorepo that lists the libraries only at the root. */
+const reportedInApp = (binary: string): Record<string, string[]> => {
+  const repo = mkdtempSync(join(tmpdir(), "kemptlint-monorepo-"))
+  const write = (path: string, content: string | object) => {
+    mkdirSync(dirname(join(repo, path)), { recursive: true })
+    writeFileSync(
+      join(repo, path),
+      typeof content === "string" ? content : JSON.stringify(content),
+    )
+  }
+  try {
+    write("package.json", {
+      devDependencies: { "@playwright/test": "^1.50.0", turbo: "^2.0.0" },
+      workspaces: ["apps/*"],
+    })
+    write("turbo.json", { globalEnv: ["DECLARED"], tasks: { build: {} } })
+    write("apps/web/package.json", { name: "web" })
+    write(
+      "apps/web/src/env.ts",
+      "export const secret = process.env.UNDECLARED\n",
+    )
+    write(
+      "apps/web/src/declared.ts",
+      "export const declared = process.env.DECLARED\n",
+    )
+    write(
+      "apps/web/src/home.spec.ts",
+      'import { expect, test } from "@playwright/test"\n\ntest("shows a button", async ({ page }) => {\n  await page.goto("/")\n  expect(page.getByRole("button")).toBeVisible()\n})\n',
+    )
+    mkdirSync(join(repo, "node_modules"))
+    symlinkSync(
+      join(import.meta.dirname, ".."),
+      join(repo, "node_modules/kemptlint"),
+    )
+    execFileSync(
+      process.execPath,
+      [
+        join(import.meta.dirname, "../dist/cli.js"),
+        "init",
+        "--toolchain=biome",
+        "--yes",
+        "--no-install",
+      ],
+      { cwd: repo, stdio: "ignore" },
+    )
+    return Object.fromEntries(
+      [...checkIn(repo, binary, ["apps"])]
+        .map(([file, rules]): [string, string[]] => [
+          file,
+          ROOT_LIBRARY_RULES.filter((rule) => rules.has(rule)),
+        ])
+        .filter(([, rules]) => rules.length > 0),
+    )
   } finally {
     rmSync(repo, { force: true, recursive: true })
   }
@@ -219,6 +282,13 @@ for (const name of ["biome-lowest", "@biomejs/biome"]) {
           }),
           ["unit.test.ts"],
         )
+      })
+    })
+
+    test("after `init`, the Turborepo and Playwright rules reach apps when only the root lists them", () => {
+      assert.deepEqual(reportedInApp(binary), {
+        "env.ts": ["suspicious/noUndeclaredEnvVars"],
+        "home.spec.ts": ["correctness/noPlaywrightMissingAwait"],
       })
     })
 

@@ -343,7 +343,7 @@ describe("init", { concurrency: 4 }, () => {
     ])
   })
 
-  describe("rules for libraries whose version Biome can't read", () => {
+  describe("the Turborepo and Playwright rules", () => {
     const domainsFor = async (files: Files) => {
       const repo = new Repo(files)
       const { code, output } = await repo.init(...BIOME)
@@ -351,31 +351,22 @@ describe("init", { concurrency: 4 }, () => {
       return { domains: repo.json("biome.json").linter?.domains, output, repo }
     }
 
-    test("are turned on in biome.json, whichever workspace package has them", async () => {
+    test("are turned on in biome.json, whichever workspace package lists them", async () => {
       const { domains, output, repo } = await domainsFor({
         "package.json": manifest({
-          devDependencies: { ...DEPS, turbo: "catalog:" },
+          devDependencies: { ...DEPS, turbo: "^2.0.0" },
         }),
         "pnpm-workspace.yaml": "packages:\n  - packages/*\n",
-        "packages/db/package.json": {
-          name: "db",
-          dependencies: { "drizzle-orm": "catalog:db" },
-        },
-        "packages/ui/package.json": {
-          name: "ui",
-          dependencies: { "@tanstack/vue-query": "catalog:" },
+        "packages/e2e/package.json": {
+          name: "e2e",
           devDependencies: { "@playwright/test": "catalog:" },
-          peerDependencies: { tailwindcss: "catalog:" },
         },
       })
       assert.deepEqual(domains, {
-        drizzle: "recommended",
         playwright: "recommended",
-        tailwind: "recommended",
-        tanstackQuery: "recommended",
         turborepo: "recommended",
       })
-      assert.match(output, /drizzle, playwright, tailwind/)
+      assert.match(output, /playwright, turborepo/)
 
       const written = repo.read("biome.json")
       await repo.run("npm", ["run", "format"])
@@ -384,26 +375,8 @@ describe("init", { concurrency: 4 }, () => {
       assert.equal(lint.code, 0, lint.output)
     })
 
-    test("are left to Biome when it can read the version", async () => {
-      for (const spec of ["^2.0.0", "2.x", ">=1 <3", "v2.0.0", "*", ""]) {
-        const { domains } = await domainsFor({
-          "package.json": manifest({
-            devDependencies: { ...DEPS, turbo: spec },
-          }),
-        })
-        assert.equal(domains, undefined, `"${spec}"`)
-      }
-    })
-
-    test("are turned on for every other kind of version", async () => {
-      for (const spec of [
-        "latest",
-        "workspace:^2.0.0",
-        "npm:turbo@2.0.0",
-        "file:../turbo",
-        "vercel/turborepo#v2.0.0",
-        "https://example.com/turbo-2.0.0.tgz",
-      ]) {
+    test("are turned on whatever the version", async () => {
+      for (const spec of ["^2.0.0", "*", "", "latest", "catalog:"]) {
         const { domains } = await domainsFor({
           "package.json": manifest({
             devDependencies: { ...DEPS, turbo: spec },
@@ -412,6 +385,26 @@ describe("init", { concurrency: 4 }, () => {
         assert.deepEqual(domains, { turborepo: "recommended" }, `"${spec}"`)
       }
     })
+
+    test("are left out when no package lists the library", async () => {
+      const { domains } = await domainsFor({ "package.json": manifest() })
+      assert.equal(domains, undefined)
+    })
+  })
+
+  test("rules for libraries that report nothing on their own are never turned on", async () => {
+    const repo = new Repo({
+      "package.json": manifest({
+        dependencies: {
+          "@tanstack/react-query": "catalog:",
+          "drizzle-orm": "catalog:",
+        },
+        devDependencies: { ...DEPS, tailwindcss: "^4.0.0" },
+      }),
+    })
+    const { code, output } = await repo.init(...BIOME)
+    assert.equal(code, 0, output)
+    assert.equal(repo.json("biome.json").linter, undefined)
   })
 
   describe("without a terminal", () => {
@@ -611,8 +604,9 @@ describe("init", { concurrency: 4 }, () => {
         "package.json": manifest({
           devDependencies: {
             ...DEPS,
+            "@playwright/test": "^1.50.0",
             "drizzle-orm": "catalog:",
-            turbo: "catalog:",
+            turbo: "^2.0.0",
           },
         }),
         "biome.json": config,
@@ -620,8 +614,8 @@ describe("init", { concurrency: 4 }, () => {
       const { code, output } = await repo.init(...BIOME)
       assert.equal(code, 0, output)
       assert.deepEqual(repo.json("biome.json"), config)
-      assert.match(output, /"drizzle": "recommended"/)
-      assert.doesNotMatch(output, /turborepo/)
+      assert.match(output, /"playwright": "recommended"/)
+      assert.doesNotMatch(output, /turborepo|drizzle/)
     })
   })
 
