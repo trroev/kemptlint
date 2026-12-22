@@ -18,6 +18,8 @@ import { dirname, join } from "node:path"
 import { describe, test } from "node:test"
 
 import { conventions } from "../src/conventions.ts"
+import { isSupported } from "../src/init/toolchains.ts"
+import { ownPackage } from "../src/own-package.ts"
 
 const fixturesDir = join(import.meta.dirname, "../../fixtures")
 const list = Object.entries(conventions as RuleList)
@@ -115,6 +117,25 @@ const rulesOf = (id: string): string[] => {
   return "format" in entry ? ["format"] : Object.keys(entry.lint)
 }
 const claimed = new Set(list.flatMap(([id]) => rulesOf(id)))
+
+/** The version of a dev dependency that's installed here. */
+const versionOf = (name: string): string =>
+  JSON.parse(
+    readFileSync(
+      join(import.meta.dirname, "../node_modules", name, "package.json"),
+      "utf8",
+    ),
+  ).version
+
+test("the tested versions are the lowest supported one and one inside the range", () => {
+  const { "@biomejs/biome": range = "" } = ownPackage.peerDependencies
+  const [, lowest] = />=(\S+)/.exec(range) ?? []
+  assert.equal(versionOf("biome-lowest"), lowest)
+  assert.ok(
+    isSupported("@biomejs/biome", versionOf("@biomejs/biome")),
+    `widen the peer range ${range}, with a changeset`,
+  )
+})
 
 /** Biome at both ends of the peer range. */
 for (const name of ["biome-lowest", "@biomejs/biome"]) {

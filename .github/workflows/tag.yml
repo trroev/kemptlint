@@ -1,0 +1,28 @@
+name: Tag release
+
+# A staged version can still be rejected, so the git tag and GitHub release wait
+# until npm has it. Run this after approving; the schedule catches a forgotten run.
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 6 * * *"
+
+permissions: {}
+
+concurrency: tag
+
+jobs:
+  tag:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          fetch-depth: 0
+          persist-credentials: false
+      - run: .github/scripts/tag-releases.sh
+        env:
+          GH_TOKEN: ${{ github.token }}

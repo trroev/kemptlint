@@ -2,7 +2,7 @@
   "name": "kemptlint-workspace",
   "private": true,
   "type": "module",
-  "packageManager": "pnpm@9.15.4",
+  "packageManager": "pnpm@12.30.1",
   "engines": {
     "node": ">=22.18"
   },
@@ -11,6 +11,11 @@
     "lint": "pnpm --filter kemptlint exec biome check --error-on-warnings ../..",
     "format": "pnpm --filter kemptlint exec biome check --write --linter-enabled=false ../..",
     "test": "pnpm --filter kemptlint test",
-    "typecheck": "pnpm --filter kemptlint typecheck"
+    "typecheck": "pnpm --filter kemptlint typecheck",
+    "publint": "pnpm --filter kemptlint exec publint --strict",
+    "version-packages": "changeset version && pnpm format"
+  },
+  "devDependencies": {
+    "@changesets/cli": "^3.2.0"
   }
 }

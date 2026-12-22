@@ -1,0 +1,45 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": [
+    "config:recommended",
+    "helpers:pinGitHubActionDigests",
+    "security:minimumReleaseAgeNpm"
+  ],
+  "automerge": false,
+  "packageRules": [
+    {
+      "description": "Dev dependencies only. Renovate widens peer ranges by default, but a range moves by hand, once the fixtures pass.",
+      "matchDepTypes": ["peerDependencies", "dependencies", "engines"],
+      "enabled": false
+    },
+    {
+      "description": "These stay on the lowest supported version.",
+      "matchDepNames": ["*-lowest"],
+      "enabled": false
+    },
+    {
+      "description": "Follows the lowest supported Node.",
+      "matchPackageNames": ["@types/node"],
+      "matchUpdateTypes": ["major"],
+      "enabled": false
+    },
+    {
+      "description": "Everything else arrives together, once a week.",
+      "matchPackageNames": ["*"],
+      "groupName": "dev tooling",
+      "schedule": ["* 0-6 * * 1"]
+    },
+    {
+      "description": "Each linter and formatter gets its own PR, at any time.",
+      "matchPackageNames": [
+        "@biomejs/biome",
+        "oxlint",
+        "oxfmt",
+        "eslint",
+        "prettier"
+      ],
+      "groupName": null,
+      "schedule": ["at any time"]
+    }
+  ]
+}

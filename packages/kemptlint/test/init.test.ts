@@ -52,7 +52,10 @@ execFileSync(
     stdio: "ignore",
   },
 )
-const DEPS = { "@biomejs/biome": "~2.6.10", kemptlint: "^0.1.0" }
+const { version } = JSON.parse(
+  readFileSync(join(packageDir, "package.json"), "utf8"),
+)
+const DEPS = { "@biomejs/biome": "~2.6.10", kemptlint: `^${version}` }
 
 type Files = Record<string, string | object>
 type Result = { code: number; output: string }
@@ -219,7 +222,9 @@ describe("init", { concurrency: 4 }, () => {
         repo.json("package.json").devDependencies["@biomejs/biome"],
         /^~2\.6\.\d+$/,
       )
-      assert.deepEqual(repo.json("package.json").scripts, SCRIPTS)
+      // pnpm 12 also adds a placeholder `test` script when it creates package.json.
+      const { format, lint } = repo.json("package.json").scripts
+      assert.deepEqual({ format, lint }, SCRIPTS)
       assert.deepEqual(repo.json("biome.json").extends, ["kemptlint/biome"])
 
       // The steps `init` prints: format, then lint. pnpm creates package.json with tabs.
@@ -257,9 +262,11 @@ describe("init", { concurrency: 4 }, () => {
       private: true,
       scripts: SCRIPTS,
     })
-    assert.match(
+    assert.ok(
+      output.includes(
+        `npm install --save-dev kemptlint@^${version} @biomejs/biome@~2.6.10`,
+      ),
       output,
-      /npm install --save-dev kemptlint@\^0\.1\.0 @biomejs\/biome@~2\.6\.10/,
     )
     assert.deepEqual(repo.changed(), [
       "CODING_STANDARDS.md",
