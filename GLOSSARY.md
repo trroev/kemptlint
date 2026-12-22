@@ -42,3 +42,7 @@ Which Conventions each Toolchain enforces by default, proven by their Fixtures, 
 **Judgement call**:
 A convention no Toolchain can check mechanically. It lives in the repo's `CODING_STANDARDS.md` for reviewers, not in the Canonical rule list.
 _Avoid_: Soft rule, guideline
+
+**Gap line**:
+The sentence in a repo's `CODING_STANDARDS.md` that states a Convention its Toolchain has a Gap for, so reviewers check what the tools can't. It differs by Toolchain; Judgement calls don't.
+_Avoid_: Fallback rule, manual rule
