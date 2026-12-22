@@ -18,7 +18,8 @@ Playwright and Turborepo rules if a package.json lists @playwright/test or turbo
   --no-standards      Don't copy CODING_STANDARDS.md
   --no-install        Write the files, and print the install command
   --replace           Replace existing lint and format config without asking
-  --yes               Accept the defaults, except for --replace
+  --typescript-6      Let ESLint install TypeScript 6 beside 7 without asking
+  --yes               Accept the defaults, except for --replace and --typescript-6
   --version, --help
 `
 
@@ -35,6 +36,7 @@ const parse = (args: string[]) =>
       standards: { type: "boolean" },
       toolchain: { type: "string" },
       tsconfig: { type: "boolean" },
+      "typescript-6": { type: "boolean" },
       version: { short: "v", type: "boolean" },
       yes: { short: "y", type: "boolean" },
     },

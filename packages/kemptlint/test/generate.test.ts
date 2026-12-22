@@ -3,12 +3,18 @@ import type { RuleOptions } from "../src/shape.ts"
 import assert from "node:assert/strict"
 import { describe, test } from "node:test"
 
-import { biomeConfigs, coverageTable, oxlintConfigs } from "../src/generate.ts"
+import {
+  biomeConfigs,
+  coverageTable,
+  eslintParts,
+  oxlintConfigs,
+} from "../src/generate.ts"
 
 const gap = { gap: "no rule", line: { section: "TypeScript", text: "Gap." } }
 
 const lint = (rules: Record<string, RuleOptions>) => ({
   biome: { lint: rules },
+  eslint: gap,
   oxlint: gap,
 })
 
@@ -90,6 +96,7 @@ describe("Biome configs", () => {
 describe("oxlint configs", () => {
   const ox = (rules: Record<string, RuleOptions>) => ({
     biome: gap,
+    eslint: gap,
     oxlint: { lint: rules },
   })
 
@@ -137,10 +144,76 @@ describe("oxlint configs", () => {
 
   test("formatting goes in the oxfmt config", () => {
     const { format } = oxlintConfigs({
-      a: { title: "A", biome: gap, oxlint: { format: { semi: false } } },
-      b: { title: "B", biome: gap, oxlint: { format: { printWidth: 80 } } },
+      a: {
+        title: "A",
+        biome: gap,
+        eslint: gap,
+        oxlint: { format: { semi: false } },
+      },
+      b: {
+        title: "B",
+        biome: gap,
+        eslint: gap,
+        oxlint: { format: { printWidth: 80 } },
+      },
     })
     assert.deepEqual(format, { printWidth: 80, semi: false })
+  })
+})
+
+describe("ESLint parts", () => {
+  const es = (rules: Record<string, RuleOptions>) => ({
+    biome: gap,
+    eslint: { lint: rules },
+    oxlint: gap,
+  })
+
+  test("a list is several options in a row, and conventions that share a rule are joined", () => {
+    const { rules } = eslintParts({
+      a: { title: "A", ...es({ "no-restricted-syntax": ["A"] }) },
+      b: { title: "B", ...es({ "no-restricted-syntax": ["B"] }) },
+      c: { title: "C", ...es({ curly: "all", "no-var": true }) },
+      d: { title: "D", ...es({ "no-restricted-globals": { a: "No." } }) },
+    })
+    assert.deepEqual(rules, {
+      curly: ["error", "all"],
+      "no-restricted-globals": ["error", { message: "No.", name: "a" }],
+      "no-restricted-syntax": ["error", "A", "B"],
+      "no-var": "error",
+    })
+  })
+
+  test("JavaScript files lose what only TypeScript can check, and keep the rest of a shared rule", () => {
+    const { javascript } = eslintParts({
+      a: { title: "A", ...es({ naming: ["A"], "no-var": true }) },
+      b: {
+        title: "B",
+        biome: gap,
+        eslint: { lint: { naming: ["B"], typed: true }, typescriptOnly: true },
+        oxlint: gap,
+      },
+    })
+    assert.deepEqual(javascript, { naming: ["error", "A"], typed: "off" })
+  })
+
+  test("exemptions turn the rule off, the Next ones only in the Next config", () => {
+    const { next, overrides } = eslintParts({
+      a: {
+        title: "A",
+        exempt: [
+          { files: ["*.config.*"] },
+          { files: ["proxy.ts"], layer: "next" },
+        ],
+        ...es({ "import-x/no-default-export": true }),
+      },
+      b: { title: "B", files: ["**/*.ts"], ...es({ "no-var": true }) },
+    })
+    const off = { "import-x/no-default-export": "off" }
+    assert.deepEqual(overrides, [
+      { files: ["**/*.ts"], rules: { "no-var": "error" } },
+      { files: ["*.config.*"], rules: off },
+    ])
+    assert.deepEqual(next, [{ files: ["proxy.ts"], rules: off }])
   })
 })
 
@@ -149,26 +222,29 @@ test("the coverage table marks gaps and numbers footnotes", () => {
     a: {
       title: "No `a`",
       biome: { lint: { "nursery/a": true }, notes: ["Nursery."] },
+      eslint: { lint: { a: true }, notes: ["Typed."] },
       oxlint: { lint: { "eslint/a": true } },
     },
     b: {
       title: "No `b`",
       biome: gap,
+      eslint: gap,
       oxlint: { format: { b: false }, notes: ["Typed."] },
     },
     c: {
       title: "No `c`",
       biome: { lint: { "nursery/c": true }, notes: ["Broader.", "Nursery."] },
+      eslint: { format: { c: false } },
       oxlint: gap,
     },
   })
   assert.equal(
     table,
-    `| Convention | Biome | oxlint + oxfmt |
-| --- | --- | --- |
-| No \`a\` | ✓ <sup>1</sup> | ✓ |
-| No \`b\` | **Gap**: no rule | ✓ <sup>2</sup> |
-| No \`c\` | ✓ <sup>3, 1</sup> | **Gap**: no rule |
+    `| Convention | Biome | oxlint + oxfmt | ESLint + Prettier |
+| --- | --- | --- | --- |
+| No \`a\` | ✓ <sup>1</sup> | ✓ | ✓ <sup>2</sup> |
+| No \`b\` | **Gap**: no rule | ✓ <sup>2</sup> | **Gap**: no rule |
+| No \`c\` | ✓ <sup>3, 1</sup> | **Gap**: no rule | ✓ |
 
 1. Nursery.
 2. Typed.

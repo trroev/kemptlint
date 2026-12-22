@@ -12,6 +12,9 @@ const TYPED =
 const OXLINT_NURSERY =
   "Relies on an oxlint nursery rule, so kemptlint supports only the minors it was tested on."
 
+const TYPED_ESLINT =
+  "Needs type information, so it runs on TypeScript files only, and needs TypeScript 6 installed. TypeScript 7 can stay for `tsc`."
+
 const FIXED_BY_LINT =
   "oxfmt doesn't sort these. `oxlint --fix` does, and `format` doesn't."
 
@@ -62,7 +65,53 @@ const oxfmtImportOrder = {
   newlinesBetween: true,
 }
 
+/** The same order again. The patterns here are regular expressions. */
+const eslintImportOrder = {
+  customGroups: [
+    {
+      elementNamePattern: ["^react$", "^react/", "^next$", "^next/"],
+      groupName: "react-next",
+      modifiers: ["value"],
+    },
+  ],
+  groups: [
+    "type-builtin",
+    { newlinesBetween: 0 },
+    "type-external",
+    { newlinesBetween: 0 },
+    ["type-internal", "type-subpath"],
+    { newlinesBetween: 0 },
+    "type-parent",
+    { newlinesBetween: 0 },
+    ["type-sibling", "type-index"],
+    "react-next",
+    "value-builtin",
+    { newlinesBetween: 0 },
+    "value-external",
+    ["value-internal", "value-subpath"],
+    { newlinesBetween: 0 },
+    "value-parent",
+    { newlinesBetween: 0 },
+    ["value-sibling", "value-index"],
+    "unknown",
+  ],
+  internalPattern: ["^~/", "^@/"],
+  newlinesBetween: 1,
+  type: "natural",
+}
+
+/** `isOpen`, or `IS_OPEN` for a constant. */
+const BOOLEAN_NAME =
+  "^_?((is|has|should|can|will|did|was|are|does)[A-Z0-9]|(IS|HAS|SHOULD|CAN|WILL|DID|WAS|ARE|DOES)_)"
+
 const biomeReactCompiler = { compilationMode: "infer" }
+
+/** An async function with a component's name. */
+const CLIENT_COMPONENT = [
+  "FunctionDeclaration[async=true][id.name=/^[A-Z]/]",
+  "VariableDeclarator[id.name=/^[A-Z]/] > ArrowFunctionExpression[async=true]",
+  "VariableDeclarator[id.name=/^[A-Z]/] > FunctionExpression[async=true]",
+]
 
 const reactFcMessage = "Type the props parameter instead."
 
@@ -73,6 +122,7 @@ export const conventions = {
     title: "No `any`",
     biome: { lint: { "suspicious/noExplicitAny": true } },
     oxlint: { lint: { "typescript/no-explicit-any": true } },
+    eslint: { lint: { "@typescript-eslint/no-explicit-any": true } },
   },
   "no-ts-ignore": {
     title: "No `@ts-ignore`",
@@ -87,11 +137,22 @@ export const conventions = {
         },
       },
     },
+    eslint: {
+      lint: {
+        "@typescript-eslint/ban-ts-comment": {
+          "ts-check": false,
+          "ts-expect-error": false,
+          "ts-ignore": true,
+          "ts-nocheck": false,
+        },
+      },
+    },
   },
   "no-non-null-assertion": {
     title: "No non-null assertions (`!`)",
     biome: { lint: { "style/noNonNullAssertion": true } },
     oxlint: { lint: { "typescript/no-non-null-assertion": true } },
+    eslint: { lint: { "@typescript-eslint/no-non-null-assertion": true } },
   },
   "type-not-interface": {
     title: "`type`, not `interface`",
@@ -99,6 +160,9 @@ export const conventions = {
       lint: { "style/useConsistentTypeDefinitions": { style: "type" } },
     },
     oxlint: { lint: { "typescript/consistent-type-definitions": "type" } },
+    eslint: {
+      lint: { "@typescript-eslint/consistent-type-definitions": "type" },
+    },
   },
   "array-syntax": {
     title: "`T[]`, not `Array<T>`",
@@ -106,6 +170,7 @@ export const conventions = {
       lint: { "style/useConsistentArrayType": { syntax: "shorthand" } },
     },
     oxlint: { lint: { "typescript/array-type": { default: "array" } } },
+    eslint: { lint: { "@typescript-eslint/array-type": { default: "array" } } },
   },
   "import-type": {
     title: "`import type` for types",
@@ -113,6 +178,13 @@ export const conventions = {
     oxlint: {
       lint: {
         "typescript/consistent-type-imports": {
+          disallowTypeAnnotations: false,
+        },
+      },
+    },
+    eslint: {
+      lint: {
+        "@typescript-eslint/consistent-type-imports": {
           disallowTypeAnnotations: false,
         },
       },
@@ -128,11 +200,22 @@ export const conventions = {
         text: "Use a union of string literals or an `as const` object, never an `enum`.",
       },
     },
+    eslint: {
+      lint: {
+        "no-restricted-syntax": [
+          {
+            message: "Use a union of string literals or an `as const` object.",
+            selector: "TSEnumDeclaration",
+          },
+        ],
+      },
+    },
   },
   "no-namespace": {
     title: "No `namespace`",
     biome: { lint: { "style/noNamespace": true } },
     oxlint: { lint: { "typescript/no-namespace": true } },
+    eslint: { lint: { "@typescript-eslint/no-namespace": true } },
   },
   "no-react-fc": {
     title: "No `React.FC`",
@@ -160,6 +243,18 @@ export const conventions = {
         },
       },
     },
+    eslint: {
+      lint: {
+        "@typescript-eslint/no-restricted-types": {
+          types: {
+            FC: reactFcMessage,
+            FunctionComponent: reactFcMessage,
+            "React.FC": reactFcMessage,
+            "React.FunctionComponent": reactFcMessage,
+          },
+        },
+      },
+    },
   },
   "exhaustive-switch": {
     title: "A `switch` over a union handles every case",
@@ -171,6 +266,11 @@ export const conventions = {
       lint: { "typescript/switch-exhaustiveness-check": true },
       notes: [TYPED],
     },
+    eslint: {
+      lint: { "@typescript-eslint/switch-exhaustiveness-check": true },
+      notes: [TYPED_ESLINT],
+      typescriptOnly: true,
+    },
   },
   "no-unsafe-assertion": {
     title: "No unsafe `as`",
@@ -181,6 +281,11 @@ export const conventions = {
     oxlint: {
       lint: { "typescript/no-unsafe-type-assertion": true },
       notes: [TYPED],
+    },
+    eslint: {
+      lint: { "@typescript-eslint/no-unsafe-type-assertion": true },
+      notes: [TYPED_ESLINT],
+      typescriptOnly: true,
     },
   },
   "return-types": {
@@ -197,6 +302,14 @@ export const conventions = {
       lint: {
         // Otherwise it also reports `any` parameters, which is another convention.
         "typescript/explicit-module-boundary-types": {
+          allowArgumentsExplicitlyTypedAsAny: true,
+        },
+      },
+    },
+    eslint: {
+      lint: {
+        // Otherwise it also reports `any` parameters, which is another convention.
+        "@typescript-eslint/explicit-module-boundary-types": {
           allowArgumentsExplicitlyTypedAsAny: true,
         },
       },
@@ -225,6 +338,17 @@ export const conventions = {
         text: "Generics are named `T` or `TName`.",
       },
     },
+    eslint: {
+      lint: {
+        "@typescript-eslint/naming-convention": [
+          {
+            custom: { match: true, regex: "^T([A-Z][A-Za-z0-9]*)?$" },
+            format: null,
+            selector: "typeParameter",
+          },
+        ],
+      },
+    },
   },
   "boolean-names": {
     title: "Booleans read as questions (`isOpen`, `hasError`)",
@@ -241,6 +365,27 @@ export const conventions = {
         section: "Naming and modules",
         text: "Booleans read as questions (`isOpen`, `hasError`).",
       },
+    },
+    eslint: {
+      lint: {
+        "@typescript-eslint/naming-convention": [
+          {
+            custom: { match: true, regex: BOOLEAN_NAME },
+            format: null,
+            selector: ["variable", "parameter"],
+            types: ["boolean"],
+          },
+          // `const { data, loading } = …` and component props: the name is someone else's.
+          {
+            format: null,
+            modifiers: ["destructured"],
+            selector: ["variable", "parameter"],
+            types: ["boolean"],
+          },
+        ],
+      },
+      notes: [TYPED_ESLINT],
+      typescriptOnly: true,
     },
   },
 
@@ -260,17 +405,20 @@ export const conventions = {
     ],
     biome: { lint: { "style/noDefaultExport": true } },
     oxlint: { lint: { "import/no-default-export": true } },
+    eslint: { lint: { "import-x/no-default-export": true } },
   },
   "no-export-star": {
     title: "No `export *`",
     biome: { lint: { "performance/noReExportAll": true } },
     oxlint: { lint: { "oxc/no-barrel-file": { threshold: 0 } } },
+    eslint: { lint: { "import-x/avoid-re-export-all": true } },
   },
   "sorted-imports": {
     title:
       "Imports are grouped and sorted: types, React and Next, packages, local code",
     biome: { lint: { "assist/source/organizeImports": biomeImportOrder } },
     oxlint: { format: { sortImports: oxfmtImportOrder } },
+    eslint: { lint: { "perfectionist/sort-imports": eslintImportOrder } },
   },
   "sorted-named-imports": {
     title: "Named imports are sorted",
@@ -284,6 +432,9 @@ export const conventions = {
       },
       notes: [FIXED_BY_LINT],
     },
+    eslint: {
+      lint: { "perfectionist/sort-named-imports": { type: "natural" } },
+    },
   },
   "kebab-case-files": {
     title: "File names are kebab-case",
@@ -293,6 +444,11 @@ export const conventions = {
       },
     },
     oxlint: { lint: { "unicorn/filename-case": { case: "kebabCase" } } },
+    eslint: {
+      lint: {
+        "unicorn/filename-case": { case: "kebabCase", checkDirectories: false },
+      },
+    },
   },
 
   // Functions and logging
@@ -300,11 +456,13 @@ export const conventions = {
     title: "At most 3 parameters",
     biome: { lint: { "complexity/useMaxParams": { max: 3 } } },
     oxlint: { lint: { "eslint/max-params": { max: 3 } } },
+    eslint: { lint: { "max-params": { max: 3 } } },
   },
   "no-console": {
     title: "No `console`",
     biome: { lint: { "suspicious/noConsole": true } },
     oxlint: { lint: { "eslint/no-console": true } },
+    eslint: { lint: { "no-console": true } },
   },
 
   // Formatting
@@ -314,6 +472,7 @@ export const conventions = {
       format: { javascript: { formatter: { semicolons: "asNeeded" } } },
     },
     oxlint: { format: { semi: false } },
+    eslint: { format: { semi: false } },
   },
   "double-quotes": {
     title: "Double quotes, in JSX too",
@@ -325,11 +484,13 @@ export const conventions = {
       },
     },
     oxlint: { format: { jsxSingleQuote: false, singleQuote: false } },
+    eslint: { format: { jsxSingleQuote: false, singleQuote: false } },
   },
   "line-width": {
     title: "80 columns",
     biome: { format: { formatter: { lineWidth: 80 } } },
     oxlint: { format: { printWidth: 80 } },
+    eslint: { format: { printWidth: 80 } },
   },
   "two-space-indent": {
     title: "2-space indent",
@@ -337,11 +498,13 @@ export const conventions = {
       format: { formatter: { indentStyle: "space", indentWidth: 2 } },
     },
     oxlint: { format: { tabWidth: 2, useTabs: false } },
+    eslint: { format: { tabWidth: 2, useTabs: false } },
   },
   "lf-line-endings": {
     title: "LF line endings",
     biome: { format: { formatter: { lineEnding: "lf" } } },
     oxlint: { format: { endOfLine: "lf" } },
+    eslint: { format: { endOfLine: "lf" } },
   },
   "arrow-parens": {
     title: "Parentheses around every arrow function's parameters",
@@ -349,6 +512,7 @@ export const conventions = {
       format: { javascript: { formatter: { arrowParentheses: "always" } } },
     },
     oxlint: { format: { arrowParens: "always" } },
+    eslint: { format: { arrowParens: "always" } },
   },
   "trailing-commas": {
     title: "Trailing commas wherever they are allowed",
@@ -356,6 +520,7 @@ export const conventions = {
       format: { javascript: { formatter: { trailingCommas: "all" } } },
     },
     oxlint: { format: { trailingComma: "all" } },
+    eslint: { format: { trailingComma: "all" } },
   },
 
   // Async
@@ -366,11 +531,17 @@ export const conventions = {
       lint: { "typescript/no-floating-promises": true },
       notes: [TYPED],
     },
+    eslint: {
+      lint: { "@typescript-eslint/no-floating-promises": true },
+      notes: [TYPED_ESLINT],
+      typescriptOnly: true,
+    },
   },
   "no-nested-promises": {
     title: "No `.then()` nested in another `.then()`",
     biome: { lint: { "suspicious/noNestedPromises": true } },
     oxlint: { lint: { "promise/no-nesting": true } },
+    eslint: { lint: { "promise/no-nesting": true } },
   },
 
   // Errors
@@ -378,16 +549,23 @@ export const conventions = {
     title: "Throw only `Error` objects",
     biome: { lint: { "style/useThrowOnlyError": true } },
     oxlint: { lint: { "typescript/only-throw-error": true }, notes: [TYPED] },
+    eslint: {
+      lint: { "@typescript-eslint/only-throw-error": true },
+      notes: [TYPED_ESLINT],
+      typescriptOnly: true,
+    },
   },
   "error-cause": {
     title: "An error thrown from a `catch` passes on its `cause`",
     biome: { lint: { "style/useErrorCause": true } },
     oxlint: { lint: { "eslint/preserve-caught-error": true } },
+    eslint: { lint: { "preserve-caught-error": true } },
   },
   "error-message": {
     title: "Every `Error` has a message",
     biome: { lint: { "suspicious/useErrorMessage": true } },
     oxlint: { lint: { "unicorn/error-message": true } },
+    eslint: { lint: { "unicorn/error-message": true } },
   },
 
   // Dead or wrong code
@@ -395,11 +573,13 @@ export const conventions = {
     title: "No expressions whose result is unused",
     biome: { lint: { "suspicious/noUnusedExpressions": true } },
     oxlint: { lint: { "eslint/no-unused-expressions": true } },
+    eslint: { lint: { "@typescript-eslint/no-unused-expressions": true } },
   },
   "no-constant-conditions": {
     title: "No comparisons or fallbacks that always go the same way",
     biome: { lint: { "suspicious/noConstantBinaryExpressions": true } },
     oxlint: { lint: { "eslint/no-constant-binary-expression": true } },
+    eslint: { lint: { "no-constant-binary-expression": true } },
   },
   "no-unnecessary-conditions": {
     title: "No checks the types show are unnecessary",
@@ -408,16 +588,23 @@ export const conventions = {
       lint: { "typescript/no-unnecessary-condition": true },
       notes: [TYPED, OXLINT_NURSERY],
     },
+    eslint: {
+      lint: { "@typescript-eslint/no-unnecessary-condition": true },
+      notes: [TYPED_ESLINT],
+      typescriptOnly: true,
+    },
   },
   "no-unused-instantiation": {
     title: "No `new` whose result is unused",
     biome: { lint: { "correctness/noUnusedInstantiation": true } },
     oxlint: { lint: { "eslint/no-new": true } },
+    eslint: { lint: { "no-new": true } },
   },
   "no-unassigned-variables": {
     title: "No variables that are read but never assigned",
     biome: { lint: { "suspicious/noUnassignedVariables": true } },
     oxlint: { lint: { "eslint/no-unassigned-vars": true } },
+    eslint: { lint: { "no-unassigned-vars": true } },
   },
   "no-evolving-types": {
     title: "No variables whose type changes as they are assigned",
@@ -429,6 +616,19 @@ export const conventions = {
         text: "Give a `let` a type when it's declared without a value.",
       },
     },
+    eslint: {
+      lint: {
+        "no-restricted-syntax": [
+          {
+            message:
+              "Give this `let` a type or a value, so its type can't change.",
+            selector:
+              ":not(ForInStatement, ForOfStatement) > VariableDeclaration[kind='let'][declare!=true] > VariableDeclarator[init=null]:not([id.typeAnnotation])",
+          },
+        ],
+      },
+      typescriptOnly: true,
+    },
   },
 
   // Scope
@@ -436,16 +636,19 @@ export const conventions = {
     title: "No variables that shadow an outer one",
     biome: { lint: { "suspicious/noShadow": true } },
     oxlint: { lint: { "eslint/no-shadow": true } },
+    eslint: { lint: { "@typescript-eslint/no-shadow": true } },
   },
   "no-param-reassign": {
     title: "No reassigned parameters",
     biome: { lint: { "style/noParameterAssign": true } },
     oxlint: { lint: { "eslint/no-param-reassign": true } },
+    eslint: { lint: { "no-param-reassign": true } },
   },
   "no-var": {
     title: "No `var`",
     biome: { lint: { "suspicious/noVar": true } },
     oxlint: { lint: { "eslint/no-var": true } },
+    eslint: { lint: { "no-var": true } },
   },
 
   // Dependencies
@@ -453,6 +656,7 @@ export const conventions = {
     title: "No import cycles",
     biome: { lint: { "suspicious/noImportCycles": true } },
     oxlint: { lint: { "import/no-cycle": true } },
+    eslint: { lint: { "import-x/no-cycle": true } },
   },
   "no-undeclared-dependencies": {
     title: "Every imported package is in `package.json`",
@@ -462,6 +666,13 @@ export const conventions = {
       line: {
         section: "Naming and modules",
         text: "Every imported package is in the `package.json` nearest to the file.",
+      },
+    },
+    eslint: {
+      lint: {
+        "import-x/no-extraneous-dependencies": { includeTypes: true },
+        // The rule above skips packages that aren't installed. Only bare names count here.
+        "import-x/no-unresolved": { ignore: ["^[.~#/]", "^@/", ":"] },
       },
     },
   },
@@ -475,6 +686,7 @@ export const conventions = {
         text: "No package is listed twice in one `package.json`.",
       },
     },
+    eslint: { lint: { "package-json/unique-dependencies": true } },
   },
   "no-dirname-global": {
     title: "`import.meta.dirname`, not `__dirname`",
@@ -488,6 +700,14 @@ export const conventions = {
         },
       },
     },
+    eslint: {
+      lint: {
+        "no-restricted-globals": {
+          __dirname: "Use import.meta.dirname.",
+          __filename: "Use import.meta.filename.",
+        },
+      },
+    },
   },
 
   // React and Next
@@ -495,6 +715,7 @@ export const conventions = {
     title: "No components defined inside components",
     biome: { lint: { "correctness/noNestedComponentDefinitions": true } },
     oxlint: { lint: { "react/no-unstable-nested-components": true } },
+    eslint: { lint: { "@eslint-react/no-nested-component-definitions": true } },
   },
   "no-leaked-render": {
     title: "No `count && <Item />` that can render `0`",
@@ -505,6 +726,11 @@ export const conventions = {
         section: "React",
         text: "Compare numbers before `&&` in JSX (`count > 0 && <Item />`), so it never renders `0`.",
       },
+    },
+    eslint: {
+      lint: { "@eslint-react/no-leaked-conditional-rendering": true },
+      notes: [TYPED_ESLINT],
+      typescriptOnly: true,
     },
   },
   "no-prop-mutation": {
@@ -518,6 +744,7 @@ export const conventions = {
       notes: [NURSERY],
     },
     oxlint: { lint: { "react/immutability": true } },
+    eslint: { lint: { "react-hooks/immutability": true } },
   },
   "no-leaked-dollar": {
     title: "No stray `$` before a JSX expression",
@@ -529,11 +756,13 @@ export const conventions = {
         text: "No stray `$` before a `{…}` in JSX.",
       },
     },
+    eslint: { lint: { "@eslint-react/jsx-no-leaked-dollar": true } },
   },
   "no-unknown-attributes": {
     title: "No attributes React doesn't know",
     biome: { lint: { "suspicious/noUnknownAttribute": true } },
     oxlint: { lint: { "react/no-unknown-property": true } },
+    eslint: { lint: { "@eslint-react/dom-no-unknown-property": true } },
   },
   "react-compiler": {
     title:
@@ -557,6 +786,21 @@ export const conventions = {
         "react/use-memo": true,
       },
     },
+    eslint: {
+      lint: {
+        "react-hooks/error-boundaries": true,
+        "react-hooks/globals": true,
+        "react-hooks/immutability": true,
+        "react-hooks/preserve-manual-memoization": true,
+        "react-hooks/purity": true,
+        "react-hooks/refs": true,
+        "react-hooks/rules-of-hooks": true,
+        "react-hooks/set-state-in-effect": true,
+        "react-hooks/set-state-in-render": true,
+        "react-hooks/static-components": true,
+        "react-hooks/use-memo": true,
+      },
+    },
   },
   "no-async-client-components": {
     title: "No async client components",
@@ -564,6 +808,19 @@ export const conventions = {
     oxlint: {
       gap: "its rule only checks default exports",
       line: { section: "React", text: "Client components are never `async`." },
+    },
+    eslint: {
+      lint: {
+        "no-restricted-syntax": [
+          {
+            message: "Client components can't be `async`.",
+            selector: CLIENT_COMPONENT.map(
+              (component) =>
+                `Program:has(> ExpressionStatement[directive='use client']) ${component}`,
+            ).join(", "),
+          },
+        ],
+      },
     },
   },
 
@@ -574,11 +831,15 @@ export const conventions = {
     oxlint: {
       lint: { "jsx-a11y/no-noninteractive-element-interactions": true },
     },
+    eslint: {
+      lint: { "jsx-a11y-x/no-noninteractive-element-interactions": true },
+    },
   },
   "iframe-sandbox": {
     title: "Every `iframe` has a `sandbox`",
     biome: { lint: { "security/useIframeSandbox": true } },
     oxlint: { lint: { "react/iframe-missing-sandbox": true } },
+    eslint: { lint: { "@eslint-react/dom-no-missing-iframe-sandbox": true } },
   },
 
   // Readability
@@ -586,10 +847,12 @@ export const conventions = {
     title: "Braces around every block",
     biome: { lint: { "style/useBlockStatements": true } },
     oxlint: { lint: { "eslint/curly": "all" } },
+    eslint: { lint: { curly: "all" } },
   },
   "no-nested-ternary": {
     title: "No nested ternaries",
     biome: { lint: { "style/noNestedTernary": true } },
     oxlint: { lint: { "eslint/no-nested-ternary": true } },
+    eslint: { lint: { "no-nested-ternary": true } },
   },
 } as const satisfies RuleList

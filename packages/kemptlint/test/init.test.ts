@@ -1,170 +1,29 @@
+import type { Files } from "../test-support/repo.ts"
+
 import assert from "node:assert/strict"
-import { execFile, execFileSync } from "node:child_process"
+import { execFileSync } from "node:child_process"
+import { rmSync } from "node:fs"
+import { join } from "node:path"
+import { describe, test } from "node:test"
+
 import {
-  cpSync,
-  existsSync,
-  mkdirSync,
-  mkdtempSync,
-  readFileSync,
-  rmSync,
-  writeFileSync,
-} from "node:fs"
-import { tmpdir } from "node:os"
-import { dirname, join } from "node:path"
-import { after, describe, test } from "node:test"
+  Repo as BaseRepo,
+  installOnce,
+  root,
+  specsOf,
+  tarball,
+  version,
+} from "../test-support/repo.ts"
 
-const packageDir = join(import.meta.dirname, "..")
-const root = mkdtempSync(join(tmpdir(), "kemptlint-init-"))
-after(() => rmSync(root, { force: true, recursive: true }))
-
-// The tarball is what npm would publish. The build has already run, so skip prepack.
-const tarball = execFileSync(
-  "npm",
-  ["pack", "--ignore-scripts", "--silent", "--pack-destination", root],
-  {
-    cwd: packageDir,
-    encoding: "utf8",
-  },
-).trim()
-
-/** One install of the tarball and every toolchain, copied into the repos that don't test installing. */
-const installed = join(root, "installed")
-mkdirSync(installed)
-writeFileSync(join(installed, "package.json"), '{ "private": true }\n')
-const TOOLS = ["@biomejs/biome", "oxlint", "oxlint-tsgolint", "oxfmt"]
-const toolSpecs = TOOLS.map((name) => {
-  const { version: installedVersion } = JSON.parse(
-    readFileSync(
-      join(packageDir, "node_modules", name, "package.json"),
-      "utf8",
-    ),
-  )
-  return `${name}@${installedVersion}`
-})
-execFileSync(
-  "npm",
-  [
-    "install",
-    "-D",
-    "--no-audit",
-    "--no-fund",
-    join(root, tarball),
-    ...toolSpecs,
-  ],
-  {
-    cwd: installed,
-    stdio: "ignore",
-  },
-)
-const { version } = JSON.parse(
-  readFileSync(join(packageDir, "package.json"), "utf8"),
+/** Every toolchain that's small enough to copy. */
+const installed = installOnce(
+  specsOf(["@biomejs/biome", "oxlint", "oxlint-tsgolint", "oxfmt"]),
 )
 const DEPS = { "@biomejs/biome": "~2.6.10", kemptlint: `^${version}` }
 
-type Files = Record<string, string | object>
-type Result = { code: number; output: string }
-
-let count = 0
-class Repo {
-  readonly dir: string
-
-  /** A git repo with these files committed. */
+class Repo extends BaseRepo {
   constructor(files: Files = {}, { isInstalled = true } = {}) {
-    count += 1
-    this.dir = join(root, `repo-${count}`)
-    mkdirSync(this.dir)
-    this.git("init", "-q")
-    this.write({ ".gitignore": "node_modules\n", ...files })
-    if (isInstalled) {
-      cpSync(join(installed, "node_modules"), join(this.dir, "node_modules"), {
-        recursive: true,
-        verbatimSymlinks: true,
-      })
-    }
-    this.commit()
-  }
-
-  write(files: Files): void {
-    for (const [path, content] of Object.entries(files)) {
-      mkdirSync(dirname(join(this.dir, path)), { recursive: true })
-      writeFileSync(
-        join(this.dir, path),
-        typeof content === "string"
-          ? content
-          : `${JSON.stringify(content, null, 2)}\n`,
-      )
-    }
-  }
-
-  git(...args: string[]): string {
-    return execFileSync(
-      "git",
-      [
-        "-c",
-        "user.name=t",
-        "-c",
-        "user.email=t@example.com",
-        "-c",
-        "commit.gpgsign=false",
-        ...args,
-      ],
-      {
-        cwd: this.dir,
-        encoding: "utf8",
-      },
-    )
-  }
-
-  commit(): void {
-    this.git("add", "-A")
-    this.git("commit", "-qm", "files", "--allow-empty")
-  }
-
-  has(path: string): boolean {
-    return existsSync(join(this.dir, path))
-  }
-
-  read(path: string): string {
-    return readFileSync(join(this.dir, path), "utf8")
-  }
-
-  json(path: string) {
-    return JSON.parse(this.read(path))
-  }
-
-  /** Files that differ from the last commit. */
-  changed(): string[] {
-    return this.git("status", "--porcelain", "-uall")
-      .split("\n")
-      .filter(Boolean)
-      .map((line) => line.slice(3))
-      .sort()
-  }
-
-  run(command: string, args: string[], cwd = this.dir): Promise<Result> {
-    return new Promise((resolve) => {
-      const env = { ...process.env, npm_config_user_agent: "npm/11.0.0" }
-      const child = execFile(
-        command,
-        args,
-        { cwd, encoding: "utf8", env },
-        (error, stdout, stderr) => {
-          resolve({
-            code: error ? Number(error.code ?? 1) : 0,
-            output: stdout + stderr,
-          })
-        },
-      )
-      child.stdin?.end()
-    })
-  }
-
-  init(...args: string[]): Promise<Result> {
-    return this.run(process.execPath, [
-      join(installed, "node_modules/kemptlint/dist/cli.js"),
-      "init",
-      ...args,
-    ])
+    super(files, { installed, isInstalled })
   }
 }
 

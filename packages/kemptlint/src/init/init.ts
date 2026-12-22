@@ -22,7 +22,7 @@ import {
   versionOf,
 } from "./repo.ts"
 import { gapLineChanges, standardsFor } from "./standards.ts"
-import { installSpec, isSupported, SETUPS } from "./toolchains.ts"
+import { SETUPS } from "./toolchains.ts"
 import {
   isPackageOf,
   mentions,
@@ -30,7 +30,9 @@ import {
   toolOfConfig,
   toolOfManifestKey,
 } from "./tools.ts"
-import { planTsconfig, removedOptions, SHARED_TSCONFIG } from "./tsconfig.ts"
+import { planTsconfig, SHARED_TSCONFIG } from "./tsconfig.ts"
+import { planTypescript } from "./typescript.ts"
+import { installSpec, isSupported } from "./versions.ts"
 
 export type InitFlags = {
   toolchain?: string
@@ -40,6 +42,7 @@ export type InitFlags = {
   install?: boolean
   replace?: boolean
   yes?: boolean
+  "typescript-6"?: boolean
 }
 
 /** A reason to stop that the user can act on, shown without a stack trace. */
@@ -216,7 +219,7 @@ const confirmReplace = async (
 const missingPackages = (
   root: string,
   main: Package,
-  { packages }: ToolchainSetup,
+  packages: string[],
 ): string[] =>
   ["kemptlint", ...packages].filter((name) => {
     const version = versionOf(root, main, name)
@@ -227,15 +230,75 @@ const missingPackages = (
     return /\d+\.\d+/.test(version) && !isSupported(name, version)
   })
 
-const install = (root: string, command: string[]): void => {
+/** Packages of these tools that a package.json lists and the new setup doesn't use. */
+const unusedPackages = (
+  { manifest }: Package,
+  replaced: Tool[],
+  { nextPackages, packages }: ToolchainSetup,
+): string[] =>
+  Object.keys({ ...manifest.dependencies, ...manifest.devDependencies }).filter(
+    (name) =>
+      ![...packages, ...nextPackages].includes(name) &&
+      (name === "ultracite" || isPackageOf(name, replaced)),
+  )
+
+const install = (root: string, command: string[], advice: string): void => {
   const [file = "", ...args] = command
   say(`\n${command.join(" ")}`)
   const { status } = spawnSync(file, args, { cwd: root, stdio: "inherit" })
   if (status !== 0) {
     throw new InitError(
-      "The install failed, so no config or script was changed. The package manager may have changed package.json or the lockfile.",
+      `The install failed, so no config or script was changed. The package manager may have changed package.json or the lockfile.${advice}`,
     )
   }
+}
+
+/** The install specs that give typescript-eslint a TypeScript it can use. */
+const typescriptSpecs = async (
+  root: string,
+  main: Package,
+  flags: InitFlags,
+): Promise<{ specs: string[]; todo: string[] }> => {
+  const plan = planTypescript(root, main)
+  switch (plan.kind) {
+    case "fine":
+      return { specs: [], todo: [] }
+    case "unknown":
+      return {
+        specs: [],
+        todo: [
+          `Lint needs TypeScript 6 at the root. package.json asks for "${plan.spec}", which says nothing about the version, so check it.`,
+        ],
+      }
+    case "add":
+      return { specs: plan.specs, todo: [] }
+    case "alias":
+      break
+    default:
+      return plan satisfies never
+  }
+
+  // Without an install, the command is only printed.
+  if (!flags["typescript-6"] && flags.install !== false) {
+    say(
+      `This repo has TypeScript ${plan.version}, and typescript-eslint needs TypeScript 6. init can install both: "typescript" becomes TypeScript 6 for ESLint, and tsc stays on 7 through "@typescript/native".`,
+    )
+    if (!isInteractive()) {
+      throw new InitError(
+        "Pass --typescript-6 to install TypeScript 6 beside 7. Nothing was changed.",
+      )
+    }
+    const isConfirmed = answer(
+      await confirm({
+        initialValue: true,
+        message: "Install TypeScript 6 beside 7?",
+      }),
+    )
+    if (!isConfirmed) {
+      throw new InitError("ESLint can't run without it. Nothing was changed.")
+    }
+  }
+  return { specs: plan.specs, todo: [] }
 }
 
 type ExistingConfig = { file: string; state?: ConfigState }
@@ -322,7 +385,6 @@ export const init = async (cwd: string, flags: InitFlags): Promise<void> => {
   }
   const replaced = existing ? [] : old.tools
   const scripts = planScripts(main, setup, replaced)
-  const missing = missingPackages(root, main, setup)
   const tsconfig = planTsconfig(root, packages)
   const hasStandards = existsSync(join(root, STANDARDS))
   const domains = setup
@@ -345,6 +407,9 @@ export const init = async (cwd: string, flags: InitFlags): Promise<void> => {
         message:
           "Add the Next rules, and allow default exports in the files Next needs them in?",
       })
+  const typescript = setup.needsTypescript6
+    ? await typescriptSpecs(root, main, flags)
+    : { specs: [], todo: [] }
   // On a re-run, only an edit adds anything. The advice was given the first time.
   const canAddTsconfig = existing
     ? tsconfig.kind === "edit"
@@ -366,16 +431,29 @@ export const init = async (cwd: string, flags: InitFlags): Promise<void> => {
 
   // Install
   const done: string[] = []
-  const todo: string[] = []
-  if (missing.length > 0) {
-    const command = manager.add(
-      missing.map((name) => `${name}@${installSpec(name)}`),
-    )
+  const todo: string[] = [...typescript.todo]
+  const missing = missingPackages(root, main, [
+    ...setup.packages,
+    ...(hasNext ? setup.nextPackages : []),
+  ])
+  if (missing.length > 0 || typescript.specs.length > 0) {
+    const command = manager.add([
+      ...missing.map((name) => `${name}@${installSpec(name)}`),
+      ...typescript.specs,
+    ])
     if (flags.install === false) {
       todo.push(`Install: ${command.join(" ")}`)
     } else {
-      install(root, command)
-      done.push(`Installed ${missing.join(", ")}.`)
+      const unused =
+        replaced.length > 0 ? unusedPackages(main, replaced, setup) : []
+      install(
+        root,
+        command,
+        unused.length > 0
+          ? `\nThese old packages may not support the new versions. If that's why, remove them and run init again: ${manager.remove(unused, "").join(" ")}`
+          : "",
+      )
+      done.push(`Installed ${[...missing, ...typescript.specs].join(", ")}.`)
     }
   }
 
@@ -448,9 +526,7 @@ export const init = async (cwd: string, flags: InitFlags): Promise<void> => {
     ;(tsconfig.kind === "edit" ? done : todo).push(...lines)
   }
 
-  if (setup.needsTypeScript7Config) {
-    todo.push(...removedOptions(root, filesOf(root, packages)))
-  }
+  todo.push(...setup.tsconfigProblems(root, filesOf(root, packages)))
 
   if (addsStandards) {
     writeFileSync(join(root, STANDARDS), standardsFor(toolchain))
@@ -473,13 +549,10 @@ export const init = async (cwd: string, flags: InitFlags): Promise<void> => {
       ...leftovers(packages, unused, scripts).map(
         (line) => `Still uses a replaced tool: ${line}`,
       ),
-      ...packages.flatMap(({ dir, manifest }) => {
-        const names = Object.keys({
-          ...manifest.dependencies,
-          ...manifest.devDependencies,
-        }).filter((name) => name === "ultracite" || isPackageOf(name, unused))
+      ...packages.flatMap((member) => {
+        const names = unusedPackages(member, replaced, setup)
         return names.length > 0
-          ? [`No longer needed: ${manager.remove(names, dir).join(" ")}`]
+          ? [`No longer needed: ${manager.remove(names, member.dir).join(" ")}`]
           : []
       }),
     )

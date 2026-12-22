@@ -112,3 +112,50 @@ export const oxfmtConfig: ConfigFile = {
   text: () => 'export { default } from "kemptlint/oxfmt"\n',
   tool: "oxfmt",
 }
+
+/** Node only reads a `.js` file as a module in a package that says it is. */
+const moduleFile = (name: string, { type }: Manifest): string =>
+  `${name}.${type === "module" ? "js" : "mjs"}`
+
+export const eslintConfig: ConfigFile = {
+  file: (manifest) => moduleFile("eslint.config", manifest),
+  nextAdvice: (file) =>
+    `For the Next rules and exemptions, add this to ${file}, and put ...next after ...kemptlint: import next from "kemptlint/eslint/next"`,
+  read: (path) =>
+    importsFrom(path, "kemptlint/eslint")
+      ? {
+          domains: [],
+          hasNext: importsFrom(path, "kemptlint/eslint/next"),
+        }
+      : undefined,
+  text: (root, { hasNext }) => {
+    // ESLint doesn't read it by itself, and fails when it's told to and it isn't there.
+    const hasIgnoreFile = existsSync(join(root, ".gitignore"))
+    const entries = [
+      ...(hasIgnoreFile
+        ? // biome-ignore lint/suspicious/noTemplateCurlyInString: it's for the file
+          ["includeIgnoreFile(`${import.meta.dirname}/.gitignore`)"]
+        : []),
+      "...kemptlint",
+      ...(hasNext ? ["...next"] : []),
+    ]
+    const list = hasIgnoreFile
+      ? `[\n${entries.map((entry) => `  ${entry},\n`).join("")}]`
+      : `[${entries.join(", ")}]`
+    return `${hasIgnoreFile ? 'import { includeIgnoreFile } from "eslint/config"\n' : ""}import kemptlint from "kemptlint/eslint"
+${hasNext ? 'import next from "kemptlint/eslint/next"\n' : ""}
+export default ${list}
+`
+  },
+  tool: "eslint",
+}
+
+export const prettierConfig: ConfigFile = {
+  file: (manifest) => moduleFile("prettier.config", manifest),
+  read: (path) =>
+    importsFrom(path, "kemptlint/prettier")
+      ? { domains: [], hasNext: false }
+      : undefined,
+  text: () => 'export { default } from "kemptlint/prettier"\n',
+  tool: "prettier",
+}

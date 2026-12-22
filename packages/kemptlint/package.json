@@ -21,6 +21,10 @@
     "./oxlint": "./dist/oxlint.js",
     "./oxlint/next": "./dist/oxlint-next.js",
     "./oxfmt": "./dist/oxfmt.js",
+    "./eslint": "./dist/eslint/base.js",
+    "./eslint/next": "./dist/eslint/next.js",
+    "./eslint/imports": "./dist/eslint/imports.js",
+    "./prettier": "./dist/prettier.js",
     "./tsconfig": "./tsconfig.strict.json",
     "./package.json": "./package.json"
   },
@@ -38,12 +42,66 @@
   },
   "peerDependencies": {
     "@biomejs/biome": ">=2.6.10 <2.7.0",
+    "@eslint-react/eslint-plugin": ">=5.30.9 <6.0.0",
+    "@eslint/js": ">=10.0.1 <11.0.0",
+    "@next/eslint-plugin-next": ">=16.5.3 <17.0.0",
+    "eslint": ">=10.4.0 <11.0.0",
+    "eslint-config-prettier": ">=10.2.0 <11.0.0",
+    "eslint-plugin-import-x": ">=4.20.4 <5.0.0",
+    "eslint-plugin-jsx-a11y-x": ">=0.2.1 <0.3.0",
+    "eslint-plugin-package-json": ">=1.15.1 <2.0.0",
+    "eslint-plugin-perfectionist": ">=5.14.0 <6.0.0",
+    "eslint-plugin-promise": ">=7.3.0 <8.0.0",
+    "eslint-plugin-react-hooks": ">=7.1.1 <8.0.0",
+    "eslint-plugin-unicorn": ">=81.0.2 <82.0.0",
+    "globals": ">=17.15.1 <18.0.0",
     "oxfmt": ">=0.84.0 <0.85.0",
     "oxlint": ">=1.99.0 <1.100.0",
-    "oxlint-tsgolint": ">=7.1.2000 <7.2.0"
+    "oxlint-tsgolint": ">=7.1.2000 <7.2.0",
+    "prettier": ">=3.10.3 <4.0.0",
+    "typescript-eslint": ">=8.77.0 <9.0.0"
   },
   "peerDependenciesMeta": {
     "@biomejs/biome": {
+      "optional": true
+    },
+    "@eslint-react/eslint-plugin": {
+      "optional": true
+    },
+    "@eslint/js": {
+      "optional": true
+    },
+    "@next/eslint-plugin-next": {
+      "optional": true
+    },
+    "eslint": {
+      "optional": true
+    },
+    "eslint-config-prettier": {
+      "optional": true
+    },
+    "eslint-plugin-import-x": {
+      "optional": true
+    },
+    "eslint-plugin-jsx-a11y-x": {
+      "optional": true
+    },
+    "eslint-plugin-package-json": {
+      "optional": true
+    },
+    "eslint-plugin-perfectionist": {
+      "optional": true
+    },
+    "eslint-plugin-promise": {
+      "optional": true
+    },
+    "eslint-plugin-react-hooks": {
+      "optional": true
+    },
+    "eslint-plugin-unicorn": {
+      "optional": true
+    },
+    "globals": {
       "optional": true
     },
     "oxfmt": {
@@ -54,6 +112,12 @@
     },
     "oxlint-tsgolint": {
       "optional": true
+    },
+    "prettier": {
+      "optional": true
+    },
+    "typescript-eslint": {
+      "optional": true
     }
   },
   "dependencies": {
@@ -62,16 +126,32 @@
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.11",
+    "@eslint-react/eslint-plugin": "5.30.9",
+    "@eslint/js": "10.0.1",
+    "@next/eslint-plugin-next": "16.5.3",
     "@types/node": "^22",
+    "@typescript/native": "npm:typescript@^7.1.2",
     "biome-lowest": "npm:@biomejs/biome@2.6.10",
+    "eslint": "10.17.0",
+    "eslint-config-prettier": "10.2.0",
+    "eslint-plugin-import-x": "4.20.4",
+    "eslint-plugin-jsx-a11y-x": "0.2.1",
+    "eslint-plugin-package-json": "1.15.1",
+    "eslint-plugin-perfectionist": "5.14.0",
+    "eslint-plugin-promise": "7.3.0",
+    "eslint-plugin-react-hooks": "7.1.1",
+    "eslint-plugin-unicorn": "81.0.2",
+    "globals": "17.15.1",
     "oxfmt": "0.84.0",
     "oxfmt-lowest": "npm:oxfmt@0.84.0",
     "oxlint": "1.99.0",
     "oxlint-lowest": "npm:oxlint@1.99.0",
     "oxlint-tsgolint": "7.1.2000",
     "oxlint-tsgolint-lowest": "npm:oxlint-tsgolint@7.1.2000",
+    "prettier": "3.10.3",
     "publint": "^0.3.25",
-    "typescript": "^7.1.2",
+    "typescript": "npm:@typescript/typescript6@^6.0.2",
+    "typescript-eslint": "8.77.0",
     "typescript-lowest": "npm:typescript@5.8.3"
   }
 }

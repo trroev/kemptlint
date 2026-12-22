@@ -7,7 +7,7 @@ import { basename, dirname, join, resolve } from "node:path"
 import { packageDir } from "../own-package.ts"
 import { readJsonc } from "./json-file.ts"
 import { versionOf } from "./repo.ts"
-import { isOlderThan } from "./toolchains.ts"
+import { isOlderThan } from "./versions.ts"
 
 type CompilerOptions = Record<string, unknown>
 
@@ -187,17 +187,40 @@ const REMOVED_OPTIONS: Record<string, { rejects: RegExp; fix: string }> = {
 
 /** Options in the repo's own tsconfigs that stop type-aware linting, each with its fix. */
 export const removedOptions = (root: string, files: string[]): string[] =>
-  files
-    .filter((file) => /^tsconfig(\..+)?\.json$/.test(basename(file)))
-    .flatMap((file) => {
-      const options = read(join(root, file)).compilerOptions ?? {}
-      return Object.entries(REMOVED_OPTIONS)
-        .filter(
-          ([name, { rejects }]) =>
-            options[name] !== undefined && rejects.test(String(options[name])),
-        )
-        .map(
-          ([name, { fix }]) =>
-            `Lint fails until you fix ${name} (${JSON.stringify(options[name])}) in ${file}, because TypeScript 7 removed it: ${fix}.`,
-        )
-    })
+  tsconfigsIn(files).flatMap((file) => {
+    const options = read(join(root, file)).compilerOptions ?? {}
+    return Object.entries(REMOVED_OPTIONS)
+      .filter(
+        ([name, { rejects }]) =>
+          options[name] !== undefined && rejects.test(String(options[name])),
+      )
+      .map(
+        ([name, { fix }]) =>
+          `Lint fails until you fix ${name} (${JSON.stringify(options[name])}) in ${file}, because TypeScript 7 removed it: ${fix}.`,
+      )
+  })
+
+const tsconfigsIn = (files: string[]): string[] =>
+  files.filter((file) => /^tsconfig(\..+)?\.json$/.test(basename(file)))
+
+/** typescript-eslint fails on a TypeScript file that no tsconfig includes. */
+export const missingTsconfig = (files: string[]): string[] =>
+  tsconfigsIn(files).length > 0
+    ? []
+    : [
+        "Lint fails on TypeScript files until a tsconfig.json includes them, and there is none.",
+      ]
+
+/** `es2026` in the repo's own tsconfigs. TypeScript 6 doesn't know it, so no file can be linted. */
+export const newOptions = (root: string, files: string[]): string[] =>
+  tsconfigsIn(files).flatMap((file) => {
+    const { lib, target } = read(join(root, file)).compilerOptions ?? {}
+    return Object.entries({ lib, target })
+      .filter(([, value]) =>
+        [value].flat().some((item) => /^es2026(\.|$)/i.test(String(item))),
+      )
+      .map(
+        ([name]) =>
+          `Lint fails on every file until you change es2026 in ${name} in ${file}, because ESLint runs on TypeScript 6: use "es2025" or "esnext".`,
+      )
+  })

@@ -18,7 +18,7 @@ import { dirname, join } from "node:path"
 import { describe, test } from "node:test"
 
 import { conventions } from "../src/conventions.ts"
-import { isSupported } from "../src/init/toolchains.ts"
+import { isSupported } from "../src/init/versions.ts"
 import { ownPackage } from "../src/own-package.ts"
 
 const fixturesDir = join(import.meta.dirname, "../../fixtures")

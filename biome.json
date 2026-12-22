@@ -3,6 +3,10 @@
   "vcs": { "clientKind": "git", "enabled": true, "useIgnoreFile": true },
   "overrides": [
     {
+      "includes": ["packages/kemptlint/src/eslint/**"],
+      "linter": { "rules": { "style": { "noDefaultExport": "off" } } }
+    },
+    {
       "includes": ["packages/kemptlint/test/**"],
       "linter": { "rules": { "nursery": { "noUnsafeTypeAssertion": "off" } } }
     }
