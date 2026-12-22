@@ -1,6 +1,6 @@
 # kemptlint
 
-Planning and work for this repo run through a wayfinder map in GitHub issues (label `wayfinder:map`). `docs/brief.md` is the original brief; where the map's decisions differ, the map wins.
+Work is tracked in GitHub issues. The design decisions are indexed in the closed wayfinder map, issue #1, and each linked ticket holds the detail. `docs/brief.md` is the original brief; where the map's decisions differ, the map wins.
 
 ## Agent skills
 
