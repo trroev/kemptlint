@@ -1,0 +1,101 @@
+{
+  "formatter": {
+    "indentStyle": "space"
+  },
+  "javascript": {
+    "formatter": {
+      "semicolons": "asNeeded"
+    }
+  },
+  "linter": {
+    "rules": {
+      "recommended": true,
+      "suspicious": {
+        "noExplicitAny": "error"
+      },
+      "style": {
+        "noEnum": "error",
+        "useNamingConvention": {
+          "level": "error",
+          "options": {
+            "conventions": [
+              {
+                "selector": {
+                  "kind": "typeParameter"
+                },
+                "match": "T(?:[A-Z][A-Za-z0-9]*)?"
+              },
+              {
+                "match": ".*"
+              }
+            ]
+          }
+        },
+        "noDefaultExport": "error"
+      },
+      "complexity": {
+        "useMaxParams": {
+          "level": "error",
+          "options": {
+            "max": 3
+          }
+        }
+      },
+      "nursery": {
+        "useExhaustiveSwitchCases": "error"
+      },
+      "correctness": {
+        "noNestedComponentDefinitions": "error"
+      }
+    }
+  },
+  "assist": {
+    "actions": {
+      "source": {
+        "organizeImports": {
+          "level": "on",
+          "options": {
+            "groups": [
+              {
+                "type": true
+              },
+              ":BLANK_LINE:",
+              [
+                "react",
+                "react/**",
+                "next",
+                "next/**"
+              ],
+              ":BLANK_LINE:",
+              [
+                ":NODE:",
+                ":PACKAGE:"
+              ],
+              ":BLANK_LINE:",
+              [
+                ":ALIAS:",
+                ":PATH:"
+              ]
+            ]
+          }
+        }
+      }
+    }
+  },
+  "overrides": [
+    {
+      "includes": [
+        "**/*.config.*",
+        "**/*.stories.*",
+        "**/.storybook/**"
+      ],
+      "linter": {
+        "rules": {
+          "style": {
+            "noDefaultExport": "off"
+          }
+        }
+      }
+    }
+  ]
+}

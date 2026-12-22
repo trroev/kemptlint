@@ -1,0 +1,16 @@
+{
+  "overrides": [
+    {
+      "includes": [
+        "**/app/**/{page,layout,loading,error}.tsx"
+      ],
+      "linter": {
+        "rules": {
+          "style": {
+            "noDefaultExport": "off"
+          }
+        }
+      }
+    }
+  ]
+}

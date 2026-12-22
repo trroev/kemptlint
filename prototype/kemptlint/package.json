@@ -1,0 +1,4 @@
+{ "name": "kemptlint", "version": "0.0.0", "type": "module",
+  "exports": { "./biome": "./biome.json", "./biome/next": "./biome-next.json",
+    "./oxlint": "./oxlint.js", "./oxlint/next": "./oxlint-next.js", "./oxfmt": "./oxfmt.js",
+    "./eslint": "./eslint.js", "./eslint/next": "./eslint-next.js", "./prettier": "./prettier.js" } }
