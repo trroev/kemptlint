@@ -3,7 +3,7 @@ import type { Package } from "./repo.ts"
 import type { Tool } from "./tools.ts"
 
 import { ownPackage } from "../own-package.ts"
-import { unreadDomains } from "./biome-domains.ts"
+import { listedDomains } from "./biome-domains.ts"
 
 export type ToolchainSetup = {
   label: string
@@ -14,7 +14,7 @@ export type ToolchainSetup = {
   scripts: { lint: string; format: string }
   /** The config file that points at kemptlint, and the exports it extends. */
   config: { file: string; base: string; next: string }
-  /** Library rule groups the tool should turn on itself but can't. */
+  /** Library rule groups to turn on, given what the packages list. */
   domainsFor: (packages: Package[]) => string[]
 }
 
@@ -25,7 +25,7 @@ export const SETUPS: Record<Toolchain, ToolchainSetup> = {
       file: "biome.json",
       next: "kemptlint/biome/next",
     },
-    domainsFor: unreadDomains,
+    domainsFor: listedDomains,
     label: "Biome",
     packages: ["@biomejs/biome"],
     scripts: {

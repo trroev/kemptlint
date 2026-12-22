@@ -8,7 +8,8 @@ import { TOOLCHAINS } from "./shape.ts"
 
 const HELP = `Usage: kemptlint init [options]
 
-Sets up lint and format conventions in this repo.
+Sets up lint and format conventions in this repo. With Biome, it also turns on the
+Playwright and Turborepo rules if a package.json lists @playwright/test or turbo.
 
   --toolchain <name>  ${TOOLCHAINS.join(", ")}
   --next, --no-next   Add the Next rules, and allow default exports where Next needs them

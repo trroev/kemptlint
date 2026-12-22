@@ -438,7 +438,7 @@ export const init = async (cwd: string, flags: InitFlags): Promise<void> => {
     done.push(`Wrote ${setup.config.file}.`)
     if (domains.length > 0) {
       done.push(
-        `  It turns on ${setup.label}'s rules for ${domains.join(", ")}, because ${setup.label} can't read their versions.`,
+        `  It turns on ${setup.label}'s rules for ${domains.join(", ")}, because a package.json lists them.`,
       )
     }
   } else {
@@ -450,7 +450,7 @@ export const init = async (cwd: string, flags: InitFlags): Promise<void> => {
     todo.push(
       ...domains.map(
         (domain) =>
-          `${setup.label} can't read the version behind its ${domain} rules. To turn them on, add this under linter.domains in ${existing.file}: "${domain}": "recommended"`,
+          `A package.json lists the library behind ${setup.label}'s ${domain} rules. To turn them on in every package, add this under linter.domains in ${existing.file}: "${domain}": "recommended"`,
       ),
     )
   }
