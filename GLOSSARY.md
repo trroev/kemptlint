@@ -46,3 +46,7 @@ _Avoid_: Soft rule, guideline
 **Gap line**:
 The sentence in a repo's `CODING_STANDARDS.md` that states a Convention its Toolchain has a Gap for, so reviewers check what the tools can't. It differs by Toolchain; Judgement calls don't.
 _Avoid_: Fallback rule, manual rule
+
+**Breaking change**:
+A change to kemptlint where updating it, and nothing else, could make a passing repo fail its lint run or force an edit there. New findings from updating the linter itself don't count.
+_Avoid_: Major change
