@@ -9,11 +9,11 @@ A style decision held independently of any tool, such as "no enums".
 _Avoid_: Rule (when meaning the decision), standard
 
 **Rule**:
-One toolchain's enforcement of a Convention, such as Biome's `noEnum`.
+One toolchain's enforcement of a Convention, such as Biome's `noEnum`. A Convention maps to one Rule or to several Rules in the same Toolchain.
 _Avoid_: Lint, check
 
 **Canonical rule list**:
-The single list of Conventions, each mapped to a Rule in every Toolchain or marked as a Gap. Every Toolchain's config is generated from it.
+The single list of Conventions, including every curated Rule kept beyond the Baseline, each mapped to a Rule in every Toolchain or marked as a Gap. Every Toolchain's config is generated from it.
 _Avoid_: Preset, rule set
 
 **Toolchain**:
@@ -21,7 +21,7 @@ A linter and formatter pair a repo can choose: Biome; oxlint + oxfmt; ESLint + P
 _Avoid_: Stack, provider
 
 **Baseline**:
-A Toolchain's own recommended set of Rules, turned on as-is. Not part of the Canonical rule list, not fixture-tested, not claimed.
+A Toolchain's own recommended set of Rules, turned on as-is at their default severities. Not part of the Canonical rule list, not fixture-tested, not claimed.
 _Avoid_: Defaults, core
 
 **Gap**:
