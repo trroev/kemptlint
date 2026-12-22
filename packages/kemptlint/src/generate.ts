@@ -6,6 +6,7 @@ import { TOOLCHAINS } from "./shape.ts"
 
 type Json = Record<string, unknown>
 type Rules = Record<string, RuleOptions>
+type RuleLevels = Record<string, "error" | "off" | ["error", ...unknown[]]>
 type ScopedRules = { files: string[]; rules: Rules }
 type RulesOff = { files: string[]; rules: string[]; layer?: "next" }
 
@@ -18,6 +19,7 @@ type Plan = {
 
 const TOOLCHAIN_NAMES = {
   biome: "Biome",
+  eslint: "ESLint + Prettier",
   oxlint: "oxlint + oxfmt",
 } as const satisfies Record<Toolchain, string>
 
@@ -167,24 +169,31 @@ const OXLINT_PLUGINS = [
 ]
 
 /** This rule takes a list of names, not an object of options. */
-const RESTRICTED_GLOBALS = "eslint/no-restricted-globals"
+const RESTRICTED_GLOBALS = /^(eslint\/)?no-restricted-globals$/
 
-const oxlintRules = (rules: Json): Json =>
+/** Rules as oxlint and ESLint write them. */
+const eslintRules = (rules: Json): RuleLevels =>
   Object.fromEntries(
     Object.entries(rules).map(([rule, options]) => {
       if (options === true) {
         return [rule, "error"]
       }
-      if (rule === RESTRICTED_GLOBALS && isObject(options)) {
+      if (RESTRICTED_GLOBALS.test(rule) && isObject(options)) {
         const names = Object.entries(options).map(([name, message]) => ({
           message,
           name,
         }))
         return [rule, ["error", ...names]]
       }
-      return [rule, ["error", options]]
+      return [
+        rule,
+        ["error", ...(Array.isArray(options) ? options : [options])],
+      ]
     }),
   )
+
+const rulesOff = (rules: string[]): RuleLevels =>
+  Object.fromEntries(rules.map((rule) => [rule, "off"]))
 
 /** The published `kemptlint/oxlint`, `kemptlint/oxlint/next` and `kemptlint/oxfmt`. */
 export const oxlintConfigs = (
@@ -196,7 +205,7 @@ export const oxlintConfigs = (
       .filter((exemption) => exemption.layer === layer)
       .map(({ files, rules }) => ({
         files,
-        rules: Object.fromEntries(rules.map((rule) => [rule, "off"])),
+        rules: rulesOff(rules),
       }))
 
   return {
@@ -206,15 +215,78 @@ export const oxlintConfigs = (
       overrides: [
         ...scoped.map(({ files, rules }) => ({
           files,
-          rules: oxlintRules(rules),
+          rules: eslintRules(rules),
         })),
         ...overridesFor(),
       ],
       plugins: OXLINT_PLUGINS,
-      rules: oxlintRules(base),
+      rules: eslintRules(base),
     },
     format,
     next: { overrides: overridesFor("next"), plugins: ["nextjs"] },
+  }
+}
+
+/**
+ * Prettier would reformat these, and can't parse pnpm's longest keys. A shared config
+ * can't ignore files, but it can skip the ones without a `@format` comment.
+ */
+const UNFORMATTED_LOCKFILES = {
+  files: ["pnpm-lock.yaml", "bun.lock"],
+  options: { requirePragma: true },
+}
+
+type RuleOverride = { files: string[]; rules: RuleLevels }
+
+/** The parts of the ESLint configs that come from the list. `src/eslint` adds the plugins. */
+export const eslintParts = (
+  list: RuleList,
+): {
+  rules: RuleLevels
+  overrides: RuleOverride[]
+  /** What changes in JavaScript files, which are linted without type information. */
+  javascript: RuleLevels
+  next: RuleOverride[]
+  format: Json
+} => {
+  const { base, format, off, scoped } = plan(list, "eslint")
+  const untyped = plan(
+    Object.fromEntries(
+      Object.entries(list).filter(
+        ([, { eslint }]) => !("typescriptOnly" in eslint),
+      ),
+    ),
+    "eslint",
+  ).base
+  const typedOnly = Object.keys(base).filter(
+    (rule) => !isDeepStrictEqual(base[rule], untyped[rule]),
+  )
+  const overridesFor = (layer?: "next") =>
+    off
+      .filter((exemption) => exemption.layer === layer)
+      .map(({ files, rules }) => ({ files, rules: rulesOff(rules) }))
+
+  return {
+    format: { ...format, overrides: [UNFORMATTED_LOCKFILES] },
+    javascript: {
+      ...rulesOff(typedOnly.filter((rule) => !(rule in untyped))),
+      ...eslintRules(
+        Object.fromEntries(
+          typedOnly
+            .filter((rule) => rule in untyped)
+            .map((rule) => [rule, untyped[rule]]),
+        ),
+      ),
+    },
+    next: overridesFor("next"),
+    overrides: [
+      ...scoped.map(({ files, rules }) => ({
+        files,
+        rules: eslintRules(rules),
+      })),
+      ...overridesFor(),
+    ],
+    rules: eslintRules(base),
   }
 }
 

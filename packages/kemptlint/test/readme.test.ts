@@ -28,8 +28,9 @@ test("the README's coverage table is up to date", () => {
   )
 })
 
-const GAPS = {
+const GAPS: Record<(typeof TOOLCHAINS)[number], string[]> = {
   biome: ["return-types", "boolean-names"],
+  eslint: [],
   oxlint: [
     "no-enum",
     "generic-names",

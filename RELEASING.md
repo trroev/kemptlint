@@ -24,14 +24,16 @@
 
 ## A new version of a linter or formatter
 
-Renovate opens a PR that updates the dev dependency, never the peer range. For a new Biome, oxlint, oxlint-tsgolint or oxfmt minor, the test "the tested versions are the lowest supported…" fails until you decide, in that PR:
+Renovate opens a PR that updates the dev dependency, never the peer range. For a new Biome, oxlint, oxlint-tsgolint or oxfmt minor, or a new major of ESLint, Prettier or an ESLint plugin, the test "the tested versions are the lowest supported…" fails until you decide, in that PR:
 
 - **Widen** (`<2.7.0` to `<2.8.0`): only if the fixtures pass on every minor in the range. A `patch` before 1.0.
-- **Move**, dropping a minor: breaking. Update the tool's `*-lowest` dependency to match the new lower end.
+- **Move**, dropping a minor: breaking. Update the tool's `*-lowest` dependency to match the new lower end. ESLint, its plugins and Prettier have theirs in `packages/eslint-lowest` instead, because a plugin finds its peers by their real names.
 
 oxlint and oxfmt release a minor nearly every week. Skipping some is fine: repos stay on the supported minor until kemptlint moves.
 
-`init` assumes the range covers one minor, so widening also means changing `installSpec` and `isSupported` in `packages/kemptlint/src/init/toolchains.ts`.
+`init` installs `~` the lowest version when a range ends inside a major, and `^` when it ends at the next one, so widening over several minors also means changing `installSpec` in `packages/kemptlint/src/init/versions.ts`.
+
+`typescript` in `packages/kemptlint` is TypeScript 6, for typescript-eslint. `@typescript/native` is 7, and is what `tsc` runs.
 
 ## Once, before the first release
 

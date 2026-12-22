@@ -18,6 +18,18 @@
       "enabled": false
     },
     {
+      "description": "So does everything in this package.",
+      "matchFileNames": ["packages/eslint-lowest/**"],
+      "enabled": false
+    },
+    {
+      "description": "typescript-eslint doesn't support TypeScript 7.",
+      "matchDepNames": ["typescript"],
+      "matchFileNames": ["packages/kemptlint/**"],
+      "matchUpdateTypes": ["major"],
+      "enabled": false
+    },
+    {
       "description": "Follows the lowest supported Node.",
       "matchPackageNames": ["@types/node"],
       "matchUpdateTypes": ["major"],
