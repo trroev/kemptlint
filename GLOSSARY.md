@@ -1,6 +1,6 @@
 # kemptlint
 
-Installs one person's lint and format conventions into a repo, in whichever toolchain the repo chooses.
+Installs one person's lint and format conventions into a repo, in whichever toolchain the repo chooses. It can also turn on type-checker strictness.
 
 ## Language
 
@@ -23,6 +23,10 @@ _Avoid_: Stack, provider
 **Baseline**:
 A Toolchain's own recommended set of Rules, turned on as-is at their default severities. Not part of the Canonical rule list, not fixture-tested, not claimed.
 _Avoid_: Defaults, core
+
+**Shared tsconfig**:
+The optional set of type-checker strictness settings a repo can extend, the same for every Toolchain. Not part of the Canonical rule list, and never fills a Gap.
+_Avoid_: Base tsconfig, TypeScript preset
 
 **Gap**:
 A Convention with no Rule in a given Toolchain.
