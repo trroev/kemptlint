@@ -24,10 +24,12 @@
 
 ## A new version of a linter or formatter
 
-Renovate opens a PR that updates the dev dependency, never the peer range. For a new Biome minor, the test "the tested versions are the lowest supported one and one inside the range" fails until you decide, in that PR:
+Renovate opens a PR that updates the dev dependency, never the peer range. For a new Biome, oxlint, oxlint-tsgolint or oxfmt minor, the test "the tested versions are the lowest supported…" fails until you decide, in that PR:
 
 - **Widen** (`<2.7.0` to `<2.8.0`): only if the fixtures pass on every minor in the range. A `patch` before 1.0.
-- **Move**, dropping a minor: breaking. Update `biome-lowest` to match the new lower end.
+- **Move**, dropping a minor: breaking. Update the tool's `*-lowest` dependency to match the new lower end.
+
+oxlint and oxfmt release a minor nearly every week. Skipping some is fine: repos stay on the supported minor until kemptlint moves.
 
 `init` assumes the range covers one minor, so widening also means changing `installSpec` and `isSupported` in `packages/kemptlint/src/init/toolchains.ts`.
 

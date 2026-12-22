@@ -34,6 +34,7 @@
       "matchPackageNames": [
         "@biomejs/biome",
         "oxlint",
+        "oxlint-tsgolint",
         "oxfmt",
         "eslint",
         "prettier"

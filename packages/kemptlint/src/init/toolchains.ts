@@ -1,9 +1,11 @@
 import type { Toolchain } from "../shape.ts"
+import type { ConfigFile } from "./configs.ts"
 import type { Package } from "./repo.ts"
 import type { Tool } from "./tools.ts"
 
 import { ownPackage } from "../own-package.ts"
 import { listedDomains } from "./biome-domains.ts"
+import { biomeConfig, oxfmtConfig, oxlintConfig } from "./configs.ts"
 
 export type ToolchainSetup = {
   label: string
@@ -12,21 +14,20 @@ export type ToolchainSetup = {
   /** Peer dependencies `init` installs. */
   packages: string[]
   scripts: { lint: string; format: string }
-  /** The config file that points at kemptlint, and the exports it extends. */
-  config: { file: string; base: string; next: string }
+  /** The configs that point at kemptlint. The linter's comes first. */
+  configs: [linter: ConfigFile, ...others: ConfigFile[]]
   /** Library rule groups to turn on, given what the packages list. */
   domainsFor: (packages: Package[]) => string[]
+  /** Whether lint fails on tsconfig options that TypeScript 7 removed. */
+  needsTypeScript7Config: boolean
 }
 
 export const SETUPS: Record<Toolchain, ToolchainSetup> = {
   biome: {
-    config: {
-      base: "kemptlint/biome",
-      file: "biome.json",
-      next: "kemptlint/biome/next",
-    },
+    configs: [biomeConfig],
     domainsFor: listedDomains,
     label: "Biome",
+    needsTypeScript7Config: false,
     packages: ["@biomejs/biome"],
     scripts: {
       // `biome lint` would skip formatting and import order.
@@ -34,6 +35,18 @@ export const SETUPS: Record<Toolchain, ToolchainSetup> = {
       lint: "biome check --error-on-warnings",
     },
     tools: ["biome"],
+  },
+  oxlint: {
+    configs: [oxlintConfig, oxfmtConfig],
+    domainsFor: () => [],
+    label: "oxlint + oxfmt",
+    needsTypeScript7Config: true,
+    packages: ["oxlint", "oxlint-tsgolint", "oxfmt"],
+    scripts: {
+      format: "oxfmt",
+      lint: "oxlint --deny-warnings && oxfmt --check",
+    },
+    tools: ["oxlint", "oxfmt"],
   },
 }
 

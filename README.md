@@ -2,7 +2,7 @@
 
 Your lint and format conventions, installed into any repo in the toolchain it uses: Biome, oxlint + oxfmt, or ESLint + Prettier.
 
-Work in progress. Not yet published. Biome is built; see [`packages/kemptlint`](packages/kemptlint/README.md) for what it covers and how `init` works.
+Work in progress. Not yet published. Biome and oxlint + oxfmt are built; see [`packages/kemptlint`](packages/kemptlint/README.md) for what it covers and how `init` works.
 
 ## Development
 

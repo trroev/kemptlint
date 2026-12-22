@@ -3,7 +3,7 @@ import { mkdirSync, rmSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
 
 import { conventions } from "../src/conventions.ts"
-import { biomeConfigs } from "../src/generate.ts"
+import { biomeConfigs, oxlintConfigs } from "../src/generate.ts"
 
 const root = join(import.meta.dirname, "..")
 const dist = join(root, "dist")
@@ -17,6 +17,28 @@ writeFileSync(
   join(dist, "biome-next.json"),
   `${JSON.stringify(next, null, 2)}\n`,
 )
+
+const OXFMT_TYPE = `Omit<OxfmtConfig, "sortImports"> & {
+  sortImports: SortImports & Required<Pick<SortImports, "customGroups" | "groups">>
+}
+
+type SortImports = Extract<OxfmtConfig["sortImports"], object>`
+const oxlint = oxlintConfigs(conventions)
+for (const [name, config, type, from, exact = type] of [
+  ["oxlint", oxlint.base, "OxlintConfig", "oxlint"],
+  ["oxlint-next", oxlint.next, "OxlintConfig", "oxlint"],
+  // `sortImports` may be a boolean in general, but here a repo can extend its groups.
+  ["oxfmt", oxlint.format, "OxfmtConfig", "oxfmt", OXFMT_TYPE],
+] as const) {
+  writeFileSync(
+    join(dist, `${name}.js`),
+    `export default ${JSON.stringify(config, null, 2)}\n`,
+  )
+  writeFileSync(
+    join(dist, `${name}.d.ts`),
+    `import type { ${type} } from "${from}"\n\ndeclare const config: ${exact}\nexport default config\n`,
+  )
+}
 
 execFileSync("pnpm", ["exec", "tsc", "-p", "tsconfig.build.json"], {
   cwd: root,

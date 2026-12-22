@@ -16,10 +16,10 @@ type Plan = {
   off: RulesOff[]
 }
 
-const TOOLCHAIN_NAMES = { biome: "Biome" } as const satisfies Record<
-  Toolchain,
-  string
->
+const TOOLCHAIN_NAMES = {
+  biome: "Biome",
+  oxlint: "oxlint + oxfmt",
+} as const satisfies Record<Toolchain, string>
 
 const isObject = (value: unknown): value is Json =>
   typeof value === "object" && value !== null && !Array.isArray(value)
@@ -147,6 +147,74 @@ export const biomeConfigs = (list: RuleList): { base: Json; next: Json } => {
       linter: { domains: { next: "recommended" } },
       overrides: overridesFor("next"),
     },
+  }
+}
+
+/**
+ * oxlint's own plugins, plus the ones the conventions need, and the groups Biome
+ * also has on: React, accessibility and tests. `vitest` covers Jest too.
+ */
+const OXLINT_PLUGINS = [
+  "eslint",
+  "typescript",
+  "unicorn",
+  "oxc",
+  "import",
+  "promise",
+  "react",
+  "jsx-a11y",
+  "vitest",
+]
+
+/** This rule takes a list of names, not an object of options. */
+const RESTRICTED_GLOBALS = "eslint/no-restricted-globals"
+
+const oxlintRules = (rules: Json): Json =>
+  Object.fromEntries(
+    Object.entries(rules).map(([rule, options]) => {
+      if (options === true) {
+        return [rule, "error"]
+      }
+      if (rule === RESTRICTED_GLOBALS && isObject(options)) {
+        const names = Object.entries(options).map(([name, message]) => ({
+          message,
+          name,
+        }))
+        return [rule, ["error", ...names]]
+      }
+      return [rule, ["error", options]]
+    }),
+  )
+
+/** The published `kemptlint/oxlint`, `kemptlint/oxlint/next` and `kemptlint/oxfmt`. */
+export const oxlintConfigs = (
+  list: RuleList,
+): { base: Json; next: Json; format: Json } => {
+  const { base, format, off, scoped } = plan(list, "oxlint")
+  const overridesFor = (layer?: "next") =>
+    off
+      .filter((exemption) => exemption.layer === layer)
+      .map(({ files, rules }) => ({
+        files,
+        rules: Object.fromEntries(rules.map((rule) => [rule, "off"])),
+      }))
+
+  return {
+    base: {
+      // The baseline. Warnings fail the run too, through `--deny-warnings`.
+      categories: { correctness: "warn" },
+      overrides: [
+        ...scoped.map(({ files, rules }) => ({
+          files,
+          rules: oxlintRules(rules),
+        })),
+        ...overridesFor(),
+      ],
+      plugins: OXLINT_PLUGINS,
+      rules: oxlintRules(base),
+    },
+    format,
+    next: { overrides: overridesFor("next"), plugins: ["nextjs"] },
   }
 }
 

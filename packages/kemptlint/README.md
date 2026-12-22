@@ -2,7 +2,7 @@
 
 Lint and format conventions for TypeScript and React, installed into any repo.
 
-Not yet published. Biome is built. oxlint + oxfmt and ESLint + Prettier are coming, held to the same fixtures.
+Not yet published. Biome and oxlint + oxfmt are built. ESLint + Prettier is coming, held to the same fixtures.
 
 ## Install
 
@@ -147,74 +147,160 @@ Anything you set in `biome.json` wins over kemptlint. To give your own packages 
 }
 ```
 
+## oxlint + oxfmt
+
+Needs oxlint `>=1.99.0 <1.100.0`, oxlint-tsgolint `>=7.1.2000 <7.2.0` and oxfmt `>=0.84.0 <0.85.0`. oxlint and oxfmt release a new minor nearly every week, and kemptlint supports only the ones it was tested on, so stay on the versions `init` installs until kemptlint moves.
+
+`init` writes two files. `oxlint.config.ts`:
+
+```ts
+import kemptlint from "kemptlint/oxlint"
+import next from "kemptlint/oxlint/next"
+
+export default {
+  extends: [kemptlint, next],
+  ignorePatterns: ["**/node_modules"],
+  options: { typeAware: true },
+}
+```
+
+And `oxfmt.config.ts`:
+
+```ts
+export { default } from "kemptlint/oxfmt"
+```
+
+If `package.json` says `"type": "commonjs"`, both end in `.mts` instead, because Node can't load them otherwise.
+
+- `kemptlint/oxlint/next` turns on oxlint's Next rules and allows default exports in the files Next requires them in. Leave it out in other repos.
+- `ignorePatterns` and `typeAware` have to be in your own file. oxlint drops an extended config's `ignorePatterns`, and documents `typeAware` as root-only. Without `typeAware`, the conventions marked as needing type information are silently off.
+
+Lint with `oxlint --deny-warnings && oxfmt --check`. oxlint's default rules (its `correctness` category) stay on as warnings, which must fail the run. The same category is on for React, accessibility, imports, promises and tests (Vitest and Jest).
+
+`format` runs `oxfmt`, which sorts import statements but not the names inside the braces. `oxlint --fix` sorts those, along with every other fix it has.
+
+### Type information
+
+Type-aware rules follow TypeScript 7, whichever version the repo itself uses. If a tsconfig has an option TypeScript 7 removed, such as `baseUrl` or `"moduleResolution": "node"`, lint fails with "Invalid tsconfig" and those rules don't run. `init` lists the ones it finds and how to fix them. In a monorepo, build the packages first, so that their `.d.ts` files exist.
+
+### Overrides
+
+Rules you set in `oxlint.config.ts` win over kemptlint, except the return type rule. It only covers `.ts` files, so changing it takes an override too:
+
+```ts
+export default {
+  extends: [kemptlint],
+  ignorePatterns: ["**/node_modules"],
+  options: { typeAware: true },
+  overrides: [
+    {
+      files: ["**/*.ts"],
+      rules: { "typescript/explicit-module-boundary-types": "off" },
+    },
+  ],
+  rules: { "eslint/no-console": "off" },
+}
+```
+
+`eslint/no-restricted-globals` is how `__dirname` is banned. If you set that rule yourself, include `__dirname` and `__filename`, because your list replaces this one. The rule also flags `__dirname` in a CommonJS package's `.js` files; `.cjs` and `.cts` files are exempt.
+
+To give your own packages their own import group, extend the list in `oxfmt.config.ts`:
+
+```ts
+import kemptlint from "kemptlint/oxfmt"
+
+const { sortImports } = kemptlint
+
+export default {
+  ...kemptlint,
+  sortImports: {
+    ...sortImports,
+    customGroups: [
+      ...sortImports.customGroups,
+      {
+        elementNamePattern: ["@repo/**"],
+        groupName: "repo",
+        modifiers: ["value" as const],
+      },
+    ],
+    groups: sortImports.groups.flatMap((group) =>
+      group === "value-external" ? [group, "repo"] : [group],
+    ),
+  },
+}
+```
+
 ## Coverage
 
 Each convention has a fixture that breaks only that convention. A tick means the toolchain's default config fails on it, on every supported version. A gap means it doesn't, so `init` adds a line about it to `CODING_STANDARDS.md` for reviewers.
 
 <!-- coverage:start -->
 
-| Convention                                                                        | Biome                                                                |
-| --------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
-| No `any`                                                                          | ✓                                                                    |
-| No `@ts-ignore`                                                                   | ✓                                                                    |
-| No non-null assertions (`!`)                                                      | ✓                                                                    |
-| `type`, not `interface`                                                           | ✓                                                                    |
-| `T[]`, not `Array<T>`                                                             | ✓                                                                    |
-| `import type` for types                                                           | ✓                                                                    |
-| No `enum`                                                                         | ✓                                                                    |
-| No `namespace`                                                                    | ✓                                                                    |
-| No `React.FC`                                                                     | ✓                                                                    |
-| A `switch` over a union handles every case                                        | ✓ <sup>1</sup>                                                       |
-| No unsafe `as`                                                                    | ✓ <sup>1, 2</sup>                                                    |
-| Exported functions in `.ts` files declare their return type                       | **Gap**: its only rule covers every function, not just exported ones |
-| Generics are named `T` or `TName`                                                 | ✓                                                                    |
-| Booleans read as questions (`isOpen`, `hasError`)                                 | **Gap**: needs type information                                      |
-| No default exports, except where a framework needs one                            | ✓                                                                    |
-| No `export *`                                                                     | ✓                                                                    |
-| Imports are grouped and sorted: types, React and Next, packages, local code       | ✓                                                                    |
-| Named imports are sorted                                                          | ✓                                                                    |
-| File names are kebab-case                                                         | ✓                                                                    |
-| At most 3 parameters                                                              | ✓                                                                    |
-| No `console`                                                                      | ✓                                                                    |
-| No semicolons                                                                     | ✓                                                                    |
-| Double quotes, in JSX too                                                         | ✓                                                                    |
-| 80 columns                                                                        | ✓                                                                    |
-| 2-space indent                                                                    | ✓                                                                    |
-| LF line endings                                                                   | ✓                                                                    |
-| Parentheses around every arrow function's parameters                              | ✓                                                                    |
-| Trailing commas wherever they are allowed                                         | ✓                                                                    |
-| Every promise is awaited or handled                                               | ✓ <sup>1</sup>                                                       |
-| No `.then()` nested in another `.then()`                                          | ✓                                                                    |
-| Throw only `Error` objects                                                        | ✓                                                                    |
-| An error thrown from a `catch` passes on its `cause`                              | ✓                                                                    |
-| Every `Error` has a message                                                       | ✓                                                                    |
-| No expressions whose result is unused                                             | ✓                                                                    |
-| No comparisons or fallbacks that always go the same way                           | ✓                                                                    |
-| No checks the types show are unnecessary                                          | ✓                                                                    |
-| No `new` whose result is unused                                                   | ✓                                                                    |
-| No variables that are read but never assigned                                     | ✓                                                                    |
-| No variables whose type changes as they are assigned                              | ✓                                                                    |
-| No variables that shadow an outer one                                             | ✓                                                                    |
-| No reassigned parameters                                                          | ✓                                                                    |
-| No `var`                                                                          | ✓                                                                    |
-| No import cycles                                                                  | ✓                                                                    |
-| Every imported package is in `package.json`                                       | ✓                                                                    |
-| No package listed twice in `package.json`                                         | ✓                                                                    |
-| `import.meta.dirname`, not `__dirname`                                            | ✓                                                                    |
-| No components defined inside components                                           | ✓                                                                    |
-| No `count && <Item />` that can render `0`                                        | ✓                                                                    |
-| No assignments to props                                                           | ✓ <sup>1</sup>                                                       |
-| No stray `$` before a JSX expression                                              | ✓                                                                    |
-| No attributes React doesn't know                                                  | ✓                                                                    |
-| Components and hooks follow the Rules of React, as the React Compiler checks them | ✓ <sup>1</sup>                                                       |
-| No async client components                                                        | ✓                                                                    |
-| No event handlers on elements that aren't interactive                             | ✓                                                                    |
-| Every `iframe` has a `sandbox`                                                    | ✓                                                                    |
-| Braces around every block                                                         | ✓                                                                    |
-| No nested ternaries                                                               | ✓                                                                    |
+| Convention                                                                        | Biome                                                                | oxlint + oxfmt                                        |
+| --------------------------------------------------------------------------------- | -------------------------------------------------------------------- | ----------------------------------------------------- |
+| No `any`                                                                          | ✓                                                                    | ✓                                                     |
+| No `@ts-ignore`                                                                   | ✓                                                                    | ✓                                                     |
+| No non-null assertions (`!`)                                                      | ✓                                                                    | ✓                                                     |
+| `type`, not `interface`                                                           | ✓                                                                    | ✓                                                     |
+| `T[]`, not `Array<T>`                                                             | ✓                                                                    | ✓                                                     |
+| `import type` for types                                                           | ✓                                                                    | ✓                                                     |
+| No `enum`                                                                         | ✓                                                                    | **Gap**: only a JS plugin can, and those are in alpha |
+| No `namespace`                                                                    | ✓                                                                    | ✓                                                     |
+| No `React.FC`                                                                     | ✓                                                                    | ✓                                                     |
+| A `switch` over a union handles every case                                        | ✓ <sup>1</sup>                                                       | ✓ <sup>2</sup>                                        |
+| No unsafe `as`                                                                    | ✓ <sup>1, 3</sup>                                                    | ✓ <sup>2</sup>                                        |
+| Exported functions in `.ts` files declare their return type                       | **Gap**: its only rule covers every function, not just exported ones | ✓                                                     |
+| Generics are named `T` or `TName`                                                 | ✓                                                                    | **Gap**: only a JS plugin can, and those are in alpha |
+| Booleans read as questions (`isOpen`, `hasError`)                                 | **Gap**: needs type information                                      | **Gap**: no rule for it                               |
+| No default exports, except where a framework needs one                            | ✓                                                                    | ✓                                                     |
+| No `export *`                                                                     | ✓                                                                    | ✓                                                     |
+| Imports are grouped and sorted: types, React and Next, packages, local code       | ✓                                                                    | ✓                                                     |
+| Named imports are sorted                                                          | ✓                                                                    | ✓ <sup>4</sup>                                        |
+| File names are kebab-case                                                         | ✓                                                                    | ✓                                                     |
+| At most 3 parameters                                                              | ✓                                                                    | ✓                                                     |
+| No `console`                                                                      | ✓                                                                    | ✓                                                     |
+| No semicolons                                                                     | ✓                                                                    | ✓                                                     |
+| Double quotes, in JSX too                                                         | ✓                                                                    | ✓                                                     |
+| 80 columns                                                                        | ✓                                                                    | ✓                                                     |
+| 2-space indent                                                                    | ✓                                                                    | ✓                                                     |
+| LF line endings                                                                   | ✓                                                                    | ✓                                                     |
+| Parentheses around every arrow function's parameters                              | ✓                                                                    | ✓                                                     |
+| Trailing commas wherever they are allowed                                         | ✓                                                                    | ✓                                                     |
+| Every promise is awaited or handled                                               | ✓ <sup>1</sup>                                                       | ✓ <sup>2</sup>                                        |
+| No `.then()` nested in another `.then()`                                          | ✓                                                                    | ✓                                                     |
+| Throw only `Error` objects                                                        | ✓                                                                    | ✓ <sup>2</sup>                                        |
+| An error thrown from a `catch` passes on its `cause`                              | ✓                                                                    | ✓                                                     |
+| Every `Error` has a message                                                       | ✓                                                                    | ✓                                                     |
+| No expressions whose result is unused                                             | ✓                                                                    | ✓                                                     |
+| No comparisons or fallbacks that always go the same way                           | ✓                                                                    | ✓                                                     |
+| No checks the types show are unnecessary                                          | ✓                                                                    | ✓ <sup>2, 5</sup>                                     |
+| No `new` whose result is unused                                                   | ✓                                                                    | ✓                                                     |
+| No variables that are read but never assigned                                     | ✓                                                                    | ✓                                                     |
+| No variables whose type changes as they are assigned                              | ✓                                                                    | **Gap**: no rule for it                               |
+| No variables that shadow an outer one                                             | ✓                                                                    | ✓                                                     |
+| No reassigned parameters                                                          | ✓                                                                    | ✓                                                     |
+| No `var`                                                                          | ✓                                                                    | ✓                                                     |
+| No import cycles                                                                  | ✓                                                                    | ✓                                                     |
+| Every imported package is in `package.json`                                       | ✓                                                                    | **Gap**: no rule for it                               |
+| No package listed twice in `package.json`                                         | ✓                                                                    | **Gap**: it doesn't lint `package.json`               |
+| `import.meta.dirname`, not `__dirname`                                            | ✓                                                                    | ✓                                                     |
+| No components defined inside components                                           | ✓                                                                    | ✓                                                     |
+| No `count && <Item />` that can render `0`                                        | ✓                                                                    | **Gap**: no rule for it                               |
+| No assignments to props                                                           | ✓ <sup>1</sup>                                                       | ✓                                                     |
+| No stray `$` before a JSX expression                                              | ✓                                                                    | **Gap**: no rule for it                               |
+| No attributes React doesn't know                                                  | ✓                                                                    | ✓                                                     |
+| Components and hooks follow the Rules of React, as the React Compiler checks them | ✓ <sup>1</sup>                                                       | ✓                                                     |
+| No async client components                                                        | ✓                                                                    | **Gap**: its rule only checks default exports         |
+| No event handlers on elements that aren't interactive                             | ✓                                                                    | ✓                                                     |
+| Every `iframe` has a `sandbox`                                                    | ✓                                                                    | ✓                                                     |
+| Braces around every block                                                         | ✓                                                                    | ✓                                                     |
+| No nested ternaries                                                               | ✓                                                                    | ✓                                                     |
 
 1. Relies on a Biome nursery rule, which can change between minor versions, so kemptlint supports only the minors it was tested on.
-2. Broader than the convention: it also flags safe widening, such as `string` to `string | number`.
+2. Needs type information, so oxlint runs with `oxlint-tsgolint` and follows TypeScript 7's tsconfig rules.
+3. Broader than the convention: it also flags safe widening, such as `string` to `string | number`.
+4. oxfmt doesn't sort these. `oxlint --fix` does, and `format` doesn't.
+5. Relies on an oxlint nursery rule, so kemptlint supports only the minors it was tested on.
 
 <!-- coverage:end -->
 

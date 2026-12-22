@@ -2,7 +2,7 @@ import type { Package } from "./repo.ts"
 
 import { existsSync, readFileSync } from "node:fs"
 import { createRequire } from "node:module"
-import { dirname, join, resolve } from "node:path"
+import { basename, dirname, join, resolve } from "node:path"
 
 import { packageDir } from "../own-package.ts"
 import { readJsonc } from "./json-file.ts"
@@ -162,3 +162,42 @@ export const planTsconfig = (
     ),
   }
 }
+
+const MODULE_FIX = 'use "esnext" with a bundler, or "nodenext"'
+const REMOVE_FIX = "remove it"
+
+/** Options TypeScript 7 rejects: the values it rejects, and what to do instead. */
+const REMOVED_OPTIONS: Record<string, { rejects: RegExp; fix: string }> = {
+  allowSyntheticDefaultImports: { fix: REMOVE_FIX, rejects: /^false$/ },
+  alwaysStrict: { fix: REMOVE_FIX, rejects: /^false$/ },
+  baseUrl: {
+    fix: "remove it, and write `paths` relative to the tsconfig",
+    rejects: /./,
+  },
+  downlevelIteration: { fix: REMOVE_FIX, rejects: /./ },
+  esModuleInterop: { fix: REMOVE_FIX, rejects: /^false$/ },
+  module: { fix: MODULE_FIX, rejects: /^(amd|none|system|umd)$/i },
+  moduleResolution: {
+    fix: 'use "bundler" or "nodenext"',
+    rejects: /^(classic|node|node10)$/i,
+  },
+  outFile: { fix: "remove it, and use a bundler", rejects: /./ },
+  target: { fix: 'use "es2015" or newer', rejects: /^es[35]$/i },
+}
+
+/** Options in the repo's own tsconfigs that stop type-aware linting, each with its fix. */
+export const removedOptions = (root: string, files: string[]): string[] =>
+  files
+    .filter((file) => /^tsconfig(\..+)?\.json$/.test(basename(file)))
+    .flatMap((file) => {
+      const options = read(join(root, file)).compilerOptions ?? {}
+      return Object.entries(REMOVED_OPTIONS)
+        .filter(
+          ([name, { rejects }]) =>
+            options[name] !== undefined && rejects.test(String(options[name])),
+        )
+        .map(
+          ([name, { fix }]) =>
+            `Lint fails until you fix ${name} (${JSON.stringify(options[name])}) in ${file}, because TypeScript 7 removed it: ${fix}.`,
+        )
+    })

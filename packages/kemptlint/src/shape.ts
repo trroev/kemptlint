@@ -1,10 +1,10 @@
 /** Toolchains that are built. Adding one makes every convention without an entry for it a type error. */
-export const TOOLCHAINS = ["biome"] as const
+export const TOOLCHAINS = ["biome", "oxlint"] as const
 
 export type Toolchain = (typeof TOOLCHAINS)[number]
 
 /** `true`, or the rule's options in that tool's own format. */
-export type RuleOptions = true | Record<string, unknown>
+export type RuleOptions = true | string | Record<string, unknown>
 
 /** A sentence for the repo's CODING_STANDARDS.md, under one of its headings. */
 export type GapLine = { section: string; text: string }
