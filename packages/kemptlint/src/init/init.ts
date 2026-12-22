@@ -1,4 +1,5 @@
 import type { Toolchain } from "../shape.ts"
+import type { ConfigFile, ConfigState } from "./configs.ts"
 import type { JsonEdit } from "./json-file.ts"
 import type { Package } from "./repo.ts"
 import type { ToolchainSetup } from "./toolchains.ts"
@@ -11,7 +12,7 @@ import { join } from "node:path"
 import { confirm, isCancel, select } from "@clack/prompts"
 
 import { TOOLCHAINS } from "../shape.ts"
-import { appendExtends, editJson, readJsonc } from "./json-file.ts"
+import { appendExtends, editJson } from "./json-file.ts"
 import { packageManagerOf } from "./package-manager.ts"
 import {
   filesOf,
@@ -29,7 +30,7 @@ import {
   toolOfConfig,
   toolOfManifestKey,
 } from "./tools.ts"
-import { planTsconfig, SHARED_TSCONFIG } from "./tsconfig.ts"
+import { planTsconfig, removedOptions, SHARED_TSCONFIG } from "./tsconfig.ts"
 
 export type InitFlags = {
   toolchain?: string
@@ -237,67 +238,19 @@ const install = (root: string, command: string[]): void => {
   }
 }
 
-type ExistingConfig = {
-  file: string
-  extended: string[]
-  /** The library rule groups it sets, whether on or off. */
-  domains: string[]
-}
+type ExistingConfig = { file: string; state?: ConfigState }
 
-/** The root config that already points at kemptlint, if there is one. */
-const kemptConfig = (
+/** The config a tool already has at the root. No `state` if it doesn't use kemptlint. */
+const existingConfig = (
   root: string,
-  { config, tools }: ToolchainSetup,
+  { read, tool }: ConfigFile,
   files: string[],
 ): ExistingConfig | undefined => {
-  for (const file of files) {
-    const tool = toolOfConfig(file)
-    if (tool && tools.includes(tool) && !file.includes("/")) {
-      const parsed:
-        | {
-            extends?: string | string[]
-            linter?: { domains?: Record<string, unknown> }
-          }
-        | undefined = readJsonc(join(root, file))
-      const extended = [parsed?.extends ?? []].flat()
-      if (extended.includes(config.base)) {
-        const domains = Object.keys(parsed?.linter?.domains ?? {})
-        return { domains, extended, file }
-      }
-    }
-  }
-  return undefined
+  const found = files
+    .filter((file) => !file.includes("/") && toolOfConfig(file) === tool)
+    .map((file) => ({ file, state: read(join(root, file)) }))
+  return found.find(({ state }) => state) ?? found[0]
 }
-
-const configText = (
-  root: string,
-  { config }: ToolchainSetup,
-  { domains, hasNext }: { domains: string[]; hasNext: boolean },
-): string =>
-  `${JSON.stringify(
-    {
-      $schema: "./node_modules/@biomejs/biome/configuration_schema.json",
-      // Biome fails when it's told to read an ignore file that isn't there.
-      ...(existsSync(join(root, ".gitignore")) && {
-        vcs: { clientKind: "git", enabled: true, useIgnoreFile: true },
-      }),
-      extends: "EXTENDS",
-      ...(domains.length > 0 && {
-        linter: {
-          domains: Object.fromEntries(
-            domains.map((domain) => [domain, "recommended"]),
-          ),
-        },
-      }),
-    },
-    null,
-    2,
-  ).replace(
-    '"EXTENDS"',
-    `[${(hasNext ? [config.base, config.next] : [config.base])
-      .map((name) => JSON.stringify(name))
-      .join(", ")}]`,
-  )}\n`
 
 /** Everywhere a package.json still mentions a tool that was replaced. */
 const leftovers = (
@@ -361,7 +314,12 @@ export const init = async (cwd: string, flags: InitFlags): Promise<void> => {
 
   // What's there, and what would change
   const old = findOldSetup(root, packages)
-  const existing = kemptConfig(root, setup, old.files)
+  const [linter, ...otherConfigs] = setup.configs
+  const linterConfig = existingConfig(root, linter, old.files)
+  const existing = linterConfig?.state && {
+    ...linterConfig.state,
+    file: linterConfig.file,
+  }
   const replaced = existing ? [] : old.tools
   const scripts = planScripts(main, setup, replaced)
   const missing = missingPackages(root, main, setup)
@@ -422,6 +380,11 @@ export const init = async (cwd: string, flags: InitFlags): Promise<void> => {
   }
 
   // Delete and write
+  const writeConfig = (config: ConfigFile) => {
+    const file = config.file(main.manifest)
+    writeFileSync(join(root, file), config.text(root, { domains, hasNext }))
+    done.push(`Wrote ${file}.`)
+  }
   if (!existing) {
     for (const file of old.files) {
       rmSync(join(root, file))
@@ -431,21 +394,27 @@ export const init = async (cwd: string, flags: InitFlags): Promise<void> => {
       editJson(join(root, file), [{ path: [key], value: undefined }])
       done.push(`Removed "${key}" from ${file}.`)
     }
-    writeFileSync(
-      join(root, setup.config.file),
-      configText(root, setup, { domains, hasNext }),
-    )
-    done.push(`Wrote ${setup.config.file}.`)
+    for (const config of setup.configs) {
+      writeConfig(config)
+    }
     if (domains.length > 0) {
       done.push(
         `  It turns on ${setup.label}'s rules for ${domains.join(", ")}, because a package.json lists them.`,
       )
     }
   } else {
-    if (hasNext && !existing.extended.includes(setup.config.next)) {
-      todo.push(
-        `For the Next rules and exemptions, add "${setup.config.next}" to extends in ${existing.file}, after "${setup.config.base}".`,
-      )
+    if (hasNext && !existing.hasNext && linter.nextAdvice) {
+      todo.push(linter.nextAdvice(existing.file))
+    }
+    for (const config of otherConfigs) {
+      const other = existingConfig(root, config, old.files)
+      if (!other) {
+        writeConfig(config)
+      } else if (!other.state) {
+        todo.push(
+          `${other.file} doesn't use kemptlint. To switch, replace it with ${config.file(main.manifest)}: ${config.text(root, { domains, hasNext }).trim()}`,
+        )
+      }
     }
     todo.push(
       ...domains.map(
@@ -477,6 +446,10 @@ export const init = async (cwd: string, flags: InitFlags): Promise<void> => {
   if (addsTsconfig) {
     const lines = applyTsconfig(root, tsconfig)
     ;(tsconfig.kind === "edit" ? done : todo).push(...lines)
+  }
+
+  if (setup.needsTypeScript7Config) {
+    todo.push(...removedOptions(root, filesOf(root, packages)))
   }
 
   if (addsStandards) {

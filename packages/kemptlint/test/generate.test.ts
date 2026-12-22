@@ -1,10 +1,15 @@
+import type { RuleOptions } from "../src/shape.ts"
+
 import assert from "node:assert/strict"
 import { describe, test } from "node:test"
 
-import { biomeConfigs, coverageTable } from "../src/generate.ts"
+import { biomeConfigs, coverageTable, oxlintConfigs } from "../src/generate.ts"
 
-const lint = (rules: Record<string, true | Record<string, unknown>>) => ({
+const gap = { gap: "no rule", line: { section: "TypeScript", text: "Gap." } }
+
+const lint = (rules: Record<string, RuleOptions>) => ({
   biome: { lint: rules },
+  oxlint: gap,
 })
 
 describe("Biome configs", () => {
@@ -82,30 +87,91 @@ describe("Biome configs", () => {
   })
 })
 
+describe("oxlint configs", () => {
+  const ox = (rules: Record<string, RuleOptions>) => ({
+    biome: gap,
+    oxlint: { lint: rules },
+  })
+
+  test("rules are errors on top of the baseline, options follow the level", () => {
+    const { base } = oxlintConfigs({
+      a: { title: "A", ...ox({ "eslint/no-var": true }) },
+      b: { title: "B", ...ox({ "eslint/max-params": { max: 3 } }) },
+      c: { title: "C", ...ox({ "eslint/curly": "all" }) },
+      d: {
+        title: "D",
+        ...ox({ "eslint/no-restricted-globals": { __dirname: "No." } }),
+      },
+    })
+    assert.deepEqual(base.categories, { correctness: "warn" })
+    assert.deepEqual(base.rules, {
+      "eslint/curly": ["error", "all"],
+      "eslint/max-params": ["error", { max: 3 }],
+      "eslint/no-restricted-globals": [
+        "error",
+        { message: "No.", name: "__dirname" },
+      ],
+      "eslint/no-var": "error",
+    })
+  })
+
+  test("file scopes and exemptions are overrides, the Next ones only in the Next config", () => {
+    const { base, next } = oxlintConfigs({
+      a: {
+        title: "A",
+        exempt: [
+          { files: ["*.config.*"] },
+          { files: ["proxy.ts"], layer: "next" },
+        ],
+        ...ox({ "import/no-default-export": true }),
+      },
+      b: { title: "B", files: ["**/*.ts"], ...ox({ "eslint/no-var": true }) },
+    })
+    const off = { "import/no-default-export": "off" }
+    assert.deepEqual(base.overrides, [
+      { files: ["**/*.ts"], rules: { "eslint/no-var": "error" } },
+      { files: ["*.config.*"], rules: off },
+    ])
+    assert.deepEqual(next.overrides, [{ files: ["proxy.ts"], rules: off }])
+  })
+
+  test("formatting goes in the oxfmt config", () => {
+    const { format } = oxlintConfigs({
+      a: { title: "A", biome: gap, oxlint: { format: { semi: false } } },
+      b: { title: "B", biome: gap, oxlint: { format: { printWidth: 80 } } },
+    })
+    assert.deepEqual(format, { printWidth: 80, semi: false })
+  })
+})
+
 test("the coverage table marks gaps and numbers footnotes", () => {
   const table = coverageTable({
     a: {
       title: "No `a`",
       biome: { lint: { "nursery/a": true }, notes: ["Nursery."] },
+      oxlint: { lint: { "eslint/a": true } },
     },
     b: {
       title: "No `b`",
-      biome: { gap: "no rule", line: { section: "TypeScript", text: "B." } },
+      biome: gap,
+      oxlint: { format: { b: false }, notes: ["Typed."] },
     },
     c: {
       title: "No `c`",
       biome: { lint: { "nursery/c": true }, notes: ["Broader.", "Nursery."] },
+      oxlint: gap,
     },
   })
   assert.equal(
     table,
-    `| Convention | Biome |
-| --- | --- |
-| No \`a\` | ✓ <sup>1</sup> |
-| No \`b\` | **Gap**: no rule |
-| No \`c\` | ✓ <sup>2, 1</sup> |
+    `| Convention | Biome | oxlint + oxfmt |
+| --- | --- | --- |
+| No \`a\` | ✓ <sup>1</sup> | ✓ |
+| No \`b\` | **Gap**: no rule | ✓ <sup>2</sup> |
+| No \`c\` | ✓ <sup>3, 1</sup> | **Gap**: no rule |
 
 1. Nursery.
-2. Broader.`,
+2. Typed.
+3. Broader.`,
   )
 })

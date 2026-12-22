@@ -27,16 +27,20 @@ const tarball = execFileSync(
   },
 ).trim()
 
-/** One install of the tarball and Biome, copied into the repos that don't test installing. */
+/** One install of the tarball and every toolchain, copied into the repos that don't test installing. */
 const installed = join(root, "installed")
 mkdirSync(installed)
 writeFileSync(join(installed, "package.json"), '{ "private": true }\n')
-const biomeVersion = JSON.parse(
-  readFileSync(
-    join(packageDir, "node_modules/@biomejs/biome/package.json"),
-    "utf8",
-  ),
-).version
+const TOOLS = ["@biomejs/biome", "oxlint", "oxlint-tsgolint", "oxfmt"]
+const toolSpecs = TOOLS.map((name) => {
+  const { version: installedVersion } = JSON.parse(
+    readFileSync(
+      join(packageDir, "node_modules", name, "package.json"),
+      "utf8",
+    ),
+  )
+  return `${name}@${installedVersion}`
+})
 execFileSync(
   "npm",
   [
@@ -45,7 +49,7 @@ execFileSync(
     "--no-audit",
     "--no-fund",
     join(root, tarball),
-    `@biomejs/biome@${biomeVersion}`,
+    ...toolSpecs,
   ],
   {
     cwd: installed,
@@ -187,7 +191,7 @@ describe("init", { concurrency: 4 }, () => {
       .split("\n")
     const outside = files
       .map((f) => f.replace("package/", ""))
-      .filter((f) => !/^dist\/[\w/-]+\.(js|json)$/.test(f))
+      .filter((f) => !/^dist\/[\w/-]+\.(js|json|d\.ts)$/.test(f))
     assert.deepEqual(outside.sort(), [
       "CODING_STANDARDS.md",
       "LICENSE",
@@ -418,9 +422,9 @@ describe("init", { concurrency: 4 }, () => {
 
     test("a toolchain that isn't built is an error", async () => {
       const repo = new Repo({ "package.json": manifest() })
-      const { code, output } = await repo.init("--toolchain", "eslint")
+      const { code, output } = await repo.init("--toolchain", "prettier")
       assert.equal(code, 1)
-      assert.match(output, /eslint.*biome/s)
+      assert.match(output, /prettier.*biome, oxlint/s)
       assert.deepEqual(repo.changed(), [])
     })
   })
@@ -616,6 +620,243 @@ describe("init", { concurrency: 4 }, () => {
       assert.deepEqual(repo.json("biome.json"), config)
       assert.match(output, /"playwright": "recommended"/)
       assert.doesNotMatch(output, /turborepo|drizzle/)
+    })
+  })
+
+  describe("oxlint + oxfmt", () => {
+    const OX = ["--toolchain", "oxlint"]
+    const OX_DEPS = {
+      kemptlint: `^${version}`,
+      oxfmt: "~0.84.0",
+      oxlint: "~1.99.0",
+      "oxlint-tsgolint": "~7.1.2000",
+    }
+    const OX_SCRIPTS = {
+      format: "oxfmt",
+      lint: "oxlint --deny-warnings && oxfmt --check",
+    }
+    const oxManifest = (more: object = {}) =>
+      manifest({ devDependencies: OX_DEPS, ...more })
+    const OXFMT_CONFIG = 'export { default } from "kemptlint/oxfmt"\n'
+
+    for (const manager of ["npm", "pnpm"]) {
+      test(`sets up an empty repo with ${manager}, installing the tools`, async () => {
+        // Nothing ignores node_modules here but the config.
+        const repo = new Repo({ ".gitignore": "" }, { isInstalled: false })
+        execFileSync(
+          manager,
+          [manager === "npm" ? "install" : "add", "-D", join(root, tarball)],
+          { cwd: repo.dir, stdio: "ignore" },
+        )
+        const { code, output } = await repo.init(...OX)
+        assert.equal(code, 0, output)
+        const { devDependencies, scripts } = repo.json("package.json")
+        assert.match(devDependencies.oxlint, /^~1\.99\.\d+$/)
+        assert.match(devDependencies["oxlint-tsgolint"], /^~7\.1\.\d+$/)
+        // npm saves a 0.x `~` as `^`, which means the same there.
+        assert.match(devDependencies.oxfmt, /^[~^]0\.84\.\d+$/)
+        assert.deepEqual(
+          { format: scripts.format, lint: scripts.lint },
+          OX_SCRIPTS,
+        )
+
+        await repo.run(manager, ["run", "format"])
+        const clean = await repo.run(manager, ["run", "lint"])
+        assert.equal(clean.code, 0, clean.output)
+
+        // An unused import is only a warning in oxlint, and must still fail.
+        repo.write({
+          "bad.ts":
+            'import { join } from "node:path"\n\nexport const answer = 42\n',
+        })
+        const warned = await repo.run(manager, ["run", "lint"])
+        assert.notEqual(warned.code, 0)
+        assert.match(warned.output, /no-unused-vars/)
+
+        // Only type information shows this one.
+        repo.write({
+          "bad.ts":
+            "const save = async (): Promise<void> => {\n  await Promise.resolve()\n}\n\nexport const submit = (): void => {\n  save()\n}\n",
+        })
+        const typed = await repo.run(manager, ["run", "lint"])
+        assert.notEqual(typed.code, 0)
+        assert.match(typed.output, /no-floating-promises/)
+
+        repo.write({
+          "bad.ts":
+            "import { join } from 'node:path';\nimport type { Stats } from 'node:fs';\n\nexport const used = join;\nexport type S = Stats;\n",
+        })
+        const unformatted = await repo.run(manager, ["run", "lint"])
+        assert.notEqual(unformatted.code, 0)
+        const formatted = await repo.run(manager, ["run", "format"])
+        assert.equal(formatted.code, 0, formatted.output)
+        assert.equal(
+          repo.read("bad.ts"),
+          'import type { Stats } from "node:fs"\n\nimport { join } from "node:path"\n\nexport const used = join\nexport type S = Stats\n',
+        )
+        const fixed = await repo.run(manager, ["run", "lint"])
+        assert.equal(fixed.code, 0, fixed.output)
+      })
+    }
+
+    test("writes configs that pass their own checks, in ESM and CommonJS repos", async () => {
+      for (const [type, extension] of [
+        ["module", "ts"],
+        ["commonjs", "mts"],
+      ]) {
+        const repo = new Repo({
+          "package.json": oxManifest({ type, dependencies: { next: "^16" } }),
+        })
+        const { code, output } = await repo.init(...OX)
+        assert.equal(code, 0, output)
+        assert.equal(
+          repo.read(`oxlint.config.${extension}`),
+          `import kemptlint from "kemptlint/oxlint"
+import next from "kemptlint/oxlint/next"
+
+export default {
+  extends: [kemptlint, next],
+  ignorePatterns: ["**/node_modules"],
+  options: { typeAware: true },
+}
+`,
+        )
+        assert.equal(repo.read(`oxfmt.config.${extension}`), OXFMT_CONFIG)
+        await repo.run("npm", ["run", "format"])
+        assert.equal(repo.read(`oxfmt.config.${extension}`), OXFMT_CONFIG)
+        const lint = await repo.run("npm", ["run", "lint"])
+        assert.equal(lint.code, 0, lint.output)
+      }
+    })
+
+    test("replaces older ox configs, which oxlint would refuse to run beside", async () => {
+      const repo = new Repo({
+        "package.json": oxManifest({ scripts: { lint: "oxlint" } }),
+        ".oxlintrc.json": {},
+        ".oxfmtrc.json": {},
+        "packages/a/.oxlintrc.json": {},
+      })
+      const refused = await repo.init(...OX, "--yes")
+      assert.equal(refused.code, 1)
+      assert.deepEqual(repo.changed(), [])
+
+      const { code, output } = await repo.init(...OX, "--replace")
+      assert.equal(code, 0, output)
+      for (const file of [
+        ".oxlintrc.json",
+        ".oxfmtrc.json",
+        "packages/a/.oxlintrc.json",
+      ]) {
+        assert.equal(repo.has(file), false, file)
+      }
+      assert.deepEqual(repo.json("package.json").scripts, OX_SCRIPTS)
+      assert.doesNotMatch(output, /No longer needed/)
+    })
+
+    test("switches from Biome and back, and says which gap lines change", async () => {
+      const repo = new Repo({
+        "package.json": manifest({
+          devDependencies: { ...DEPS, ...OX_DEPS },
+        }),
+      })
+      await repo.init(...BIOME)
+      repo.commit()
+
+      const there = await repo.init(...OX, "--replace")
+      assert.equal(there.code, 0, there.output)
+      assert.equal(repo.has("biome.json"), false)
+      assert.deepEqual(repo.json("package.json").scripts, OX_SCRIPTS)
+      assert.match(there.output, /Add to CODING_STANDARDS\.md: .*`enum`/)
+      assert.match(
+        there.output,
+        /Remove from CODING_STANDARDS\.md: Declare return types/,
+      )
+      assert.doesNotMatch(there.output, /CODING_STANDARDS\.md: Booleans/)
+      assert.match(there.output, /npm uninstall @biomejs\/biome\n/)
+      await repo.run("npm", ["run", "format"])
+      const lint = await repo.run("npm", ["run", "lint"])
+      assert.equal(lint.code, 0, lint.output)
+      repo.commit()
+
+      const back = await repo.init(...BIOME, "--replace")
+      assert.equal(back.code, 0, back.output)
+      assert.equal(repo.has("oxlint.config.ts"), false)
+      assert.equal(repo.has("oxfmt.config.ts"), false)
+      assert.deepEqual(repo.json("package.json").scripts, SCRIPTS)
+      assert.match(
+        back.output,
+        /npm uninstall (?=.*\boxlint\b)(?=.*oxlint-tsgolint)(?=.*oxfmt)/,
+      )
+    })
+
+    test("re-running says nothing is missing, or adds only what is", async () => {
+      const repo = new Repo({ "package.json": oxManifest() })
+      await repo.init(...OX)
+      const own = repo
+        .read("oxlint.config.ts")
+        .replace(
+          "  options",
+          '  rules: { "eslint/no-console": "off" },\n  options',
+        )
+      repo.write({ "oxlint.config.ts": own })
+      repo.commit()
+      const again = await repo.init(...OX)
+      assert.equal(again.code, 0, again.output)
+      assert.match(again.output, /nothing is missing/i)
+      assert.deepEqual(repo.changed(), [])
+
+      rmSync(join(repo.dir, "oxfmt.config.ts"))
+      repo.commit()
+      const { code, output } = await repo.init(...OX, "--next")
+      assert.equal(code, 0, output)
+      assert.equal(repo.read("oxlint.config.ts"), own)
+      assert.equal(repo.read("oxfmt.config.ts"), OXFMT_CONFIG)
+      assert.match(output, /import next from "kemptlint\/oxlint\/next"/)
+    })
+
+    test("re-running keeps an oxfmt config of the repo's own, and says so", async () => {
+      const repo = new Repo({ "package.json": oxManifest() })
+      await repo.init(...OX)
+      rmSync(join(repo.dir, "oxfmt.config.ts"))
+      repo.write({ ".oxfmtrc.json": { semi: true } })
+      repo.commit()
+      const { code, output } = await repo.init(...OX)
+      assert.equal(code, 0, output)
+      assert.deepEqual(repo.changed(), [])
+      assert.match(output, /\.oxfmtrc\.json doesn't use kemptlint/)
+    })
+
+    test("lists tsconfig options TypeScript 7 removed, in every package", async () => {
+      const files = {
+        "package.json": oxManifest({ workspaces: ["packages/*"] }),
+        "tsconfig.json": {
+          compilerOptions: { baseUrl: ".", module: "esnext" },
+        },
+        "packages/a/package.json": { name: "a" },
+        "packages/a/tsconfig.build.json": {
+          compilerOptions: { esModuleInterop: false, moduleResolution: "Node" },
+        },
+        "packages/b/tsconfig.json": {
+          compilerOptions: {
+            esModuleInterop: true,
+            moduleResolution: "bundler",
+          },
+        },
+      }
+      const repo = new Repo(files)
+      const { code, output } = await repo.init(...OX)
+      assert.equal(code, 0, output)
+      assert.match(output, /baseUrl \("\."\) in tsconfig\.json/)
+      assert.match(
+        output,
+        /moduleResolution \("Node"\) in packages\/a\/tsconfig\.build\.json/,
+      )
+      assert.match(output, /esModuleInterop \(false\)/)
+      assert.doesNotMatch(output, /packages\/b/)
+      assert.match(repo.read("oxlint.config.ts"), /typeAware: true/)
+
+      const biome = new Repo(files)
+      assert.doesNotMatch((await biome.init(...BIOME)).output, /baseUrl/)
     })
   })
 
