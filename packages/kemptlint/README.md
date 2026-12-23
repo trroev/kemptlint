@@ -170,7 +170,7 @@ And `oxfmt.config.ts`:
 export { default } from "kemptlint/oxfmt"
 ```
 
-If `package.json` says `"type": "commonjs"`, both end in `.mts` instead, because Node can't load them otherwise.
+Both end in `.mts` instead unless `package.json` says `"type": "module"`. With `"commonjs"`, Node can't load a `.ts` config, and with no type it prints a `MODULE_TYPELESS_PACKAGE_JSON` warning on every run. If 0.1.0 wrote you `.ts` configs, rename them to `.mts` to stop the warning.
 
 - `kemptlint/oxlint/next` turns on oxlint's Next rules and allows default exports in the files Next requires them in. Leave it out in other repos.
 - `ignorePatterns` and `typeAware` have to be in your own file. oxlint drops an extended config's `ignorePatterns`, and documents `typeAware` as root-only. Without `typeAware`, the conventions marked as needing type information are silently off.

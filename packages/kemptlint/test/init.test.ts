@@ -558,10 +558,11 @@ describe("init", { concurrency: 4 }, () => {
       })
     }
 
-    test("writes configs that pass their own checks, in ESM and CommonJS repos", async () => {
+    test("writes configs that pass their own checks, whatever the package's type", async () => {
       for (const [type, extension] of [
         ["module", "ts"],
         ["commonjs", "mts"],
+        [undefined, "mts"],
       ]) {
         const repo = new Repo({
           "package.json": oxManifest({ type, dependencies: { next: "^16" } }),
@@ -581,10 +582,12 @@ export default {
 `,
         )
         assert.equal(repo.read(`oxfmt.config.${extension}`), OXFMT_CONFIG)
-        await repo.run("npm", ["run", "format"])
+        const format = await repo.run("npm", ["run", "format"])
         assert.equal(repo.read(`oxfmt.config.${extension}`), OXFMT_CONFIG)
         const lint = await repo.run("npm", ["run", "lint"])
         assert.equal(lint.code, 0, lint.output)
+        // Node warns when it has to guess that a config is a module.
+        assert.doesNotMatch(format.output + lint.output, /MODULE_TYPELESS/)
       }
     })
 
