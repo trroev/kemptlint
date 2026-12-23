@@ -115,6 +115,12 @@ Biome lists every rule for [Drizzle](https://biomejs.dev/linter/domains/#drizzle
 
 `kemptlint/biome` lets Biome parse Tailwind v4's CSS syntax, such as `@theme`, `@utility` and `@apply`. Without it, Biome reports those as errors. It's always on, because it doesn't change how plain CSS is checked or formatted. To turn it off, set `css.parser.tailwindDirectives` to `false` in `biome.json`.
 
+### Markdown front matter
+
+`kemptlint/biome` tells Biome to recognise front matter, the `---` block at the start of some Markdown files. Biome doesn't by default, and formats it as ordinary text.
+
+kemptlint 0.1.0 didn't set this, so its `format` damaged front matter: a single line became a heading, and YAML lists lost their indentation. Updating stops that, but doesn't repair those files. Restore them from git, then run `format` again.
+
 ### Overrides
 
 Anything you set in `biome.json` wins over kemptlint. To give your own packages their own import group, restate the whole list, because Biome replaces it:
