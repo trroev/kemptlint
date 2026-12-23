@@ -2,7 +2,7 @@
 
 Lint and format conventions for TypeScript and React, installed into any repo.
 
-Not yet published. Works with Biome, oxlint + oxfmt, or ESLint + Prettier, all held to the same fixtures.
+Works with Biome, oxlint + oxfmt, or ESLint + Prettier, all held to the same fixtures.
 
 ## Install
 
