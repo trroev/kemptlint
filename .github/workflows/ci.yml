@@ -9,6 +9,7 @@ permissions:
 
 jobs:
   check:
+    # The `main` ruleset requires these names: see .github/rulesets/README.md.
     name: Node ${{ matrix.node }}
     runs-on: ubuntu-latest
     strategy:
