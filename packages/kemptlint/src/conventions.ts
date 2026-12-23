@@ -18,6 +18,9 @@ const TYPED_ESLINT =
 const FIXED_BY_LINT =
   "oxfmt doesn't sort these. `oxlint --fix` does, and `format` doesn't."
 
+const PLUGIN =
+  "Partly a GritQL plugin, which Biome can't turn off. See [Arrays](#arrays)."
+
 /** One Biome action covers both import conventions. */
 const biomeImportOrder = {
   groups: [
@@ -168,6 +171,8 @@ export const conventions = {
     title: "`T[]`, not `Array<T>`",
     biome: {
       lint: { "style/useConsistentArrayType": { syntax: "shorthand" } },
+      notes: [PLUGIN],
+      plugin: "array-syntax",
     },
     oxlint: { lint: { "typescript/array-type": { default: "array" } } },
     eslint: { lint: { "@typescript-eslint/array-type": { default: "array" } } },

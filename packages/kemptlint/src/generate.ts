@@ -119,6 +119,18 @@ const TAILWIND_CSS = { css: { parser: { tailwindDirectives: true } } }
 /** Biome formats front matter as Markdown without this, which breaks it. */
 const FRONT_MATTER = { markdown: { parser: { frontmatter: true } } }
 
+/** Biome looks for plugins in the repo that extends the config, unless told otherwise. */
+const biomePlugins = (list: RuleList): Json[] =>
+  Object.entries(list).flatMap(([id, { biome, exempt, files }]) => {
+    if (!("lint" in biome && biome.plugin)) {
+      return []
+    }
+    if (files || exempt) {
+      throw new Error(`${id}: a plugin can't be limited to some files`)
+    }
+    return [{ path: `./${biome.plugin}.grit`, resolutionKind: "config" }]
+  })
+
 /** The published `kemptlint/biome` and `kemptlint/biome/next`. */
 export const biomeConfigs = (list: RuleList): { base: Json; next: Json } => {
   const { base, format, off, scoped } = plan(list, "biome")
@@ -135,6 +147,7 @@ export const biomeConfigs = (list: RuleList): { base: Json; next: Json } => {
     base: {
       ...merge("Tailwind CSS", format, TAILWIND_CSS),
       ...FRONT_MATTER,
+      plugins: biomePlugins(list),
       linter: {
         // Biome only turns these on itself for versions it can read, so never in a `catalog:` repo.
         domains: { react: "recommended", test: "recommended" },
