@@ -1,19 +1,21 @@
 # Brief: shared lint and format config + coding standards
 
+> This is the original brief, kept for history. Some of it is out of date: where it differs from the decisions in [issue #1](https://github.com/trroev/kemptlint/issues/1), the issue wins.
+
 ## Scope (supersedes "Biome preset" below)
 
 An npm package with an `init` CLI. It asks the user which toolchain to use (Biome, oxlint + oxfmt, ESLint + Prettier, maybe more) and writes that toolchain's config. One **canonical rule list** is the single source of truth: each convention maps to a rule in each toolchain, or is marked as having no equivalent there. The Biome table below is the first column of that map. One set of fixtures is shared across toolchains: each fixture violates one convention, and every toolchain that claims the convention must fail on it.
 
 Build Biome end to end first (rules, fixtures, `init`, publishable), then add each further toolchain against the same fixtures.
 
-Replaces the deprecated `typescript-conventions` and `bulletproof-react` skills (now in `~/Developer/Personal/skills/skills/deprecated/`). Decided 2026-12-18.
+Replaces the deprecated `typescript-conventions` and `bulletproof-react` skills. Decided 2026-12-18.
 
 ## Decisions already made
 
 - Mechanical rules become a **shared Biome preset**: deterministic, no context cost, catches human code too.
 - Judgement calls become a short **`CODING_STANDARDS.md`** (~35 lines) per repo, copied from a template. The reviewer reads it, not the implementer: `mattpocock-skills:code-review`'s Standards axis already checks a repo's documented standards, so `/take-task` picks it up.
 - **Stop depending on `ultracite`.** The preset stands alone.
-- The global TypeScript hard rule is gone from `~/.dotfiles/AGENTS.md`; nothing loads these conventions per session any more.
+- The global TypeScript hard rule is gone; nothing loads these conventions per session any more.
 
 ## Open question: what replaces ultracite's rules
 
