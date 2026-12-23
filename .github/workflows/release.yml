@@ -118,8 +118,10 @@ jobs:
         with:
           name: tarball
           path: ${{ runner.temp }}
+      # Without --provenance, pnpm only warns if it can't tell that the package and
+      # repo are public, and stages a version that can never get provenance.
       - run: |
-          pnpm stage publish "$RUNNER_TEMP/kemptlint.tgz" --access public --no-git-checks | tee staged.txt
+          pnpm stage publish "$RUNNER_TEMP/kemptlint.tgz" --access public --no-git-checks --provenance | tee staged.txt
           {
             cat staged.txt
             echo
