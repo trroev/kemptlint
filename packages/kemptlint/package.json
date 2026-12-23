@@ -1,6 +1,6 @@
 {
   "name": "kemptlint",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "TypeScript and React lint and format conventions, installed into any repo",
   "keywords": [
     "biome",
