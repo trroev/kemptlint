@@ -4,8 +4,8 @@
 
 1. Each change that affects users brings a changeset (`pnpm changeset`). Before 1.0, a breaking change is a `minor` and everything else is a `patch`. [Versioning](packages/kemptlint/README.md#versioning) says what counts as breaking.
 2. Once a changeset is on `main`, the Release workflow opens a PR called "chore: release kemptlint" and keeps it up to date. GitHub holds back its checks: select **Approve workflows to run** on the PR.
-3. Merge that PR. The workflow runs every check again and stages the new version on npm. Nothing is live yet.
-4. Look at the staged version, then approve it. This asks for 2FA.
+3. When they pass, merge that PR. The workflow runs every check again and stages the new version on npm. Nothing is live yet.
+4. Look at the staged version, then approve it. This asks for 2FA. npm reviews each staged version first, which takes a few minutes: until `pnpm stage list` says `staged` and not `validating`, approving fails with a 409.
 
    ```sh
    pnpm stage list kemptlint
@@ -19,7 +19,7 @@
 
 ### When something goes wrong
 
-- **Staging failed:** select **Re-run failed jobs** on that workflow run. A new push doesn't stage the version again.
+- **Staging failed:** select **Re-run failed jobs** on that workflow run. A new push doesn't stage the version again. If the job can't sign in to npm, check the [trusted publisher](#how-its-set-up) first.
 - **The staged version is bad:** run `pnpm stage reject <stage-id>`, then fix it with a new changeset. The fix gets the next version number. The rejected one is never tagged, but stays in the changelog.
 
 ## A new version of a linter or formatter
@@ -35,27 +35,14 @@ oxlint and oxfmt release a minor nearly every week. Skipping some is fine: repos
 
 `typescript` in `packages/kemptlint` is TypeScript 6, for typescript-eslint. `@typescript/native` is 7, and is what `tsc` runs.
 
-## Once, before the first release
+## How it's set up
 
-- [x] Install [Renovate's GitHub App](https://github.com/apps/renovate) on this repo only.
-- [x] Under Settings > Actions > General, turn on **Allow GitHub Actions to create and approve pull requests**. Without it the version PR can't be opened.
+- **npm** trusts `release.yml` in this repo to stage versions, but not to publish them, so no npm token is stored. If that ever has to be set up again, remove the old one (`npm trust list kemptlint`, then `npm trust revoke kemptlint --id=<id>`) and run the command below. npm drops a new one unless a version is published with it within 2 days.
 
-## The first publish
+  ```sh
+  npm trust github kemptlint --file release.yml --repo trroev/kemptlint --allow-stage-publish
+  ```
 
-npm can only link a trusted publisher to a package that exists, so `0.1.0` goes out by hand, without provenance.
-
-1. Check that CI passes on `main`.
-2. Check what going public exposes: issues, every branch (including `research/*` and `prototype/*`), and the email address in the commits. Then make the repo public. Provenance needs that.
-3. Publish from an up-to-date `main`, then tag it straight away. The tag workflow can't: it looks for the commit that set the version, and `0.1.0` was there from the start.
-
-   ```sh
-   npm login
-   pnpm install
-   pnpm test
-   pnpm --filter kemptlint publish --access public
-   gh release create v0.1.0 --target "$(git rev-parse HEAD)" --title v0.1.0 --notes "First release."
-   ```
-
-4. In the package's settings on npmjs.com, add a trusted publisher: GitHub Actions, owner `trroev`, repository `kemptlint`, workflow `release.yml`, no environment. Allow `npm stage publish` only, not `npm publish`.
-5. Release `0.1.1` through the steps above **within 2 days**, or npm drops the trusted publisher. This is also the first real test of staging from CI. If the stage job can't sign in, add `--loglevel=debug` to its `pnpm stage publish` command.
-6. Check that `0.1.1` shows provenance on npmjs.com.
+- **Provenance** needs this repo to stay public.
+- **GitHub Actions** may create pull requests (Settings > Actions > General). Without that, the version PR can't be opened.
+- **[Renovate's GitHub App](https://github.com/apps/renovate)** opens the dependency PRs.
