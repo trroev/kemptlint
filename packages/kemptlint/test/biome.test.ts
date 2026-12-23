@@ -292,6 +292,24 @@ for (const name of ["biome-lowest", "@biomejs/biome"]) {
       })
     })
 
+    test("`format` leaves front matter in Markdown as it is", () => {
+      for (const frontMatter of [
+        "title: One line",
+        "title: Several lines\ndescription: More text",
+        "title: A list\ntags:\n  - first\n  - second\ndate: 2026-01-01",
+        // A changeset.
+        '"some-package": patch',
+      ]) {
+        const source = `---\n${frontMatter}\n---\n\nText.\n`
+        const { stdout, stderr } = spawnSync(
+          binary,
+          ["format", "--stdin-file-path=src/post.md"],
+          { cwd: fixturesDir, encoding: "utf8", input: source },
+        )
+        assert.equal(stdout, source, stderr)
+      }
+    })
+
     test("`format` rewrites formatting and import order as the conventions say", (t) => {
       const scratch = mkdtempSync(join(tmpdir(), "kemptlint-format-"))
       t.after(() => rmSync(scratch, { force: true, recursive: true }))

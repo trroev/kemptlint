@@ -73,9 +73,12 @@ export const biomeConfig: ConfigFile = {
   tool: "biome",
 }
 
-/** Node reads a `.ts` file as CommonJS in a package that says it is, so `import` fails there. */
+/**
+ * Node only reads a `.ts` file as a module in a package that says it is. In a CommonJS
+ * package `import` fails, and with no type Node guesses, and warns on every run.
+ */
 const typescriptFile = (name: string, { type }: Manifest): string =>
-  `${name}.${type === "commonjs" ? "mts" : "ts"}`
+  `${name}.${type === "module" ? "ts" : "mts"}`
 
 const importsFrom = (path: string, specifier: string): boolean =>
   new RegExp(`from\\s+["']${specifier}["']`).test(readFileSync(path, "utf8"))
