@@ -30,7 +30,7 @@ TsReferenceType(name=$name, type_arguments=TsTypeArguments(ts_type_argument_list
     and {
       $name <: `ReadonlyArray`,
       register_diagnostic(span=$type, message="Use `readonly T[]`, not `ReadonlyArray<T>`.", severity="error", fix_kind="unsafe"),
-      $type => `readonly ($item)[]`
+      $type => `(readonly ($item)[])`
     }
   }
 }

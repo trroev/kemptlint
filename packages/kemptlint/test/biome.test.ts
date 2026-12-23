@@ -321,6 +321,19 @@ for (const name of ["biome-lowest", "@biomejs/biome"]) {
       )
     })
 
+    test("a rewritten array means the same, even inside another type", (t) => {
+      const repo = arrayRepo({
+        "types.ts":
+          "type Item = { name: string } | string\n\nexport type Union = Array<string | undefined>\nexport type Rows = ReadonlyArray<string | undefined>[]\nexport type Row = ReadonlyArray<Item | undefined>[number]\n",
+      })
+      t.after(() => rmSync(repo, { force: true, recursive: true }))
+      checkIn(repo, binary, ["--write", "--unsafe", "src"])
+      assert.equal(
+        readFileSync(join(repo, "src/types.ts"), "utf8"),
+        "type Item = { name: string } | string\n\nexport type Union = (string | undefined)[]\nexport type Rows = (readonly (string | undefined)[])[]\nexport type Row = (readonly (Item | undefined)[])[number]\n",
+      )
+    })
+
     test("files a framework needs may break a convention", () => {
       const exempt = files.filter(
         (f) => f.startsWith("exempt/") && /\.tsx?$/.test(f),

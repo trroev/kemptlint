@@ -134,7 +134,7 @@ export type Names = Array<string | undefined>
 
 For a whole file, put `// biome-ignore-all lint/plugin/array-syntax: reason` at the top.
 
-`biome check --write --unsafe` rewrites these arrays. It deletes comments inside the brackets, which is why the fix isn't a safe one.
+`biome check --write --unsafe` rewrites these arrays. It deletes comments inside the brackets, which is why the fix isn't a safe one. Check any `ReadonlyArray<string>[]` by hand first: Biome's own fix turns it into `readonly string[][]`, which makes the outer array readonly instead of the inner one.
 
 ### Overrides
 
