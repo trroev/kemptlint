@@ -22,7 +22,7 @@ export const listedDomains = (packages: Package[]): string[] =>
           manifest.dependencies,
           manifest.devDependencies,
           manifest.peerDependencies,
-        ].some((listed) => listed?.[name] !== undefined),
-      ),
+        ].some((listed) => listed?.[name] !== undefined)
+      )
     )
     .map(([domain]) => domain)

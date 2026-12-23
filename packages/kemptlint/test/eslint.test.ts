@@ -29,7 +29,7 @@ const files = readdirSync(join(fixturesDir, "src"), {
 }) as string[]
 
 const PEERS = Object.keys(ownPackage.peerDependencies).filter((name) =>
-  /eslint|prettier|globals/.test(name),
+  /eslint|prettier|globals/.test(name)
 )
 
 const temporary = mkdtempSync(join(tmpdir(), "kemptlint-eslint-"))
@@ -37,7 +37,7 @@ after(() => rmSync(temporary, { force: true, recursive: true }))
 
 const manifestIn = (home: string, name: string) =>
   JSON.parse(
-    readFileSync(join(home, "node_modules", name, "package.json"), "utf8"),
+    readFileSync(join(home, "node_modules", name, "package.json"), "utf8")
   )
 
 /** Plugins resolve from where kemptlint really is, so the lowest ones need their own copy. */
@@ -80,7 +80,7 @@ let count = 0
 const repoWith = (
   { dir, kemptlint }: Home,
   sources: Sources,
-  config = BASE,
+  config = BASE
 ): string => {
   count += 1
   const repo = join(temporary, `repo-${count}`)
@@ -129,7 +129,7 @@ const run = (
     dir,
     "node_modules",
     tool,
-    typeof bin === "string" ? bin : bin[tool],
+    typeof bin === "string" ? bin : bin[tool]
   )
   return new Promise((resolve) => {
     execFile(
@@ -138,7 +138,7 @@ const run = (
       { cwd, encoding: "utf8", maxBuffer: 1e8 },
       (error, stdout, stderr) => {
         resolve({ code: error ? Number(error.code) : 0, stderr, stdout })
-      },
+      }
     )
   })
 }
@@ -152,7 +152,7 @@ type Found = Map<string, Set<string>>
 const check = async (
   home: Home,
   cwd: string,
-  configs = cwd,
+  configs = cwd
 ): Promise<Found> => {
   const found: Found = new Map()
   const add = (path: string, rule: string) => {
@@ -166,7 +166,7 @@ const check = async (
       "eslint",
       "--format=json",
       `--config=${join(configs, "eslint.config.js")}`,
-      "src",
+      "src"
     ),
     run(
       home,
@@ -174,7 +174,7 @@ const check = async (
       "prettier",
       "--list-different",
       `--config=${join(configs, "prettier.config.js")}`,
-      "src",
+      "src"
     ),
   ])
   assert.ok(lint.stdout.startsWith("["), lint.stderr)
@@ -182,7 +182,7 @@ const check = async (
     for (const { message, ruleId } of messages) {
       add(
         filePath.slice(filePath.lastIndexOf("/src/")),
-        SHARED.includes(ruleId) || !ruleId ? `${ruleId}: ${message}` : ruleId,
+        SHARED.includes(ruleId) || !ruleId ? `${ruleId}: ${message}` : ruleId
       )
     }
   }
@@ -197,7 +197,7 @@ const entriesOf = (found: Found | undefined) =>
   Object.fromEntries(
     [...(found ?? [])]
       .map(([file, rules]) => [file, [...rules].sort()] as const)
-      .sort(([a], [b]) => (a < b ? -1 : 1)),
+      .sort(([a], [b]) => (a < b ? -1 : 1))
   )
 
 /** What tells apart the conventions that share a rule. */
@@ -259,7 +259,7 @@ test("the tested versions are the lowest supported ones and ones inside the rang
     assert.equal(manifestIn(lowestDir, name).version, lowest, name)
     assert.ok(
       isSupported(name, manifestIn(packageDir, name).version),
-      `${name}: move the peer range ${range}, with a changeset`,
+      `${name}: move the peer range ${range}, with a changeset`
     )
   }
 })
@@ -267,7 +267,7 @@ test("the tested versions are the lowest supported ones and ones inside the rang
 /** The tools at both ends of their peer ranges. */
 for (const home of HOMES) {
   const versions = ["eslint", "typescript-eslint", "prettier"].map(
-    (name) => `${name} ${manifestIn(home.dir, name).version}`,
+    (name) => `${name} ${manifestIn(home.dir, name).version}`
   )
 
   describe(versions.join(", "), { concurrency: 4 }, async () => {
@@ -278,7 +278,7 @@ for (const home of HOMES) {
 
     for (const [id, { eslint: entry, title }] of list) {
       const own = files.filter(
-        (f) => f.startsWith(`${id}.`) || f.startsWith(`${id}/`),
+        (f) => f.startsWith(`${id}.`) || f.startsWith(`${id}/`)
       )
       const reported = own.flatMap((f) => [...(found.get(f) ?? [])])
       const fromList = reported.filter((rule) => claimed.has(ruleName(rule)))
@@ -290,7 +290,7 @@ for (const home of HOMES) {
         assert.deepEqual(
           fromList.filter((rule) => !isOwn(id, rule)),
           [],
-          message,
+          message
         )
         assert.equal(fromList.length > 0, !("gap" in entry), message)
       })
@@ -302,15 +302,15 @@ for (const home of HOMES) {
       assert.deepEqual(
         samples.filter(
           (f) =>
-            !rulesOf("array-syntax").some((rule) => found.get(f)?.has(rule)),
+            !rulesOf("array-syntax").some((rule) => found.get(f)?.has(rule))
         ),
-        [],
+        []
       )
     })
 
     test("the clean fixture reports nothing", () => {
       const clean = files.filter(
-        (f) => f.startsWith("clean") || f.startsWith("fixed/"),
+        (f) => f.startsWith("clean") || f.startsWith("fixed/")
       )
       assert.ok(clean.includes("clean-component.tsx"))
       for (const file of clean) {
@@ -320,15 +320,15 @@ for (const home of HOMES) {
 
     test("files a framework needs may break a convention, Next's own only with the Next config", () => {
       const exempt = files.filter(
-        (f) => f.startsWith("exempt/") && /\.tsx?$/.test(f),
+        (f) => f.startsWith("exempt/") && /\.tsx?$/.test(f)
       )
       assert.equal(exempt.length, 22)
       assert.deepEqual(
         exempt.flatMap((f) => [...(found.get(f) ?? [])]),
-        [],
+        []
       )
       const reporting = [...withoutNext].filter(([f]) =>
-        f.startsWith("exempt/"),
+        f.startsWith("exempt/")
       )
       assert.equal(reporting.length, 19)
       for (const [file, rules] of reporting) {
@@ -344,29 +344,29 @@ for (const home of HOMES) {
           Object.entries(RULES_OF_REACT).map(([rule, source]) => [
             `src/${rule}.tsx`,
             source,
-          ]),
-        ),
+          ])
+        )
       )
       const reported = await check(home, repo)
       const rules = Object.keys(RULES_OF_REACT)
       assert.deepEqual(
         rules.filter(
-          (rule) => !reported.get(`${rule}.tsx`)?.has(`react-hooks/${rule}`),
+          (rule) => !reported.get(`${rule}.tsx`)?.has(`react-hooks/${rule}`)
         ),
-        [],
+        []
       )
       assert.deepEqual(
         rulesOf("react-compiler").sort(),
-        rules.map((rule) => `react-hooks/${rule}`).sort(),
+        rules.map((rule) => `react-hooks/${rule}`).sort()
       )
       // `@eslint-react` has copies of these, which are off.
       assert.deepEqual(
         [...reported.values()]
           .flatMap((names) => [...names])
           .filter((rule) =>
-            rules.some((name) => rule === `@eslint-react/${name}`),
+            rules.some((name) => rule === `@eslint-react/${name}`)
           ),
-        [],
+        []
       )
     })
 
@@ -379,8 +379,8 @@ for (const home of HOMES) {
       }
       const [base, next] = await Promise.all(
         [BASE, NEXT].map((config) =>
-          check(home, repoWith(home, sources, config)),
-        ),
+          check(home, repoWith(home, sources, config))
+        )
       )
       const always = { "react.tsx": ["@eslint-react/no-missing-key"] }
       assert.deepEqual(entriesOf(base), always)
@@ -440,7 +440,7 @@ export const Button = ({ disabled }: Props) => {
       const reported = await check(home, repo)
       assert.deepEqual([...reported.keys()], ["bad.ts"])
       const names = [...(reported.get("bad.ts") ?? [])].map(
-        (rule) => /name `(\w+)`/.exec(rule)?.[1],
+        (rule) => /name `(\w+)`/.exec(rule)?.[1]
       )
       assert.deepEqual(names.sort(), ["DEBUG", "issue", "open"])
     })
@@ -452,7 +452,7 @@ export const Button = ({ disabled }: Props) => {
         "src/arrow.tsx": client(`export const Title = async () => ${body}`),
         "src/declared.tsx": client(`export async function Title() ${body}`),
         "src/helper.tsx": client(
-          "export const load = async (): Promise<void> => {\n  await Promise.resolve()\n}",
+          "export const load = async (): Promise<void> => {\n  await Promise.resolve()\n}"
         ),
         "src/server.tsx": `export const Title = async () => ${body}\n`,
       })
@@ -485,7 +485,7 @@ export const Button = ({ disabled }: Props) => {
           "src/log.ts": 'console.log("hello")\nalert("hello")\n',
           "src/package.json": '{\n  "name": "nested"\n}\n',
         },
-        'import kemptlint from "kemptlint/eslint"\n\nexport default [\n  ...kemptlint,\n  { rules: { "no-alert": "error", "no-console": "off" } },\n]\n',
+        'import kemptlint from "kemptlint/eslint"\n\nexport default [\n  ...kemptlint,\n  { rules: { "no-alert": "error", "no-console": "off" } },\n]\n'
       )
       assert.deepEqual(entriesOf(await check(home, repo)), {
         "log.ts": ["no-alert"],
@@ -506,7 +506,7 @@ export const Button = ({ disabled }: Props) => {
             fixed.map((file) => [
               `src/${file}`,
               readFileSync(join(fixturesDir, "src", file), "utf8"),
-            ]),
+            ])
           ),
           ".gitignore": "/generated\n",
           // Longer than a YAML parser allows, as pnpm's own keys can be.
@@ -520,8 +520,8 @@ export const Button = ({ disabled }: Props) => {
         // The repo's own plugin has to be there, or its disable comments fail.
         exampleWith("@repo/").replace(
           "...kemptlint,",
-          "...kemptlint,\n  { plugins: { own: { rules: { rule: { create: () => ({}) } } } } },",
-        ),
+          "...kemptlint,\n  { plugins: { own: { rules: { rule: { create: () => ({}) } } } } },"
+        )
       )
       const eslint = await run(
         home,
@@ -529,7 +529,7 @@ export const Button = ({ disabled }: Props) => {
         "eslint",
         "--fix",
         `--config=${join(home.kemptlint, "dist/eslint/imports.js")}`,
-        ".",
+        "."
       )
       assert.equal(eslint.code, 0, eslint.stdout + eslint.stderr)
       assert.equal(eslint.stdout, "")
@@ -541,19 +541,19 @@ export const Button = ({ disabled }: Props) => {
         fixed.filter(
           (file) =>
             read(`src/${file}`) !==
-            readFileSync(join(fixturesDir, "src/fixed", file), "utf8"),
+            readFileSync(join(fixturesDir, "src/fixed", file), "utf8")
         ),
-        [],
+        []
       )
       assert.equal(read("other/kept.ts"), other)
       assert.match(
         read("pnpm-lock.yaml"),
-        /^packages:\n {2}\? a\n {2}a+: \{\}\n$/,
+        /^packages:\n {2}\? a\n {2}a+: \{\}\n$/
       )
       assert.equal(read("generated/a.ts"), ignored)
       assert.match(
         read("other/groups.ts"),
-        /^import \{ z \} from "zod"\n\nimport \{ b \} from "@repo\/ui"\n\nimport \{ a \}/,
+        /^import \{ z \} from "zod"\n\nimport \{ b \} from "@repo\/ui"\n\nimport \{ a \}/
       )
     })
   })

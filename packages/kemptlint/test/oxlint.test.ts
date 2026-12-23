@@ -44,7 +44,7 @@ const toolsFrom = (suffix: string): Tools => {
     join(
       modules,
       `${name}${suffix}`,
-      manifestOf(`${name}${suffix}`).bin[command],
+      manifestOf(`${name}${suffix}`).bin[command]
     )
   const env = {
     ...process.env,
@@ -77,7 +77,7 @@ const PLUGINS: Record<string, string> = {
 /** Runs both tools once. Returns the rules reported per file, relative to `src`. */
 const check = (
   { oxfmt, oxlint }: Tools,
-  { args = [], cwd = fixturesDir }: { args?: string[]; cwd?: string } = {},
+  { args = [], cwd = fixturesDir }: { args?: string[]; cwd?: string } = {}
 ) => {
   const found = new Map<string, Set<string>>()
   const add = (path: string, rule: string) => {
@@ -114,14 +114,14 @@ const repoWith = (sources: Record<string, string>, config: string): string => {
   mkdirSync(join(repo, "node_modules"))
   symlinkSync(
     join(import.meta.dirname, ".."),
-    join(repo, "node_modules/kemptlint"),
+    join(repo, "node_modules/kemptlint")
   )
   const all = {
     "oxfmt.config.ts": 'export { default } from "kemptlint/oxfmt"\n',
     "oxlint.config.ts": config,
     "package.json": '{ "type": "module" }\n',
     ...Object.fromEntries(
-      Object.entries(sources).map(([file, text]) => [`src/${file}`, text]),
+      Object.entries(sources).map(([file, text]) => [`src/${file}`, text])
     ),
   }
   for (const [file, text] of Object.entries(all)) {
@@ -166,7 +166,7 @@ test("the tested versions are the lowest supported ones and ones inside the rang
     assert.equal(manifestOf(`${name}-lowest`).version, lowest)
     assert.ok(
       isSupported(name, manifestOf(name).version),
-      `${name}: move the peer range ${range}, with a changeset`,
+      `${name}: move the peer range ${range}, with a changeset`
     )
   }
 })
@@ -175,7 +175,7 @@ test("the tested versions are the lowest supported ones and ones inside the rang
 for (const suffix of ["-lowest", ""]) {
   const tools = toolsFrom(suffix)
   const versions = TOOLS.map(
-    (name) => `${name} ${manifestOf(`${name}${suffix}`).version}`,
+    (name) => `${name} ${manifestOf(`${name}${suffix}`).version}`
   )
 
   describe(versions.join(", "), () => {
@@ -183,7 +183,7 @@ for (const suffix of ["-lowest", ""]) {
 
     for (const [id, { oxlint: entry, title }] of list) {
       const own = files.filter(
-        (f) => f.startsWith(`${id}.`) || f.startsWith(`${id}/`),
+        (f) => f.startsWith(`${id}.`) || f.startsWith(`${id}/`)
       )
       const reported = own.flatMap((f) => [...(found.get(f) ?? [])])
       const fromList = [
@@ -198,7 +198,7 @@ for (const suffix of ["-lowest", ""]) {
         assert.deepEqual(
           fromList.filter((rule) => !allowed.includes(rule)),
           [],
-          message,
+          message
         )
         assert.equal(fromList.length > 0, !("gap" in entry), message)
       })
@@ -210,22 +210,22 @@ for (const suffix of ["-lowest", ""]) {
           Object.entries(RULES_OF_REACT).map(([rule, source]) => [
             `${rule}.tsx`,
             source,
-          ]),
+          ])
         ),
-        configWith(),
+        configWith()
       )
       t.after(() => rmSync(repo, { force: true, recursive: true }))
       const reported = check(tools, { cwd: repo })
       const rules = Object.keys(RULES_OF_REACT)
       assert.deepEqual(
         rules.filter(
-          (rule) => !reported.get(`${rule}.tsx`)?.has(`react/${rule}`),
+          (rule) => !reported.get(`${rule}.tsx`)?.has(`react/${rule}`)
         ),
-        [],
+        []
       )
       assert.deepEqual(
         rulesOf("react-compiler").sort(),
-        rules.map((rule) => `react/${rule}`).sort(),
+        rules.map((rule) => `react/${rule}`).sort()
       )
     })
 
@@ -235,27 +235,27 @@ for (const suffix of ["-lowest", ""]) {
       assert.deepEqual(
         samples.filter(
           (f) =>
-            !rulesOf("array-syntax").some((rule) => found.get(f)?.has(rule)),
+            !rulesOf("array-syntax").some((rule) => found.get(f)?.has(rule))
         ),
-        [],
+        []
       )
     })
 
     test("files a framework needs may break a convention", () => {
       const exempt = files.filter(
-        (f) => f.startsWith("exempt/") && /\.tsx?$/.test(f),
+        (f) => f.startsWith("exempt/") && /\.tsx?$/.test(f)
       )
       assert.equal(exempt.length, 22)
       assert.deepEqual(
         exempt.flatMap((f) => [...(found.get(f) ?? [])]),
-        [],
+        []
       )
     })
 
     test("without the Next config, Next's own files aren't exempt", () => {
       const withoutNext = check(tools, { args: ["--config=without-next.ts"] })
       const reporting = [...withoutNext].filter(([f]) =>
-        f.startsWith("exempt/"),
+        f.startsWith("exempt/")
       )
       assert.equal(reporting.length, 19)
       for (const [file, rules] of reporting) {
@@ -276,7 +276,7 @@ for (const suffix of ["-lowest", ""]) {
       const base = repoWith(sources, configWith())
       const next = repoWith(
         sources,
-        'import kemptlint from "kemptlint/oxlint"\nimport next from "kemptlint/oxlint/next"\n\nexport default { extends: [kemptlint, next], options: { typeAware: true } }\n',
+        'import kemptlint from "kemptlint/oxlint"\nimport next from "kemptlint/oxlint/next"\n\nexport default { extends: [kemptlint, next], options: { typeAware: true } }\n'
       )
       t.after(() => {
         rmSync(base, { force: true, recursive: true })
@@ -288,7 +288,7 @@ for (const suffix of ["-lowest", ""]) {
       }
       const report = (cwd: string) =>
         Object.fromEntries(
-          [...check(tools, { cwd })].map(([file, rules]) => [file, [...rules]]),
+          [...check(tools, { cwd })].map(([file, rules]) => [file, [...rules]])
         )
       assert.deepEqual(report(base), always)
       assert.deepEqual(report(next), {
@@ -305,7 +305,7 @@ for (const suffix of ["-lowest", ""]) {
       }
       const repo = repoWith(
         sources,
-        configWith('rules: { "eslint/no-console": "off" }'),
+        configWith('rules: { "eslint/no-console": "off" }')
       )
       t.after(() => rmSync(repo, { force: true, recursive: true }))
       const reported = check(tools, { cwd: repo })
@@ -326,7 +326,7 @@ for (const suffix of ["-lowest", ""]) {
       const wrong = () =>
         fixed.filter(
           (file) =>
-            read(scratch, file) !== read(join(fixturesDir, "src/fixed"), file),
+            read(scratch, file) !== read(join(fixturesDir, "src/fixed"), file)
         )
 
       tools.oxfmt(fixturesDir, scratch)
@@ -339,13 +339,13 @@ for (const suffix of ["-lowest", ""]) {
         .map(([id]) => id)
       assert.deepEqual(
         formats.filter((id) => !fixed.some((f) => f.startsWith(`${id}.`))),
-        [],
+        []
       )
     })
 
     test("the clean fixture reports nothing", () => {
       for (const file of files.filter(
-        (f) => f.startsWith("clean") || f.startsWith("fixed/"),
+        (f) => f.startsWith("clean") || f.startsWith("fixed/")
       )) {
         assert.deepEqual([...(found.get(file) ?? [])], [], file)
       }
@@ -358,7 +358,7 @@ test("the README's own import group works, and the configs have types a strict r
   t.after(() => rmSync(repo, { force: true, recursive: true }))
   const examples = [
     ...readFileSync(join(import.meta.dirname, "../README.md"), "utf8").matchAll(
-      /```ts\n([\s\S]*?)```/g,
+      /```ts\n([\s\S]*?)```/g
     ),
   ].map(([, code = ""]) => code)
   const example = examples.find((code) => code.includes("@repo/**")) ?? ""
@@ -366,12 +366,12 @@ test("the README's own import group works, and the configs have types a strict r
   writeFileSync(join(repo, "oxfmt.config.ts"), example)
   writeFileSync(
     join(repo, "src/groups.ts"),
-    'import { b } from "@repo/ui"\nimport { z } from "zod"\n\nimport { a } from "./a"\n\nexport const used = [a, b, z]\n',
+    'import { b } from "@repo/ui"\nimport { z } from "zod"\n\nimport { a } from "./a"\n\nexport const used = [a, b, z]\n'
   )
   toolsFrom("").oxfmt(repo, "src/groups.ts")
   assert.match(
     readFileSync(join(repo, "src/groups.ts"), "utf8"),
-    /^import \{ z \} from "zod"\n\nimport \{ b \} from "@repo\/ui"\n\nimport \{ a \}/,
+    /^import \{ z \} from "zod"\n\nimport \{ b \} from "@repo\/ui"\n\nimport \{ a \}/
   )
   writeFileSync(
     join(repo, "tsconfig.json"),
@@ -384,12 +384,12 @@ test("the README's own import group works, and the configs have types a strict r
         types: [],
       },
       include: ["*.ts"],
-    }),
+    })
   )
   const output = execFileSync(
     process.execPath,
     [join(modules, "typescript/lib/tsc.js"), "-p", "."],
-    { cwd: repo, encoding: "utf8" },
+    { cwd: repo, encoding: "utf8" }
   )
   assert.equal(output, "")
 })

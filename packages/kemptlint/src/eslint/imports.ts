@@ -27,7 +27,7 @@ const onlySorting = (entry: Linter.Config): Linter.Config => ({
   }),
   ...(entry.rules && {
     rules: Object.fromEntries(
-      Object.entries(entry.rules).filter(([rule]) => SORTING.test(rule)),
+      Object.entries(entry.rules).filter(([rule]) => SORTING.test(rule))
     ),
   }),
 })

@@ -520,12 +520,13 @@ export const conventions = {
     eslint: { format: { arrowParens: "always" } },
   },
   "trailing-commas": {
-    title: "Trailing commas wherever they are allowed",
+    title:
+      "Trailing commas in multi-line lists, except function arguments and parameters",
     biome: {
-      format: { javascript: { formatter: { trailingCommas: "all" } } },
+      format: { javascript: { formatter: { trailingCommas: "es5" } } },
     },
-    oxlint: { format: { trailingComma: "all" } },
-    eslint: { format: { trailingComma: "all" } },
+    oxlint: { format: { trailingComma: "es5" } },
+    eslint: { format: { trailingComma: "es5" } },
   },
 
   // Async
@@ -821,7 +822,7 @@ export const conventions = {
             message: "Client components can't be `async`.",
             selector: CLIENT_COMPONENT.map(
               (component) =>
-                `Program:has(> ExpressionStatement[directive='use client']) ${component}`,
+                `Program:has(> ExpressionStatement[directive='use client']) ${component}`
             ).join(", "),
           },
         ],

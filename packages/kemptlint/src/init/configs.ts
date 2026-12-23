@@ -57,18 +57,18 @@ export const biomeConfig: ConfigFile = {
         ...(domains.length > 0 && {
           linter: {
             domains: Object.fromEntries(
-              domains.map((domain) => [domain, "recommended"]),
+              domains.map((domain) => [domain, "recommended"])
             ),
           },
         }),
       },
       null,
-      2,
+      2
     ).replace(
       '"EXTENDS"',
       hasNext
         ? '["kemptlint/biome", "kemptlint/biome/next"]'
-        : '["kemptlint/biome"]',
+        : '["kemptlint/biome"]'
     )}\n`,
   tool: "biome",
 }

@@ -7,7 +7,7 @@ const [minimumMajor, minimumMinor] = MINIMUM_NODE
 
 if (major < minimumMajor || (major === minimumMajor && minor < minimumMinor)) {
   process.stderr.write(
-    `kemptlint needs Node ${MINIMUM_NODE.join(".")} or newer, and this is ${process.versions.node}.\n`,
+    `kemptlint needs Node ${MINIMUM_NODE.join(".")} or newer, and this is ${process.versions.node}.\n`
   )
   process.exitCode = 1
 } else {

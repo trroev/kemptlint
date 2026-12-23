@@ -19,12 +19,12 @@ const unpadded = (table = "") =>
 test("the README's coverage table is up to date", () => {
   const [, table] =
     /<!-- coverage:start -->\n\n([\s\S]*?)\n\n<!-- coverage:end -->/.exec(
-      read("README.md"),
+      read("README.md")
     ) ?? []
   assert.equal(
     unpadded(table),
     coverageTable(conventions),
-    "run `pnpm --filter kemptlint coverage`",
+    "run `pnpm --filter kemptlint coverage`"
   )
 })
 
@@ -49,21 +49,21 @@ for (const toolchain of TOOLCHAINS) {
     const template = read("CODING_STANDARDS.md")
     const gaps = Object.entries(conventions as RuleList).flatMap(
       ([id, { [toolchain]: entry }]) =>
-        "gap" in entry ? [{ id, ...entry.line }] : [],
+        "gap" in entry ? [{ id, ...entry.line }] : []
     )
     assert.deepEqual(
       gaps.map(({ id }) => id),
-      GAPS[toolchain],
+      GAPS[toolchain]
     )
     for (const { id, section, text } of gaps) {
       assert.ok(text.trim(), id)
       assert.ok(
         template.includes(`\n## ${section}\n`),
-        `${id}: no "${section}" heading`,
+        `${id}: no "${section}" heading`
       )
       assert.ok(
         !template.includes(text),
-        `${id}: the template already has its gap line`,
+        `${id}: the template already has its gap line`
       )
     }
   })

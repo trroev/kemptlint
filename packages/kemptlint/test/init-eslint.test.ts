@@ -16,7 +16,7 @@ import {
 
 const ESLINT = ["--toolchain", "eslint"]
 const PEERS = Object.keys(ownPackage.peerDependencies).filter((name) =>
-  /eslint|prettier|globals/.test(name),
+  /eslint|prettier|globals/.test(name)
 )
 const ALIASES = {
   "@typescript/native": "npm:typescript@^7",
@@ -66,7 +66,7 @@ describe("init with ESLint + Prettier", { concurrency: 4 }, () => {
       {
         "package.json": manifest({ devDependencies: { typescript: "^7.1.0" } }),
       },
-      { isInstalled: false },
+      { isInstalled: false }
     )
     for (const flags of [[], ["--yes"]]) {
       const { code, output } = await repo.init(...ESLINT, ...flags)
@@ -86,7 +86,7 @@ describe("init with ESLint + Prettier", { concurrency: 4 }, () => {
           }),
           "tsconfig.json": TSCONFIG,
         },
-        { isInstalled: false },
+        { isInstalled: false }
       )
       const { code, output } = await repo.init(...ESLINT, "--no-install")
       assert.equal(code, 0, output)
@@ -100,7 +100,7 @@ describe("init with ESLint + Prettier", { concurrency: 4 }, () => {
     for (const fine of ["^5.9.0", "~6.0.3", ALIASES.typescript]) {
       assert.doesNotMatch(
         await commandFor(fine),
-        / typescript@|needs TypeScript/,
+        / typescript@|needs TypeScript/
       )
     }
     const unknown = await commandFor("catalog:")
@@ -132,7 +132,7 @@ export default [
   ...kemptlint,
   ...next,
 ]
-`,
+`
       )
       assert.equal(repo.read(`prettier.config.${extension}`), PRETTIER_CONFIG)
       const lint = await repo.run("npm", ["run", "lint"])
@@ -154,7 +154,7 @@ export default [
     assert.equal(code, 0, output)
     assert.equal(
       repo.read("eslint.config.js"),
-      'import kemptlint from "kemptlint/eslint"\n\nexport default [...kemptlint]\n',
+      'import kemptlint from "kemptlint/eslint"\n\nexport default [...kemptlint]\n'
     )
     await repo.run("npm", ["run", "format"])
     const lint = await repo.run("npm", ["run", "lint"])
@@ -165,7 +165,7 @@ export default [
     const none = new Repo({ "package.json": manifest() })
     assert.match(
       (await none.init(...ESLINT)).output,
-      /until a tsconfig\.json includes them/,
+      /until a tsconfig\.json includes them/
     )
 
     const repo = new Repo({
@@ -215,7 +215,7 @@ export default [
     assert.match(there.output, /Add to CODING_STANDARDS\.md: Booleans read/)
     assert.match(
       there.output,
-      /npm uninstall (?=.*eslint-plugin-unicorn)(?=.*typescript-eslint)(?=.*prettier)/,
+      /npm uninstall (?=.*eslint-plugin-unicorn)(?=.*typescript-eslint)(?=.*prettier)/
     )
     repo.commit()
 
@@ -234,13 +234,13 @@ export default [
         ".npmrc": "registry=http://127.0.0.1:9/\nfetch-retries=0\n",
         "package.json": manifest({ devDependencies: old }),
       },
-      { isInstalled: false },
+      { isInstalled: false }
     )
     const failed = await failing.init(...ESLINT, "--replace")
     assert.equal(failed.code, 1)
     assert.match(
       failed.output,
-      /may not support the new versions.*npm uninstall eslint-plugin-react\n/s,
+      /may not support the new versions.*npm uninstall eslint-plugin-react\n/s
     )
     assert.deepEqual(failing.changed(), [])
 
@@ -252,7 +252,7 @@ export default [
     assert.equal(code, 0, output)
     assert.match(
       output,
-      /No longer needed: npm uninstall eslint-plugin-react\n/,
+      /No longer needed: npm uninstall eslint-plugin-react\n/
     )
   })
 
@@ -266,7 +266,7 @@ export default [
       .read("eslint.config.js")
       .replace(
         "  ...kemptlint,\n",
-        '  ...kemptlint,\n  { rules: { "no-console": "off" } },\n',
+        '  ...kemptlint,\n  { rules: { "no-console": "off" } },\n'
       )
     repo.write({ "eslint.config.js": own })
     repo.commit()

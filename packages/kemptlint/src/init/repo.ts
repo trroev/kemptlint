@@ -41,10 +41,10 @@ const pnpmPatterns = (dir: string): string[] => {
   }
   const [, block = ""] =
     /^packages:[ \t]*(?:#.*)?\r?\n((?:[ \t]*(?:-.*|#.*)?(?:\r?\n|$))*)/m.exec(
-      yaml,
+      yaml
     ) ?? []
   return [...block.matchAll(/^[ \t]*-[ \t]+(.+)$/gm)].map(([, item = ""]) =>
-    unquote(item),
+    unquote(item)
   )
 }
 
@@ -64,7 +64,7 @@ const workspacePackages = (root: string): Package[] => {
       ? []
       : globSync(
           globs.map((glob) => join(glob, "package.json")),
-          { cwd: root, exclude: (path) => NEVER_SEARCHED.has(path) },
+          { cwd: root, exclude: (path) => NEVER_SEARCHED.has(path) }
         ).map(dirname)
 
   const out = new Set(dirsOf(excluded))
@@ -84,7 +84,7 @@ export const rootAbove = (cwd: string): string | undefined => {
   while (!existsSync(join(dir, ".git")) && dirname(dir) !== dir) {
     dir = dirname(dir)
     const isMember = workspacePackages(dir).some(
-      (member) => member.dir === relative(dir, cwd),
+      (member) => member.dir === relative(dir, cwd)
     )
     if (isMember || (!hasManifest && existsSync(join(dir, "package.json")))) {
       return dir
@@ -129,7 +129,7 @@ export const filesOf = (root: string, packages: Package[]): string[] => {
     return walk(root).sort()
   }
   const besideManifests = packages.flatMap(({ dir }) =>
-    readdirSync(join(root, dir)).map((name) => join(dir, name)),
+    readdirSync(join(root, dir)).map((name) => join(dir, name))
   )
   return (
     [...new Set([...known.split("\0").filter(Boolean), ...besideManifests])]
@@ -137,7 +137,7 @@ export const filesOf = (root: string, packages: Package[]): string[] => {
       .filter(
         (path) =>
           !path.split("/").includes("node_modules") &&
-          existsSync(join(root, path)),
+          existsSync(join(root, path))
       )
       .sort()
   )
@@ -155,7 +155,7 @@ export const notRestorable = (root: string, files: string[]): string[] =>
 export const versionOf = (
   root: string,
   { dir, manifest }: Package,
-  name: string,
+  name: string
 ): string | undefined => {
   const listed =
     manifest.devDependencies?.[name] ?? manifest.dependencies?.[name]

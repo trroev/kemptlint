@@ -17,7 +17,7 @@ import {
 
 /** Every toolchain that's small enough to copy. */
 const installed = installOnce(
-  specsOf(["@biomejs/biome", "oxlint", "oxlint-tsgolint", "oxfmt"]),
+  specsOf(["@biomejs/biome", "oxlint", "oxlint-tsgolint", "oxfmt"])
 )
 const DEPS = { "@biomejs/biome": "~2.6.10", kemptlint: `^${version}` }
 
@@ -76,7 +76,7 @@ describe("init", { concurrency: 4 }, () => {
         {
           cwd: repo.dir,
           stdio: "ignore",
-        },
+        }
       )
       assert.ok(repo.has(lockfile))
 
@@ -84,7 +84,7 @@ describe("init", { concurrency: 4 }, () => {
       assert.equal(code, 0, output)
       assert.match(
         repo.json("package.json").devDependencies["@biomejs/biome"],
-        /^~2\.6\.\d+$/,
+        /^~2\.6\.\d+$/
       )
       // pnpm 12 also adds a placeholder `test` script when it creates package.json.
       const { format, lint } = repo.json("package.json").scripts
@@ -113,7 +113,7 @@ describe("init", { concurrency: 4 }, () => {
       assert.equal(formatted.code, 0, formatted.output)
       assert.equal(
         repo.read("bad.ts"),
-        'import { basename, join } from "node:path"\n\nexport const used = [join, basename, <any>1]\n',
+        'import { basename, join } from "node:path"\n\nexport const used = [join, basename, <any>1]\n'
       )
     })
   }
@@ -128,9 +128,9 @@ describe("init", { concurrency: 4 }, () => {
     })
     assert.ok(
       output.includes(
-        `npm install --save-dev kemptlint@^${version} @biomejs/biome@~2.6.10`,
+        `npm install --save-dev kemptlint@^${version} @biomejs/biome@~2.6.10`
       ),
-      output,
+      output
     )
     assert.deepEqual(repo.changed(), [
       "CODING_STANDARDS.md",
@@ -146,7 +146,7 @@ describe("init", { concurrency: 4 }, () => {
         ".npmrc": "registry=http://127.0.0.1:9/\nfetch-retries=0\n",
         ".prettierrc": "{}\n",
       },
-      { isInstalled: false },
+      { isInstalled: false }
     )
     const { code, output } = await repo.init(...BIOME, "--replace")
     assert.equal(code, 1)
@@ -160,11 +160,11 @@ describe("init", { concurrency: 4 }, () => {
     const standards = repo.read("CODING_STANDARDS.md")
     assert.match(
       standards,
-      /## TypeScript\n[^#]*- Declare return types on exported functions, components excepted\.\n/,
+      /## TypeScript\n[^#]*- Declare return types on exported functions, components excepted\.\n/
     )
     assert.match(
       standards,
-      /## Naming and modules\n[^#]*- Booleans read as questions \(`isOpen`, `hasError`\)\.\n/,
+      /## Naming and modules\n[^#]*- Booleans read as questions \(`isOpen`, `hasError`\)\.\n/
     )
 
     const own = new Repo({
@@ -316,7 +316,7 @@ describe("init", { concurrency: 4 }, () => {
     const { code, output } = await repo.run(
       process.execPath,
       [cli, "init", ...BIOME],
-      join(repo.dir, "apps/web"),
+      join(repo.dir, "apps/web")
     )
     assert.equal(code, 1)
     assert.match(output, /root/)
@@ -371,7 +371,7 @@ describe("init", { concurrency: 4 }, () => {
       assert.match(output, /pnpm remove -w eslint prettier/)
       assert.equal(
         repo.json("packages/a/package.json").scripts.lint,
-        "eslint src",
+        "eslint src"
       )
     })
 
@@ -506,7 +506,7 @@ describe("init", { concurrency: 4 }, () => {
         execFileSync(
           manager,
           [manager === "npm" ? "install" : "add", "-D", join(root, tarball)],
-          { cwd: repo.dir, stdio: "ignore" },
+          { cwd: repo.dir, stdio: "ignore" }
         )
         const { code, output } = await repo.init(...OX)
         assert.equal(code, 0, output)
@@ -517,7 +517,7 @@ describe("init", { concurrency: 4 }, () => {
         assert.match(devDependencies.oxfmt, /^[~^]0\.84\.\d+$/)
         assert.deepEqual(
           { format: scripts.format, lint: scripts.lint },
-          OX_SCRIPTS,
+          OX_SCRIPTS
         )
 
         await repo.run(manager, ["run", "format"])
@@ -552,7 +552,7 @@ describe("init", { concurrency: 4 }, () => {
         assert.equal(formatted.code, 0, formatted.output)
         assert.equal(
           repo.read("bad.ts"),
-          'import type { Stats } from "node:fs"\n\nimport { join } from "node:path"\n\nexport const used = join\nexport type S = Stats\n',
+          'import type { Stats } from "node:fs"\n\nimport { join } from "node:path"\n\nexport const used = join\nexport type S = Stats\n'
         )
         const fixed = await repo.run(manager, ["run", "lint"])
         assert.equal(fixed.code, 0, fixed.output)
@@ -580,7 +580,7 @@ export default {
   ignorePatterns: ["**/node_modules"],
   options: { typeAware: true },
 }
-`,
+`
         )
         assert.equal(repo.read(`oxfmt.config.${extension}`), OXFMT_CONFIG)
         const format = await repo.run("npm", ["run", "format"])
@@ -632,7 +632,7 @@ export default {
       assert.match(there.output, /Add to CODING_STANDARDS\.md: .*`enum`/)
       assert.match(
         there.output,
-        /Remove from CODING_STANDARDS\.md: Declare return types/,
+        /Remove from CODING_STANDARDS\.md: Declare return types/
       )
       assert.doesNotMatch(there.output, /CODING_STANDARDS\.md: Booleans/)
       assert.match(there.output, /npm uninstall @biomejs\/biome\n/)
@@ -648,7 +648,7 @@ export default {
       assert.deepEqual(repo.json("package.json").scripts, SCRIPTS)
       assert.match(
         back.output,
-        /npm uninstall (?=.*\boxlint\b)(?=.*oxlint-tsgolint)(?=.*oxfmt)/,
+        /npm uninstall (?=.*\boxlint\b)(?=.*oxlint-tsgolint)(?=.*oxfmt)/
       )
     })
 
@@ -659,7 +659,7 @@ export default {
         .read("oxlint.config.ts")
         .replace(
           "  options",
-          '  rules: { "eslint/no-console": "off" },\n  options',
+          '  rules: { "eslint/no-console": "off" },\n  options'
         )
       repo.write({ "oxlint.config.ts": own })
       repo.commit()
@@ -712,7 +712,7 @@ export default {
       assert.match(output, /baseUrl \("\."\) in tsconfig\.json/)
       assert.match(
         output,
-        /moduleResolution \("Node"\) in packages\/a\/tsconfig\.build\.json/,
+        /moduleResolution \("Node"\) in packages\/a\/tsconfig\.build\.json/
       )
       assert.match(output, /esModuleInterop \(false\)/)
       assert.doesNotMatch(output, /packages\/b/)
@@ -742,11 +742,11 @@ export default {
     test("goes last in extends, keeping comments and the repo's own options", async () => {
       const { output, repo } = await withTsconfig(
         '{\n  // shared\n  "extends": "./base.json",\n  "compilerOptions": {\n    "module": "esnext", // bundled\n    "noImplicitOverride": false\n  }\n}\n',
-        { "base.json": {} },
+        { "base.json": {} }
       )
       assert.equal(
         repo.read("tsconfig.json"),
-        '{\n  // shared\n  "extends": ["./base.json", "kemptlint/tsconfig"],\n  "compilerOptions": {\n    "module": "esnext", // bundled\n    "noImplicitOverride": false\n  }\n}\n',
+        '{\n  // shared\n  "extends": ["./base.json", "kemptlint/tsconfig"],\n  "compilerOptions": {\n    "module": "esnext", // bundled\n    "noImplicitOverride": false\n  }\n}\n'
       )
       assert.match(output, /noImplicitOverride/)
     })
@@ -756,19 +756,19 @@ export default {
       const options = '"compilerOptions": { "module": "esnext" }'
       const oneLine = await withTsconfig(
         `{ "extends": ["./a.json", "./b.json"], ${options} }\n`,
-        bases,
+        bases
       )
       assert.equal(
         oneLine.repo.read("tsconfig.json"),
-        `{ "extends": ["./a.json", "./b.json", "kemptlint/tsconfig"], ${options} }\n`,
+        `{ "extends": ["./a.json", "./b.json", "kemptlint/tsconfig"], ${options} }\n`
       )
       const several = await withTsconfig(
         `{\n  "extends": [\n    "./a.json", // first\n    "./b.json"\n  ],\n  ${options}\n}\n`,
-        bases,
+        bases
       )
       assert.equal(
         several.repo.read("tsconfig.json"),
-        `{\n  "extends": [\n    "./a.json", // first\n    "./b.json",\n    "kemptlint/tsconfig"\n  ],\n  ${options}\n}\n`,
+        `{\n  "extends": [\n    "./a.json", // first\n    "./b.json",\n    "kemptlint/tsconfig"\n  ],\n  ${options}\n}\n`
       )
     })
 
@@ -786,7 +786,7 @@ export default {
       const { repo } = await withTsconfig(
         { compilerOptions: {} },
         {},
-        "--no-tsconfig",
+        "--no-tsconfig"
       )
       assert.deepEqual(repo.json("tsconfig.json"), { compilerOptions: {} })
     })
@@ -794,11 +794,11 @@ export default {
     test("prefers tsconfig.base.json", async () => {
       const { repo } = await withTsconfig(
         { files: [], references: [{ path: "a" }] },
-        { "tsconfig.base.json": { compilerOptions: { module: "esnext" } } },
+        { "tsconfig.base.json": { compilerOptions: { module: "esnext" } } }
       )
       assert.equal(
         repo.json("tsconfig.base.json").extends,
-        "kemptlint/tsconfig",
+        "kemptlint/tsconfig"
       )
       assert.equal(repo.json("tsconfig.json").extends, undefined)
     })
@@ -812,7 +812,7 @@ export default {
       const none = new Repo({ "package.json": manifest() })
       assert.match(
         (await none.init(...BIOME)).output,
-        /"extends": "kemptlint\/tsconfig"/,
+        /"extends": "kemptlint\/tsconfig"/
       )
       assert.equal(none.has("tsconfig.json"), false)
     })
@@ -824,18 +824,18 @@ export default {
           "package.json": manifest({
             devDependencies: { ...DEPS, typescript: "~5.7.3" },
           }),
-        },
+        }
       )
       assert.match(old.output, /5\.8/)
       const { type: _, ...commonJs } = manifest() as Record<string, unknown>
       const cjs = await withTsconfig(
         { compilerOptions: { module: "nodenext" } },
-        { "package.json": commonJs },
+        { "package.json": commonJs }
       )
       assert.match(cjs.output, /CommonJS/)
       const inherited = await withTsconfig(
         { extends: "./base.json" },
-        { "base.json": { compilerOptions: { module: "commonjs" } } },
+        { "base.json": { compilerOptions: { module: "commonjs" } } }
       )
       assert.match(inherited.output, /CommonJS/)
       for (const { repo } of [old, cjs, inherited]) {

@@ -39,7 +39,7 @@ const checkIn = (cwd: string, binary: string, args = ["src"]) => {
   const { stdout, stderr } = spawnSync(
     binary,
     ["check", "--reporter=json", "--max-diagnostics=none", ...args],
-    { cwd, encoding: "utf8", maxBuffer: 1e8 },
+    { cwd, encoding: "utf8", maxBuffer: 1e8 }
   )
   assert.ok(stdout.startsWith("{"), stderr)
   const found = new Map<string, Set<string>>()
@@ -53,7 +53,7 @@ const checkIn = (cwd: string, binary: string, args = ["src"]) => {
     const file = path.replace(/^.*?src\//, "")
     found.set(
       file,
-      (found.get(file) ?? new Set()).add(category.replace(/^lint\//, "")),
+      (found.get(file) ?? new Set()).add(category.replace(/^lint\//, ""))
     )
   }
   return found
@@ -87,12 +87,12 @@ const groupsInCatalogRepo = (binary: string, config: object): string[] => {
     mkdirSync(join(repo, "node_modules"))
     symlinkSync(
       join(import.meta.dirname, ".."),
-      join(repo, "node_modules/kemptlint"),
+      join(repo, "node_modules/kemptlint")
     )
     writeFileSync(join(repo, "biome.json"), JSON.stringify(config))
     writeFileSync(
       join(repo, "package.json"),
-      JSON.stringify({ dependencies, devDependencies: { vitest: "catalog:" } }),
+      JSON.stringify({ dependencies, devDependencies: { vitest: "catalog:" } })
     )
     mkdirSync(join(repo, "src"))
     for (const [file, { source }] of Object.entries(GROUPS)) {
@@ -114,12 +114,12 @@ const arrayRepo = (sources: Record<string, string>, config = {}): string => {
     cpSync(
       join(import.meta.dirname, "..", path),
       join(repo, "node_modules/kemptlint", path),
-      { recursive: true },
+      { recursive: true }
     )
   }
   writeFileSync(
     join(repo, "biome.json"),
-    JSON.stringify({ extends: ["kemptlint/biome"], ...config }),
+    JSON.stringify({ extends: ["kemptlint/biome"], ...config })
   )
   mkdirSync(join(repo, "src"))
   for (const [file, source] of Object.entries(sources)) {
@@ -146,7 +146,7 @@ const reportedInApp = (binary: string): Record<string, string[]> => {
     mkdirSync(dirname(join(repo, path)), { recursive: true })
     writeFileSync(
       join(repo, path),
-      typeof content === "string" ? content : JSON.stringify(content),
+      typeof content === "string" ? content : JSON.stringify(content)
     )
   }
   try {
@@ -158,20 +158,20 @@ const reportedInApp = (binary: string): Record<string, string[]> => {
     write("apps/web/package.json", { name: "web" })
     write(
       "apps/web/src/env.ts",
-      "export const secret = process.env.UNDECLARED\n",
+      "export const secret = process.env.UNDECLARED\n"
     )
     write(
       "apps/web/src/declared.ts",
-      "export const declared = process.env.DECLARED\n",
+      "export const declared = process.env.DECLARED\n"
     )
     write(
       "apps/web/src/home.spec.ts",
-      'import { expect, test } from "@playwright/test"\n\ntest("shows a button", async ({ page }) => {\n  await page.goto("/")\n  expect(page.getByRole("button")).toBeVisible()\n})\n',
+      'import { expect, test } from "@playwright/test"\n\ntest("shows a button", async ({ page }) => {\n  await page.goto("/")\n  expect(page.getByRole("button")).toBeVisible()\n})\n'
     )
     mkdirSync(join(repo, "node_modules"))
     symlinkSync(
       join(import.meta.dirname, ".."),
-      join(repo, "node_modules/kemptlint"),
+      join(repo, "node_modules/kemptlint")
     )
     execFileSync(
       process.execPath,
@@ -182,7 +182,7 @@ const reportedInApp = (binary: string): Record<string, string[]> => {
         "--yes",
         "--no-install",
       ],
-      { cwd: repo, stdio: "ignore" },
+      { cwd: repo, stdio: "ignore" }
     )
     return Object.fromEntries(
       [...checkIn(repo, binary, ["apps"])]
@@ -190,7 +190,7 @@ const reportedInApp = (binary: string): Record<string, string[]> => {
           file,
           ROOT_LIBRARY_RULES.filter((rule) => rules.has(rule)),
         ])
-        .filter(([, rules]) => rules.length > 0),
+        .filter(([, rules]) => rules.length > 0)
     )
   } finally {
     rmSync(repo, { force: true, recursive: true })
@@ -216,8 +216,8 @@ const versionOf = (name: string): string =>
   JSON.parse(
     readFileSync(
       join(import.meta.dirname, "../node_modules", name, "package.json"),
-      "utf8",
-    ),
+      "utf8"
+    )
   ).version
 
 test("the tested versions are the lowest supported one and one inside the range", () => {
@@ -226,7 +226,7 @@ test("the tested versions are the lowest supported one and one inside the range"
   assert.equal(versionOf("biome-lowest"), lowest)
   assert.ok(
     isSupported("@biomejs/biome", versionOf("@biomejs/biome")),
-    `widen the peer range ${range}, with a changeset`,
+    `widen the peer range ${range}, with a changeset`
   )
 })
 
@@ -235,7 +235,7 @@ for (const name of ["biome-lowest", "@biomejs/biome"]) {
   const manifest = require.resolve(`${name}/package.json`)
   const binary = join(
     dirname(manifest),
-    JSON.parse(readFileSync(manifest, "utf8")).bin.biome,
+    JSON.parse(readFileSync(manifest, "utf8")).bin.biome
   )
   const version = execFileSync(binary, ["--version"], {
     encoding: "utf8",
@@ -246,7 +246,7 @@ for (const name of ["biome-lowest", "@biomejs/biome"]) {
 
     for (const [id, { biome: entry, title }] of list) {
       const own = files.filter(
-        (f) => f.startsWith(`${id}.`) || f.startsWith(`${id}/`),
+        (f) => f.startsWith(`${id}.`) || f.startsWith(`${id}/`)
       )
       const reported = own.flatMap((f) => [...(found.get(f) ?? [])])
       const fromList = new Set(reported.filter((rule) => claimed.has(rule)))
@@ -257,7 +257,7 @@ for (const name of ["biome-lowest", "@biomejs/biome"]) {
         assert.deepEqual(
           [...fromList].sort(),
           rulesOf(id).sort(),
-          `reported: ${reported.join(", ") || "nothing"}`,
+          `reported: ${reported.join(", ") || "nothing"}`
         )
       })
     }
@@ -268,9 +268,9 @@ for (const name of ["biome-lowest", "@biomejs/biome"]) {
       assert.deepEqual(
         samples.filter(
           (f) =>
-            !rulesOf("array-syntax").some((rule) => found.get(f)?.has(rule)),
+            !rulesOf("array-syntax").some((rule) => found.get(f)?.has(rule))
         ),
-        [],
+        []
       )
     })
 
@@ -296,12 +296,12 @@ for (const name of ["biome-lowest", "@biomejs/biome"]) {
           "ignored-file.ts": `// biome-ignore-all lint/plugin/array-syntax: a reason\n\n${array}`,
           "own.ts": 'export const name = forbidden("Ada")\n',
         },
-        { plugins: ["./own.grit"] },
+        { plugins: ["./own.grit"] }
       )
       t.after(() => rmSync(repo, { force: true, recursive: true }))
       writeFileSync(
         join(repo, "own.grit"),
-        'language js\n\n`forbidden($name)` as $call where {\n  register_diagnostic(span=$call, message="No.", severity="error")\n}\n',
+        'language js\n\n`forbidden($name)` as $call where {\n  register_diagnostic(span=$call, message="No.", severity="error")\n}\n'
       )
       assert.deepEqual(pluginFiles(binary, repo), ["array.ts", "own.ts"])
     })
@@ -317,7 +317,7 @@ for (const name of ["biome-lowest", "@biomejs/biome"]) {
       checkIn(repo, binary, ["--write", "--unsafe", "src"])
       assert.equal(
         readFileSync(names, "utf8"),
-        "export type Names = readonly (string | undefined)[]\n",
+        "export type Names = readonly (string | undefined)[]\n"
       )
     })
 
@@ -330,25 +330,25 @@ for (const name of ["biome-lowest", "@biomejs/biome"]) {
       checkIn(repo, binary, ["--write", "--unsafe", "src"])
       assert.equal(
         readFileSync(join(repo, "src/types.ts"), "utf8"),
-        "type Item = { name: string } | string\n\nexport type Union = (string | undefined)[]\nexport type Rows = (readonly (string | undefined)[])[]\nexport type Row = (readonly (Item | undefined)[])[number]\n",
+        "type Item = { name: string } | string\n\nexport type Union = (string | undefined)[]\nexport type Rows = (readonly (string | undefined)[])[]\nexport type Row = (readonly (Item | undefined)[])[number]\n"
       )
     })
 
     test("files a framework needs may break a convention", () => {
       const exempt = files.filter(
-        (f) => f.startsWith("exempt/") && /\.tsx?$/.test(f),
+        (f) => f.startsWith("exempt/") && /\.tsx?$/.test(f)
       )
       assert.equal(exempt.length, 22)
       assert.deepEqual(
         exempt.flatMap((f) => [...(found.get(f) ?? [])]),
-        [],
+        []
       )
     })
 
     test("without the Next config, Next's own files aren't exempt", () => {
       const withoutNext = check(binary, "--config-path=without-next.json")
       const reporting = [...withoutNext].filter(([f]) =>
-        f.startsWith("exempt/"),
+        f.startsWith("exempt/")
       )
       assert.equal(reporting.length, 19)
       for (const [file, rules] of reporting) {
@@ -372,7 +372,7 @@ for (const name of ["biome-lowest", "@biomejs/biome"]) {
           groupsInCatalogRepo(binary, {
             extends: [...base, "kemptlint/biome/next"],
           }),
-          ["next.tsx", "react.tsx", "unit.test.ts"],
+          ["next.tsx", "react.tsx", "unit.test.ts"]
         )
       })
 
@@ -382,7 +382,7 @@ for (const name of ["biome-lowest", "@biomejs/biome"]) {
             extends: base,
             linter: { domains: { react: "none" } },
           }),
-          ["unit.test.ts"],
+          ["unit.test.ts"]
         )
       })
     })
@@ -406,7 +406,7 @@ for (const name of ["biome-lowest", "@biomejs/biome"]) {
         const { stdout, stderr } = spawnSync(
           binary,
           ["format", "--stdin-file-path=src/post.md"],
-          { cwd: fixturesDir, encoding: "utf8", input: source },
+          { cwd: fixturesDir, encoding: "utf8", input: source }
         )
         assert.equal(stdout, source, stderr)
       }
@@ -430,12 +430,12 @@ for (const name of ["biome-lowest", "@biomejs/biome"]) {
           `--config-path=${join(fixturesDir, "biome.json")}`,
           scratch,
         ],
-        { cwd: scratch, stdio: "ignore" },
+        { cwd: scratch, stdio: "ignore" }
       )
       for (const file of fixed) {
         const expected = readFileSync(
           join(fixturesDir, "src/fixed", file),
-          "utf8",
+          "utf8"
         )
         assert.equal(readFileSync(join(scratch, file), "utf8"), expected, file)
       }
@@ -444,13 +444,13 @@ for (const name of ["biome-lowest", "@biomejs/biome"]) {
         .map(([id]) => id)
       assert.deepEqual(
         formats.filter((id) => !fixed.some((f) => f.startsWith(`${id}.`))),
-        [],
+        []
       )
     })
 
     test("the clean fixture reports nothing", () => {
       for (const file of files.filter(
-        (f) => f.startsWith("clean") || f.startsWith("fixed/"),
+        (f) => f.startsWith("clean") || f.startsWith("fixed/")
       )) {
         assert.deepEqual([...(found.get(file) ?? [])], [], file)
       }

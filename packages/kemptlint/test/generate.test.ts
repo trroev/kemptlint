@@ -69,7 +69,7 @@ describe("Biome configs", () => {
     ]) {
       assert.throws(
         () => biomeConfigs({ a: { title: "A", ...lint({}), biome, ...scope } }),
-        /a: a plugin can't be limited to some files/,
+        /a: a plugin can't be limited to some files/
       )
     }
   })
@@ -81,7 +81,7 @@ describe("Biome configs", () => {
           a: { title: "A", ...lint({ "complexity/useMaxParams": { max: 3 } }) },
           b: { title: "B", ...lint({ "complexity/useMaxParams": { max: 4 } }) },
         }),
-      /b: disagrees with another convention on max/,
+      /b: disagrees with another convention on max/
     )
   })
 
@@ -96,7 +96,7 @@ describe("Biome configs", () => {
             ...lint({ "style/noEnum": true }),
           },
         }),
-      /b: style\/noEnum is shared by conventions with different file scopes/,
+      /b: style\/noEnum is shared by conventions with different file scopes/
     )
   })
 
@@ -274,6 +274,6 @@ test("the coverage table marks gaps and numbers footnotes", () => {
 
 1. Nursery.
 2. Typed.
-3. Broader.`,
+3. Broader.`
   )
 })

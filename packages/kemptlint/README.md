@@ -245,7 +245,7 @@ export default {
       },
     ],
     groups: sortImports.groups.flatMap((group) =>
-      group === "value-external" ? [group, "repo"] : [group],
+      group === "value-external" ? [group, "repo"] : [group]
     ),
   },
 }
@@ -371,7 +371,7 @@ export default [
             },
           ],
           groups: options.groups.flatMap((group) =>
-            group === "value-external" ? [group, "repo"] : [group],
+            group === "value-external" ? [group, "repo"] : [group]
           ),
         },
       ],
@@ -415,7 +415,7 @@ Each convention has a fixture that breaks only that convention. A tick means the
 | 2-space indent                                                                    | ✓                                                                    | ✓                                                     | ✓                 |
 | LF line endings                                                                   | ✓                                                                    | ✓                                                     | ✓                 |
 | Parentheses around every arrow function's parameters                              | ✓                                                                    | ✓                                                     | ✓                 |
-| Trailing commas wherever they are allowed                                         | ✓                                                                    | ✓                                                     | ✓                 |
+| Trailing commas in multi-line lists, except function arguments and parameters     | ✓                                                                    | ✓                                                     | ✓                 |
 | Every promise is awaited or handled                                               | ✓ <sup>2</sup>                                                       | ✓ <sup>3</sup>                                        | ✓ <sup>4</sup>    |
 | No `.then()` nested in another `.then()`                                          | ✓                                                                    | ✓                                                     | ✓                 |
 | Throw only `Error` objects                                                        | ✓                                                                    | ✓ <sup>3</sup>                                        | ✓ <sup>4</sup>    |

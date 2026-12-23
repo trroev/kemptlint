@@ -67,7 +67,7 @@ const resolveExtends = (from: string, target: string): string | undefined => {
 const effective = (
   file: string,
   option: string,
-  seen: string[] = [],
+  seen: string[] = []
 ): unknown => {
   const config = read(file)
   const own = config.compilerOptions?.[option]
@@ -86,7 +86,7 @@ const effective = (
 const isCommonJs = (
   file: string,
   packages: Package[],
-  typescript: string | undefined,
+  typescript: string | undefined
 ): boolean => {
   const module = effective(file, "module")
   if (typeof module === "string") {
@@ -94,7 +94,7 @@ const isCommonJs = (
       // Node's modes follow the `type` of the package each file is in.
       const [root, ...members] = packages
       return (members.length > 0 ? members : [root]).some(
-        (member) => member?.manifest.type !== "module",
+        (member) => member?.manifest.type !== "module"
       )
     }
     return /^commonjs$/i.test(module)
@@ -109,10 +109,10 @@ const isCommonJs = (
 
 export const planTsconfig = (
   root: string,
-  packages: Package[],
+  packages: Package[]
 ): TsconfigPlan => {
   const name = ["tsconfig.base.json", "tsconfig.json"].find((candidate) =>
-    existsSync(join(root, candidate)),
+    existsSync(join(root, candidate))
   )
   if (name === undefined) {
     return { kind: "print", reason: "There is no tsconfig.json at the root." }
@@ -125,11 +125,11 @@ export const planTsconfig = (
   }
 
   const versions = packages.flatMap(
-    (member) => versionOf(root, member, "typescript") ?? [],
+    (member) => versionOf(root, member, "typescript") ?? []
   )
   const old = versions.find(
     (version) =>
-      /\d+\.\d+/.test(version) && isOlderThan(version, MINIMUM_TYPESCRIPT),
+      /\d+\.\d+/.test(version) && isOlderThan(version, MINIMUM_TYPESCRIPT)
   )
   if (old !== undefined) {
     return {
@@ -152,13 +152,13 @@ export const planTsconfig = (
 
   const flags = Object.keys(
     JSON.parse(readFileSync(join(packageDir, "tsconfig.strict.json"), "utf8"))
-      .compilerOptions,
+      .compilerOptions
   )
   return {
     file: name,
     kind: "edit",
     overrides: [...flags, ...STRICT_FAMILY].filter(
-      (flag) => config.compilerOptions?.[flag] === false,
+      (flag) => config.compilerOptions?.[flag] === false
     ),
   }
 }
@@ -192,11 +192,11 @@ export const removedOptions = (root: string, files: string[]): string[] =>
     return Object.entries(REMOVED_OPTIONS)
       .filter(
         ([name, { rejects }]) =>
-          options[name] !== undefined && rejects.test(String(options[name])),
+          options[name] !== undefined && rejects.test(String(options[name]))
       )
       .map(
         ([name, { fix }]) =>
-          `Lint fails until you fix ${name} (${JSON.stringify(options[name])}) in ${file}, because TypeScript 7 removed it: ${fix}.`,
+          `Lint fails until you fix ${name} (${JSON.stringify(options[name])}) in ${file}, because TypeScript 7 removed it: ${fix}.`
       )
   })
 
@@ -217,10 +217,10 @@ export const newOptions = (root: string, files: string[]): string[] =>
     const { lib, target } = read(join(root, file)).compilerOptions ?? {}
     return Object.entries({ lib, target })
       .filter(([, value]) =>
-        [value].flat().some((item) => /^es2026(\.|$)/i.test(String(item))),
+        [value].flat().some((item) => /^es2026(\.|$)/i.test(String(item)))
       )
       .map(
         ([name]) =>
-          `Lint fails on every file until you change es2026 in ${name} in ${file}, because ESLint runs on TypeScript 6: use "es2025" or "esnext".`,
+          `Lint fails on every file until you change es2026 in ${name} in ${file}, because ESLint runs on TypeScript 6: use "es2025" or "esnext".`
       )
   })

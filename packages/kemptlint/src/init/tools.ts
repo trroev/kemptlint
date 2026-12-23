@@ -72,7 +72,7 @@ export const mentions = (text: string, tools: Tool[]): boolean =>
   tools
     .flatMap((tool) => TOOLS[tool].commands)
     .some((command) =>
-      new RegExp(`(^|[^\\w@/-])${command}($|[^\\w-])`).test(text),
+      new RegExp(`(^|[^\\w@/-])${command}($|[^\\w-])`).test(text)
     )
 
 /** Whether a script runs these tools and nothing else, so replacing it loses nothing. */

@@ -10,5 +10,5 @@ type OwnPackage = {
 export const packageDir: string = join(import.meta.dirname, "..")
 
 export const ownPackage: OwnPackage = JSON.parse(
-  readFileSync(join(packageDir, "package.json"), "utf8"),
+  readFileSync(join(packageDir, "package.json"), "utf8")
 )

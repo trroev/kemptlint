@@ -11,6 +11,6 @@ writeFileSync(
   readFileSync(readme, "utf8").replace(
     /(<!-- coverage:start -->\n\n)[\s\S]*(<!-- coverage:end -->)/,
     (_, start: string, end: string) =>
-      `${start}${coverageTable(conventions)}\n\n${end}`,
-  ),
+      `${start}${coverageTable(conventions)}\n\n${end}`
+  )
 )

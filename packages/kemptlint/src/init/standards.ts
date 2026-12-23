@@ -27,22 +27,22 @@ export const standardsFor = (toolchain: Toolchain): string =>
       const end = next === -1 ? text.trimEnd().length : next
       return `${text.slice(0, end)}\n- ${line}${text.slice(end)}`
     },
-    readFileSync(join(packageDir, "CODING_STANDARDS.md"), "utf8"),
+    readFileSync(join(packageDir, "CODING_STANDARDS.md"), "utf8")
   )
 
 /** Gap lines an existing file lacks for this toolchain, and ones left from another. */
 export const gapLineChanges = (
   toolchain: Toolchain,
-  existing: string,
+  existing: string
 ): { add: string[]; remove: string[] } => {
   const own = gapLinesOf(toolchain).map(({ text }) => text)
   const others = TOOLCHAINS.flatMap((other) =>
-    gapLinesOf(other).map(({ text }) => text),
+    gapLinesOf(other).map(({ text }) => text)
   )
   return {
     add: own.filter((line) => !existing.includes(line)),
     remove: [...new Set(others)].filter(
-      (line) => !own.includes(line) && existing.includes(line),
+      (line) => !own.includes(line) && existing.includes(line)
     ),
   }
 }

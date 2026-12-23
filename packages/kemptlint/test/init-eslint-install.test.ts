@@ -28,7 +28,7 @@ describe("init with ESLint + Prettier, installing", { concurrency: 4 }, () => {
       test(`sets up an empty repo with ${manager} and TypeScript ${major}, installing the tools`, async () => {
         const repo = new Repo(
           { "tsconfig.json": TSCONFIG },
-          { installed, isInstalled: false },
+          { installed, isInstalled: false }
         )
         execFileSync(
           manager,
@@ -38,12 +38,12 @@ describe("init with ESLint + Prettier, installing", { concurrency: 4 }, () => {
             join(root, tarball),
             `typescript@^${major}`,
           ],
-          { cwd: repo.dir, stdio: "ignore" },
+          { cwd: repo.dir, stdio: "ignore" }
         )
         const { code, output } = await repo.init(
           "--toolchain",
           "eslint",
-          ...(major === 7 ? ["--typescript-6"] : []),
+          ...(major === 7 ? ["--typescript-6"] : [])
         )
         assert.equal(code, 0, output)
         const { devDependencies, scripts } = repo.json("package.json")
@@ -53,7 +53,7 @@ describe("init with ESLint + Prettier, installing", { concurrency: 4 }, () => {
         assert.equal("@typescript/native" in devDependencies, major === 7)
         assert.deepEqual(
           { format: scripts.format, lint: scripts.lint },
-          SCRIPTS,
+          SCRIPTS
         )
         // The repo's own type check stays on its version.
         const tsc = await repo.run(join(repo.dir, "node_modules/.bin/tsc"), [
@@ -96,7 +96,7 @@ describe("init with ESLint + Prettier, installing", { concurrency: 4 }, () => {
         assert.equal(fixed.code, 0, fixed.output)
         assert.equal(
           repo.read("bad.ts"),
-          'import type { C } from "./types"\n\nimport { a, b } from "./values"\n\nexport const used = [a, b]\nexport type D = C\n',
+          'import type { C } from "./types"\n\nimport { a, b } from "./values"\n\nexport const used = [a, b]\nexport type D = C\n'
         )
         const passing = await repo.run(manager, ["run", "lint"])
         assert.equal(passing.code, 0, passing.output)
