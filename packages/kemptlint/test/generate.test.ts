@@ -48,6 +48,32 @@ describe("Biome configs", () => {
     })
   })
 
+  test("a plugin is found from kemptlint's own folder", () => {
+    const { base } = biomeConfigs({
+      a: {
+        title: "A",
+        ...lint({}),
+        biome: { lint: { "style/noEnum": true }, plugin: "no-enum" },
+      },
+    })
+    assert.deepEqual(base.plugins, [
+      { path: "./no-enum.grit", resolutionKind: "config" },
+    ])
+  })
+
+  test("a plugin for only some files throws, because its scope would be lost", () => {
+    const biome = { lint: { "style/noEnum": true }, plugin: "no-enum" } as const
+    for (const scope of [
+      { files: ["*.ts"] },
+      { exempt: [{ files: ["*.ts"] }] },
+    ]) {
+      assert.throws(
+        () => biomeConfigs({ a: { title: "A", ...lint({}), biome, ...scope } }),
+        /a: a plugin can't be limited to some files/,
+      )
+    }
+  })
+
   test("conflicting options throw", () => {
     assert.throws(
       () =>

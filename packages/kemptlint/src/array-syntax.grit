@@ -1,0 +1,36 @@
+engine biome(1.0)
+language js(typescript)
+
+// `style/useConsistentArrayType` skips these element types. In an `extends` or
+// `implements` list, `T[]` isn't valid. The fix drops comments, so it's unsafe.
+TsReferenceType(name=$name, type_arguments=TsTypeArguments(ts_type_argument_list=$items)) as $type where {
+  $items <: some $item where {
+    $item <: or {
+      TsConditionalType(),
+      TsConstructorType(),
+      TsFunctionType(),
+      TsInferType(),
+      TsIntersectionType(),
+      TsMappedType(),
+      TsObjectType(),
+      TsTypeOperatorType(),
+      TsUnionType()
+    }
+  },
+  ! $type <: within or {
+    TsExtendsClause(types=some $type),
+    TsImplementsClause(types=some $type)
+  },
+  or {
+    and {
+      $name <: `Array`,
+      register_diagnostic(span=$type, message="Use `T[]`, not `Array<T>`.", severity="error", fix_kind="unsafe"),
+      $type => `($item)[]`
+    },
+    and {
+      $name <: `ReadonlyArray`,
+      register_diagnostic(span=$type, message="Use `readonly T[]`, not `ReadonlyArray<T>`.", severity="error", fix_kind="unsafe"),
+      $type => `(readonly ($item)[])`
+    }
+  }
+}

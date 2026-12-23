@@ -296,6 +296,18 @@ for (const home of HOMES) {
       })
     }
 
+    test("`T[]` is required whatever the element type", () => {
+      const samples = files.filter((f) => /^array-syntax\/.+\.ts$/.test(f))
+      assert.equal(samples.length, 12)
+      assert.deepEqual(
+        samples.filter(
+          (f) =>
+            !rulesOf("array-syntax").some((rule) => found.get(f)?.has(rule)),
+        ),
+        [],
+      )
+    })
+
     test("the clean fixture reports nothing", () => {
       const clean = files.filter(
         (f) => f.startsWith("clean") || f.startsWith("fixed/"),

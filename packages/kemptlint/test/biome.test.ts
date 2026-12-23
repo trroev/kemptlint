@@ -107,6 +107,33 @@ const groupsInCatalogRepo = (binary: string, config: object): string[] => {
   }
 }
 
+/** A repo with these files in `src`, and kemptlint installed as a copy, as a package manager does. */
+const arrayRepo = (sources: Record<string, string>, config = {}): string => {
+  const repo = mkdtempSync(join(tmpdir(), "kemptlint-arrays-"))
+  for (const path of ["dist", "package.json"]) {
+    cpSync(
+      join(import.meta.dirname, "..", path),
+      join(repo, "node_modules/kemptlint", path),
+      { recursive: true },
+    )
+  }
+  writeFileSync(
+    join(repo, "biome.json"),
+    JSON.stringify({ extends: ["kemptlint/biome"], ...config }),
+  )
+  mkdirSync(join(repo, "src"))
+  for (const [file, source] of Object.entries(sources)) {
+    writeFileSync(join(repo, "src", file), source)
+  }
+  return repo
+}
+
+const pluginFiles = (binary: string, repo: string): string[] =>
+  [...checkIn(repo, binary)]
+    .filter(([, rules]) => rules.has("plugin"))
+    .map(([file]) => file)
+    .sort()
+
 const ROOT_LIBRARY_RULES = [
   "correctness/noPlaywrightMissingAwait",
   "suspicious/noUndeclaredEnvVars",
@@ -177,7 +204,10 @@ const rulesOf = (id: string): string[] => {
   if ("gap" in entry) {
     return []
   }
-  return "format" in entry ? ["format"] : Object.keys(entry.lint)
+  if ("format" in entry) {
+    return ["format"]
+  }
+  return [...Object.keys(entry.lint), ...(entry.plugin ? ["plugin"] : [])]
 }
 const claimed = new Set(list.flatMap(([id]) => rulesOf(id)))
 
@@ -231,6 +261,78 @@ for (const name of ["biome-lowest", "@biomejs/biome"]) {
         )
       })
     }
+
+    test("`T[]` is required whatever the element type", () => {
+      const samples = files.filter((f) => /^array-syntax\/.+\.ts$/.test(f))
+      assert.equal(samples.length, 12)
+      assert.deepEqual(
+        samples.filter(
+          (f) =>
+            !rulesOf("array-syntax").some((rule) => found.get(f)?.has(rule)),
+        ),
+        [],
+      )
+    })
+
+    test("arrays in an `extends` or `implements` list are left alone, but not arrays inside them", (t) => {
+      const repo = arrayRepo({
+        "class.ts":
+          "export abstract class Names implements ReadonlyArray<string | number> {}\n",
+        "inside.ts":
+          "export interface Names extends Set<Array<string | undefined>> {}\n",
+        "interface.ts":
+          "export interface Names extends Array<string | undefined> {}\n",
+      })
+      t.after(() => rmSync(repo, { force: true, recursive: true }))
+      assert.deepEqual(pluginFiles(binary, repo), ["inside.ts"])
+    })
+
+    test("a repo's own plugins run too, and a comment ignores kemptlint's", (t) => {
+      const array = "export type Names = Array<string | undefined>\n"
+      const repo = arrayRepo(
+        {
+          "array.ts": array,
+          "ignored.ts": `// biome-ignore lint/plugin/array-syntax: a reason\n${array}`,
+          "ignored-file.ts": `// biome-ignore-all lint/plugin/array-syntax: a reason\n\n${array}`,
+          "own.ts": 'export const name = forbidden("Ada")\n',
+        },
+        { plugins: ["./own.grit"] },
+      )
+      t.after(() => rmSync(repo, { force: true, recursive: true }))
+      writeFileSync(
+        join(repo, "own.grit"),
+        'language js\n\n`forbidden($name)` as $call where {\n  register_diagnostic(span=$call, message="No.", severity="error")\n}\n',
+      )
+      assert.deepEqual(pluginFiles(binary, repo), ["array.ts", "own.ts"])
+    })
+
+    test("only `--unsafe` rewrites an array, because that drops comments inside the brackets", (t) => {
+      const source =
+        "export type Names = ReadonlyArray<\n  // Kept.\n  string | undefined\n>\n"
+      const repo = arrayRepo({ "names.ts": source })
+      t.after(() => rmSync(repo, { force: true, recursive: true }))
+      const names = join(repo, "src/names.ts")
+      checkIn(repo, binary, ["--write", "src"])
+      assert.equal(readFileSync(names, "utf8"), source)
+      checkIn(repo, binary, ["--write", "--unsafe", "src"])
+      assert.equal(
+        readFileSync(names, "utf8"),
+        "export type Names = readonly (string | undefined)[]\n",
+      )
+    })
+
+    test("a rewritten array means the same, even inside another type", (t) => {
+      const repo = arrayRepo({
+        "types.ts":
+          "type Item = { name: string } | string\n\nexport type Union = Array<string | undefined>\nexport type Rows = ReadonlyArray<string | undefined>[]\nexport type Row = ReadonlyArray<Item | undefined>[number]\n",
+      })
+      t.after(() => rmSync(repo, { force: true, recursive: true }))
+      checkIn(repo, binary, ["--write", "--unsafe", "src"])
+      assert.equal(
+        readFileSync(join(repo, "src/types.ts"), "utf8"),
+        "type Item = { name: string } | string\n\nexport type Union = (string | undefined)[]\nexport type Rows = (readonly (string | undefined)[])[]\nexport type Row = (readonly (Item | undefined)[])[number]\n",
+      )
+    })
 
     test("files a framework needs may break a convention", () => {
       const exempt = files.filter(

@@ -1,5 +1,11 @@
 import { execFileSync } from "node:child_process"
-import { mkdirSync, rmSync, writeFileSync } from "node:fs"
+import {
+  copyFileSync,
+  mkdirSync,
+  readdirSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs"
 import { join } from "node:path"
 
 import { conventions } from "../src/conventions.ts"
@@ -17,6 +23,11 @@ writeFileSync(
   join(dist, "biome-next.json"),
   `${JSON.stringify(next, null, 2)}\n`,
 )
+
+const src = join(root, "src")
+for (const file of readdirSync(src).filter((f) => f.endsWith(".grit"))) {
+  copyFileSync(join(src, file), join(dist, file))
+}
 
 const OXFMT_TYPE = `Omit<OxfmtConfig, "sortImports"> & {
   sortImports: SortImports & Required<Pick<SortImports, "customGroups" | "groups">>

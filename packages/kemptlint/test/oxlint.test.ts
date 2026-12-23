@@ -229,6 +229,18 @@ for (const suffix of ["-lowest", ""]) {
       )
     })
 
+    test("`T[]` is required whatever the element type", () => {
+      const samples = files.filter((f) => /^array-syntax\/.+\.ts$/.test(f))
+      assert.equal(samples.length, 12)
+      assert.deepEqual(
+        samples.filter(
+          (f) =>
+            !rulesOf("array-syntax").some((rule) => found.get(f)?.has(rule)),
+        ),
+        [],
+      )
+    })
+
     test("files a framework needs may break a convention", () => {
       const exempt = files.filter(
         (f) => f.startsWith("exempt/") && /\.tsx?$/.test(f),

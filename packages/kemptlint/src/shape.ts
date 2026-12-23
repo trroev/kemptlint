@@ -17,6 +17,8 @@ export type Entry =
       notes?: string[]
       /** Off in JavaScript files, for rules that need types or type syntax. ESLint only. */
       typescriptOnly?: true
+      /** A GritQL file in `src`, without `.grit`, for what the rules miss. Biome only. */
+      plugin?: string
     }
   /** A fragment of the formatter's own config. */
   | { format: Record<string, unknown>; notes?: string[] }
