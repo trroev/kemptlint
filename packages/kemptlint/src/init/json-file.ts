@@ -56,7 +56,7 @@ export const appendExtends = (path: string, base: string): void => {
 export const editJson = (
   path: string,
   edits: JsonEdit[],
-  { isFirst = false }: { isFirst?: boolean } = {},
+  { isFirst = false }: { isFirst?: boolean } = {}
 ): void => {
   const before = readFileSync(path, "utf8")
   const [, indent = "  "] = /^([ \t]+)\S/m.exec(before) ?? []
@@ -72,9 +72,9 @@ export const editJson = (
         modify(text, at, value, {
           formattingOptions,
           ...(isFirst && { getInsertionIndex: () => 0 }),
-        }),
+        })
       ),
-    before,
+    before
   )
   if (after !== before) {
     writeFileSync(path, after)

@@ -41,7 +41,7 @@ export const isSupported = (name: string, version: string): boolean => {
 
 export const isOlderThan = (
   version: string,
-  [major, minor]: readonly [number, number],
+  [major, minor]: readonly [number, number]
 ): boolean => {
   const [ownMajor, ownMinor] = versionParts(version)
   return ownMajor < major || (ownMajor === major && ownMinor < minor)

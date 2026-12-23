@@ -65,7 +65,7 @@ const plan = (list: RuleList, toolchain: Toolchain): Plan => {
     for (const rule of rules) {
       if (scopes.has(rule) && scopes.get(rule) !== scope) {
         throw new Error(
-          `${id}: ${rule} is shared by conventions with different file scopes`,
+          `${id}: ${rule} is shared by conventions with different file scopes`
         )
       }
       scopes.set(rule, scope)
@@ -85,7 +85,7 @@ const plan = (list: RuleList, toolchain: Toolchain): Plan => {
 
 /** Biome nests rules by group, and keeps assist actions apart from lint rules. */
 const nestBiomeRules = (
-  rules: Json | string[],
+  rules: Json | string[]
 ): { linter?: { rules: Json }; assist?: { actions: Json } } => {
   const linter: Record<string, Json> = {}
   const assist: Record<string, Json> = {}
@@ -206,7 +206,7 @@ const eslintRules = (rules: Json): RuleLevels =>
         rule,
         ["error", ...(Array.isArray(options) ? options : [options])],
       ]
-    }),
+    })
   )
 
 const rulesOff = (rules: string[]): RuleLevels =>
@@ -214,7 +214,7 @@ const rulesOff = (rules: string[]): RuleLevels =>
 
 /** The published `kemptlint/oxlint`, `kemptlint/oxlint/next` and `kemptlint/oxfmt`. */
 export const oxlintConfigs = (
-  list: RuleList,
+  list: RuleList
 ): { base: Json; next: Json; format: Json } => {
   const { base, format, off, scoped } = plan(list, "oxlint")
   const overridesFor = (layer?: "next") =>
@@ -257,7 +257,7 @@ type RuleOverride = { files: string[]; rules: RuleLevels }
 
 /** The parts of the ESLint configs that come from the list. `src/eslint` adds the plugins. */
 export const eslintParts = (
-  list: RuleList,
+  list: RuleList
 ): {
   rules: RuleLevels
   overrides: RuleOverride[]
@@ -270,13 +270,13 @@ export const eslintParts = (
   const untyped = plan(
     Object.fromEntries(
       Object.entries(list).filter(
-        ([, { eslint }]) => !("typescriptOnly" in eslint),
-      ),
+        ([, { eslint }]) => !("typescriptOnly" in eslint)
+      )
     ),
-    "eslint",
+    "eslint"
   ).base
   const typedOnly = Object.keys(base).filter(
-    (rule) => !isDeepStrictEqual(base[rule], untyped[rule]),
+    (rule) => !isDeepStrictEqual(base[rule], untyped[rule])
   )
   const overridesFor = (layer?: "next") =>
     off
@@ -291,8 +291,8 @@ export const eslintParts = (
         Object.fromEntries(
           typedOnly
             .filter((rule) => rule in untyped)
-            .map((rule) => [rule, untyped[rule]]),
-        ),
+            .map((rule) => [rule, untyped[rule]])
+        )
       ),
     },
     next: overridesFor("next"),
@@ -332,7 +332,7 @@ export const coverageTable = (list: RuleList): string => {
     ...TOOLCHAINS.map((toolchain) => TOOLCHAIN_NAMES[toolchain]),
   ]
   const lines = [header, header.map(() => "---"), ...rows].map(
-    (cells) => `| ${cells.join(" | ")} |`,
+    (cells) => `| ${cells.join(" | ")} |`
   )
   return [
     ...lines,

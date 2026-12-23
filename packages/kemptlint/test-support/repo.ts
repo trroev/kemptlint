@@ -25,11 +25,11 @@ export const tarball = execFileSync(
   {
     cwd: packageDir,
     encoding: "utf8",
-  },
+  }
 ).trim()
 
 export const { version } = JSON.parse(
-  readFileSync(join(packageDir, "package.json"), "utf8"),
+  readFileSync(join(packageDir, "package.json"), "utf8")
 )
 
 /** One install of the tarball and these tools, for the repos that don't test installing. */
@@ -39,7 +39,7 @@ export const installOnce = (specs: string[]): string => {
   execFileSync(
     "npm",
     ["install", "-D", "--no-audit", "--no-fund", join(root, tarball), ...specs],
-    { cwd: dir, stdio: "ignore" },
+    { cwd: dir, stdio: "ignore" }
   )
   return dir
 }
@@ -50,8 +50,8 @@ export const specsOf = (names: string[]): string[] =>
     const manifest = JSON.parse(
       readFileSync(
         join(packageDir, "node_modules", name, "package.json"),
-        "utf8",
-      ),
+        "utf8"
+      )
     )
     return `${name}@${manifest.version}`
   })
@@ -77,7 +77,7 @@ export class Repo {
   /** A git repo with these files committed. */
   constructor(
     files: Files,
-    { installed, isInstalled = true, isLinked = false }: Setup,
+    { installed, isInstalled = true, isLinked = false }: Setup
   ) {
     this.#cli = join(installed, "node_modules/kemptlint/dist/cli.js")
     count += 1
@@ -104,7 +104,7 @@ export class Repo {
         join(this.dir, path),
         typeof content === "string"
           ? content
-          : `${JSON.stringify(content, null, 2)}\n`,
+          : `${JSON.stringify(content, null, 2)}\n`
       )
     }
   }
@@ -124,7 +124,7 @@ export class Repo {
       {
         cwd: this.dir,
         encoding: "utf8",
-      },
+      }
     )
   }
 
@@ -166,7 +166,7 @@ export class Repo {
             code: error ? Number(error.code ?? 1) : 0,
             output: stdout + stderr,
           })
-        },
+        }
       )
       child.stdin?.end()
     })

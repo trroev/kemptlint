@@ -21,7 +21,7 @@ const { base, next } = biomeConfigs(conventions)
 writeFileSync(join(dist, "biome.json"), `${JSON.stringify(base, null, 2)}\n`)
 writeFileSync(
   join(dist, "biome-next.json"),
-  `${JSON.stringify(next, null, 2)}\n`,
+  `${JSON.stringify(next, null, 2)}\n`
 )
 
 const src = join(root, "src")
@@ -44,11 +44,11 @@ for (const [name, config, type, from, exact = type] of [
 ] as const) {
   writeFileSync(
     join(dist, `${name}.js`),
-    `export default ${JSON.stringify(config, null, 2)}\n`,
+    `export default ${JSON.stringify(config, null, 2)}\n`
   )
   writeFileSync(
     join(dist, `${name}.d.ts`),
-    `import type { ${type} } from "${from}"\n\ndeclare const config: ${exact}\nexport default config\n`,
+    `import type { ${type} } from "${from}"\n\ndeclare const config: ${exact}\nexport default config\n`
   )
 }
 
@@ -61,6 +61,6 @@ execFileSync("pnpm", ["exec", "tsc", "-p", "tsconfig.build.json"], {
 for (const name of ["base", "next", "imports"]) {
   writeFileSync(
     join(dist, "eslint", `${name}.d.ts`),
-    'import type { Linter } from "eslint"\n\ndeclare const config: Linter.Config[]\nexport default config\n',
+    'import type { Linter } from "eslint"\n\ndeclare const config: Linter.Config[]\nexport default config\n'
   )
 }

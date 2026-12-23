@@ -75,14 +75,14 @@ const chooseToolchain = async (flags: InitFlags): Promise<Toolchain> => {
   if (toolchain !== undefined) {
     if (!isToolchain(toolchain)) {
       throw new InitError(
-        `"${toolchain}" isn't a toolchain kemptlint has. Available: ${TOOLCHAINS.join(", ")}.`,
+        `"${toolchain}" isn't a toolchain kemptlint has. Available: ${TOOLCHAINS.join(", ")}.`
       )
     }
     return toolchain
   }
   if (!isInteractive()) {
     throw new InitError(
-      `Choose a toolchain with --toolchain (${TOOLCHAINS.join(", ")}).`,
+      `Choose a toolchain with --toolchain (${TOOLCHAINS.join(", ")}).`
     )
   }
   return answer(
@@ -92,7 +92,7 @@ const chooseToolchain = async (flags: InitFlags): Promise<Toolchain> => {
         label: SETUPS[value].label,
         value,
       })),
-    }),
+    })
   )
 }
 
@@ -100,7 +100,7 @@ const chooseToolchain = async (flags: InitFlags): Promise<Toolchain> => {
 const choose = async (
   flags: InitFlags,
   flag: "next" | "standards" | "tsconfig",
-  { initialValue, message }: { initialValue: boolean; message: string },
+  { initialValue, message }: { initialValue: boolean; message: string }
 ): Promise<boolean> => {
   const given = flags[flag]
   if (given !== undefined) {
@@ -127,7 +127,7 @@ const findOldSetup = (root: string, packages: Package[]): OldSetup => {
   const keys = packages.flatMap((member) =>
     Object.keys(member.manifest)
       .filter((key) => toolOfManifestKey(key))
-      .map((key) => ({ file: manifestPath(member), key })),
+      .map((key) => ({ file: manifestPath(member), key }))
   )
   const tools = [
     ...files.map(toolOfConfig),
@@ -148,7 +148,7 @@ type ScriptPlan = {
 const planScripts = (
   { manifest }: Package,
   { scripts, tools }: ToolchainSetup,
-  replaced: Tool[],
+  replaced: Tool[]
 ): ScriptPlan => {
   const plan: ScriptPlan = { changes: [], kept: [] }
   for (const name of ["lint", "format"] as const) {
@@ -172,7 +172,7 @@ type Replacement = { root: string; old: OldSetup } & Pick<ScriptPlan, "changes">
 /** Asks before deleting anything, and only offers what git can bring back. */
 const confirmReplace = async (
   { changes, old, root }: Replacement,
-  flags: InitFlags,
+  flags: InitFlags
 ): Promise<void> => {
   say("Existing lint and format config to replace:")
   for (const file of old.files) {
@@ -195,8 +195,8 @@ const confirmReplace = async (
       `Git couldn't restore these, because they have uncommitted changes or aren't tracked:\n${unsafe
         .map((file) => `  ${file}`)
         .join(
-          "\n",
-        )}\nCommit or remove them, then run init again. Nothing was changed.`,
+          "\n"
+        )}\nCommit or remove them, then run init again. Nothing was changed.`
     )
   }
   if (flags.replace) {
@@ -204,11 +204,11 @@ const confirmReplace = async (
   }
   if (!isInteractive()) {
     throw new InitError(
-      "Pass --replace to delete the config above. Nothing was changed.",
+      "Pass --replace to delete the config above. Nothing was changed."
     )
   }
   const isConfirmed = answer(
-    await confirm({ initialValue: false, message: "Replace it?" }),
+    await confirm({ initialValue: false, message: "Replace it?" })
   )
   if (!isConfirmed) {
     throw new InitError("Nothing was changed.")
@@ -219,7 +219,7 @@ const confirmReplace = async (
 const missingPackages = (
   root: string,
   main: Package,
-  packages: string[],
+  packages: string[]
 ): string[] =>
   ["kemptlint", ...packages].filter((name) => {
     const version = versionOf(root, main, name)
@@ -234,12 +234,12 @@ const missingPackages = (
 const unusedPackages = (
   { manifest }: Package,
   replaced: Tool[],
-  { nextPackages, packages }: ToolchainSetup,
+  { nextPackages, packages }: ToolchainSetup
 ): string[] =>
   Object.keys({ ...manifest.dependencies, ...manifest.devDependencies }).filter(
     (name) =>
       ![...packages, ...nextPackages].includes(name) &&
-      (name === "ultracite" || isPackageOf(name, replaced)),
+      (name === "ultracite" || isPackageOf(name, replaced))
   )
 
 const install = (root: string, command: string[], advice: string): void => {
@@ -248,7 +248,7 @@ const install = (root: string, command: string[], advice: string): void => {
   const { status } = spawnSync(file, args, { cwd: root, stdio: "inherit" })
   if (status !== 0) {
     throw new InitError(
-      `The install failed, so no config or script was changed. The package manager may have changed package.json or the lockfile.${advice}`,
+      `The install failed, so no config or script was changed. The package manager may have changed package.json or the lockfile.${advice}`
     )
   }
 }
@@ -257,7 +257,7 @@ const install = (root: string, command: string[], advice: string): void => {
 const typescriptSpecs = async (
   root: string,
   main: Package,
-  flags: InitFlags,
+  flags: InitFlags
 ): Promise<{ specs: string[]; todo: string[] }> => {
   const plan = planTypescript(root, main)
   switch (plan.kind) {
@@ -281,18 +281,18 @@ const typescriptSpecs = async (
   // Without an install, the command is only printed.
   if (!flags["typescript-6"] && flags.install !== false) {
     say(
-      `This repo has TypeScript ${plan.version}, and typescript-eslint needs TypeScript 6. init can install both: "typescript" becomes TypeScript 6 for ESLint, and tsc stays on 7 through "@typescript/native".`,
+      `This repo has TypeScript ${plan.version}, and typescript-eslint needs TypeScript 6. init can install both: "typescript" becomes TypeScript 6 for ESLint, and tsc stays on 7 through "@typescript/native".`
     )
     if (!isInteractive()) {
       throw new InitError(
-        "Pass --typescript-6 to install TypeScript 6 beside 7. Nothing was changed.",
+        "Pass --typescript-6 to install TypeScript 6 beside 7. Nothing was changed."
       )
     }
     const isConfirmed = answer(
       await confirm({
         initialValue: true,
         message: "Install TypeScript 6 beside 7?",
-      }),
+      })
     )
     if (!isConfirmed) {
       throw new InitError("ESLint can't run without it. Nothing was changed.")
@@ -307,7 +307,7 @@ type ExistingConfig = { file: string; state?: ConfigState }
 const existingConfig = (
   root: string,
   { read, tool }: ConfigFile,
-  files: string[],
+  files: string[]
 ): ExistingConfig | undefined => {
   const found = files
     .filter((file) => !file.includes("/") && toolOfConfig(file) === tool)
@@ -319,7 +319,7 @@ const existingConfig = (
 const leftovers = (
   packages: Package[],
   replaced: Tool[],
-  { changes }: ScriptPlan,
+  { changes }: ScriptPlan
 ): string[] =>
   packages.flatMap((member) => {
     const file = manifestPath(member)
@@ -327,12 +327,12 @@ const leftovers = (
       member.dir === "" && changes.some((change) => change.name === name)
     const scripts = Object.entries(member.manifest.scripts ?? {})
       .filter(
-        ([name, script]) => !isRewritten(name) && mentions(script, replaced),
+        ([name, script]) => !isRewritten(name) && mentions(script, replaced)
       )
       .map(([name, script]) => `${file} scripts.${name}: ${script}`)
     const hooks = ["lint-staged", "nano-staged", "simple-git-hooks", "husky"]
       .filter((key) =>
-        mentions(JSON.stringify(member.manifest[key] ?? ""), replaced),
+        mentions(JSON.stringify(member.manifest[key] ?? ""), replaced)
       )
       .map((key) => `${file} ${key}`)
     return [...scripts, ...hooks]
@@ -398,7 +398,7 @@ export const init = async (cwd: string, flags: InitFlags): Promise<void> => {
   // Choices
   const isNextRepo = packages.some(
     ({ manifest }) =>
-      manifest.dependencies?.next ?? manifest.devDependencies?.next,
+      manifest.dependencies?.next ?? manifest.devDependencies?.next
   )
   const hasNext = existing
     ? (flags.next ?? isNextRepo)
@@ -451,7 +451,7 @@ export const init = async (cwd: string, flags: InitFlags): Promise<void> => {
         command,
         unused.length > 0
           ? `\nThese old packages may not support the new versions. If that's why, remove them and run init again: ${manager.remove(unused, "").join(" ")}`
-          : "",
+          : ""
       )
       done.push(`Installed ${[...missing, ...typescript.specs].join(", ")}.`)
     }
@@ -477,7 +477,7 @@ export const init = async (cwd: string, flags: InitFlags): Promise<void> => {
     }
     if (domains.length > 0) {
       done.push(
-        `  It turns on ${setup.label}'s rules for ${domains.join(", ")}, because a package.json lists them.`,
+        `  It turns on ${setup.label}'s rules for ${domains.join(", ")}, because a package.json lists them.`
       )
     }
   } else {
@@ -490,15 +490,15 @@ export const init = async (cwd: string, flags: InitFlags): Promise<void> => {
         writeConfig(config)
       } else if (!other.state) {
         todo.push(
-          `${other.file} doesn't use kemptlint. To switch, replace it with ${config.file(main.manifest)}: ${config.text(root, { domains, hasNext }).trim()}`,
+          `${other.file} doesn't use kemptlint. To switch, replace it with ${config.file(main.manifest)}: ${config.text(root, { domains, hasNext }).trim()}`
         )
       }
     }
     todo.push(
       ...domains.map(
         (domain) =>
-          `A package.json lists the library behind ${setup.label}'s ${domain} rules. To turn them on in every package, add this under linter.domains in ${existing.file}: "${domain}": "recommended"`,
-      ),
+          `A package.json lists the library behind ${setup.label}'s ${domain} rules. To turn them on in every package, add this under linter.domains in ${existing.file}: "${domain}": "recommended"`
+      )
     )
   }
 
@@ -510,8 +510,8 @@ export const init = async (cwd: string, flags: InitFlags): Promise<void> => {
     editJson(
       file,
       scripts.changes.map(
-        ({ name, to }): JsonEdit => ({ path: ["scripts", name], value: to }),
-      ),
+        ({ name, to }): JsonEdit => ({ path: ["scripts", name], value: to })
+      )
     )
     for (const { name, to } of scripts.changes) {
       done.push(`Set the ${name} script: ${to}`)
@@ -534,11 +534,11 @@ export const init = async (cwd: string, flags: InitFlags): Promise<void> => {
   } else if (hasStandards && !existing && flags.standards !== false) {
     const { add, remove } = gapLineChanges(
       toolchain,
-      readFileSync(join(root, STANDARDS), "utf8"),
+      readFileSync(join(root, STANDARDS), "utf8")
     )
     todo.push(
       ...add.map((line) => `Add to ${STANDARDS}: ${line}`),
-      ...remove.map((line) => `Remove from ${STANDARDS}: ${line}`),
+      ...remove.map((line) => `Remove from ${STANDARDS}: ${line}`)
     )
   }
 
@@ -547,14 +547,14 @@ export const init = async (cwd: string, flags: InitFlags): Promise<void> => {
     const unused = replaced.filter((tool) => !setup.tools.includes(tool))
     todo.push(
       ...leftovers(packages, unused, scripts).map(
-        (line) => `Still uses a replaced tool: ${line}`,
+        (line) => `Still uses a replaced tool: ${line}`
       ),
       ...packages.flatMap((member) => {
         const names = unusedPackages(member, replaced, setup)
         return names.length > 0
           ? [`No longer needed: ${manager.remove(names, member.dir).join(" ")}`]
           : []
-      }),
+      })
     )
   }
 
@@ -573,6 +573,6 @@ export const init = async (cwd: string, flags: InitFlags): Promise<void> => {
     }
   }
   say(
-    `\nNext: ${manager.run("format")}, then ${manager.run("lint")}, then your type check.`,
+    `\nNext: ${manager.run("format")}, then ${manager.run("lint")}, then your type check.`
   )
 }

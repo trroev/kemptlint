@@ -47,7 +47,7 @@ const yarnRootFlag = (root: string): string[] => {
 
 export const packageManagerOf = (
   root: string,
-  manifest: Manifest,
+  manifest: Manifest
 ): PackageManager => {
   const name = nameOf(root, manifest)
   const run = (script: string) => `${name} run ${script}`

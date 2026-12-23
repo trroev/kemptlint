@@ -10,12 +10,12 @@ const typeCheck = (compiler: string): string => {
     import.meta.dirname,
     "../node_modules",
     compiler,
-    "lib/tsc.js",
+    "lib/tsc.js"
   )
   return spawnSync(
     process.execPath,
     [tsc, "-p", "tsconfig", "--pretty", "false"],
-    { cwd: fixtures, encoding: "utf8" },
+    { cwd: fixtures, encoding: "utf8" }
   ).stdout
 }
 
