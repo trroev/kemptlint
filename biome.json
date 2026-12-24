@@ -1,6 +1,7 @@
 {
   "extends": ["./packages/kemptlint/dist/biome.json"],
   "vcs": { "clientKind": "git", "enabled": true, "useIgnoreFile": true },
+  "html": { "experimentalFullSupportEnabled": true },
   "overrides": [
     {
       "includes": ["packages/kemptlint/src/eslint/**"],

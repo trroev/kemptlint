@@ -1,0 +1,6 @@
+{
+  "extends": ["astro/tsconfigs/strict", "kemptlint/tsconfig"],
+  "compilerOptions": { "types": ["node"] },
+  "include": [".astro/types.d.ts", "**/*"],
+  "exclude": ["dist"]
+}

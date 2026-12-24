@@ -42,14 +42,15 @@
       "schedule": ["* 0-6 * * 1"]
     },
     {
-      "description": "Each linter and formatter gets its own PR, at any time.",
+      "description": "Each linter and formatter gets its own PR, at any time. So does Starlight, to check it against what the site relies on.",
       "matchPackageNames": [
         "@biomejs/biome",
         "oxlint",
         "oxlint-tsgolint",
         "oxfmt",
         "eslint",
-        "prettier"
+        "prettier",
+        "@astrojs/starlight"
       ],
       "groupName": null,
       "schedule": ["at any time"]

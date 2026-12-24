@@ -1,0 +1,34 @@
+---
+import { enforcement } from "../lib/conventions.ts"
+import styles from "./enforcement.module.css"
+
+type Props = { id: string }
+
+const { id } = Astro.props
+---
+
+<h2>Rules</h2>
+<table class={styles.table}>
+  <thead>
+    <tr>
+      <th scope="col">Toolchain</th>
+      <th scope="col">Rule</th>
+    </tr>
+  </thead>
+  <tbody>
+    {
+      enforcement(id).map(({ rules, toolchain }) => (
+        <tr>
+          <th scope="row">{toolchain}</th>
+          <td>
+            {rules.map((rule) => (
+              <div>
+                <code>{rule}</code>
+              </div>
+            ))}
+          </td>
+        </tr>
+      ))
+    }
+  </tbody>
+</table>
