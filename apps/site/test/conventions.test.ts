@@ -1,5 +1,5 @@
 import assert from "node:assert/strict"
-import { appendFile, readFile, rm, writeFile } from "node:fs/promises"
+import { appendFile, copyFile, readFile, rm, writeFile } from "node:fs/promises"
 import { join } from "node:path"
 import { describe, test } from "node:test"
 
@@ -58,6 +58,10 @@ const BROKEN: Record<
   "a Convention that has a page is still on the waiting list": {
     change: (site) => wait(site, "no-any"),
     message: "no-any: has a page, so remove it from the waiting list",
+  },
+  "a Convention has both a Markdown and an MDX page": {
+    change: (site) => copyFile(join(site, PAGE), join(site, `${PAGE}x`)),
+    message: "no-any: this Convention has both a .md and a .mdx page",
   },
   "a page has no Convention": {
     change: (site) =>

@@ -14,6 +14,8 @@ export const build = async (
 ): Promise<Built> => {
   // Beside the site, so that relative paths and pnpm's links still resolve.
   const site = await mkdtemp(join(SITE, "../.site-"))
+  await using cleanup = new AsyncDisposableStack()
+  cleanup.defer(() => rm(site, { force: true, recursive: true }))
   await cp(SITE, site, {
     filter: (source) => !SKIPPED.has(basename(source)),
     recursive: true,
@@ -27,8 +29,10 @@ export const build = async (
     () => undefined,
     (error: { stderr: string; stdout: string }) => error.stdout + error.stderr
   )
+  // From here on, the caller deletes the copy.
+  const copy = cleanup.move()
   return {
-    [Symbol.asyncDispose]: () => rm(site, { force: true, recursive: true }),
+    [Symbol.asyncDispose]: () => copy.disposeAsync(),
     dir: join(site, "dist"),
     failure,
   }
