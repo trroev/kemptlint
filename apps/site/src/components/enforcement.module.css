@@ -1,0 +1,7 @@
+.table {
+  th,
+  td {
+    text-align: start;
+    vertical-align: top;
+  }
+}

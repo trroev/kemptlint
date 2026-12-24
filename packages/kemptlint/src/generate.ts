@@ -17,7 +17,7 @@ type Plan = {
   off: RulesOff[]
 }
 
-const TOOLCHAIN_NAMES = {
+export const TOOLCHAIN_NAMES = {
   biome: "Biome",
   eslint: "ESLint + Prettier",
   oxlint: "oxlint + oxfmt",

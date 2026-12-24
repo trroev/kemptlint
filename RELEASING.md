@@ -4,7 +4,7 @@
 
 1. Each change that affects users brings a changeset (`pnpm changeset`). Before 1.0, a breaking change is a `minor` and everything else is a `patch`. [Versioning](packages/kemptlint/README.md#versioning) says what counts as breaking.
 2. Once a changeset is on `main`, the Release workflow opens a PR called "chore: release kemptlint" and keeps it up to date. GitHub holds back its checks: select **Approve workflows to run** on the PR.
-3. When they pass, merge that PR. If they won't run, an admin can merge without them (`gh pr merge <number> --squash --admin`). The workflow runs every check again and stages the new version on npm. Nothing is live yet.
+3. When they pass, merge that PR. If they won't run, an admin can merge without them (`gh pr merge <number> --squash --admin`). The workflow runs every package check again, but not the site's, and stages the new version on npm. Nothing is live yet.
 4. Look at the staged version, then approve it. This asks for 2FA. npm reviews each staged version first, which takes a few minutes: until `pnpm stage list` says `staged` and not `validating`, approving fails with a 409.
 
    ```sh

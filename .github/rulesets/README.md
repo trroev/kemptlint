@@ -19,7 +19,7 @@ gh api --method PUT repos/{owner}/{repo}/rulesets/<id> --input .github/rulesets/
 gh api --method POST repos/{owner}/{repo}/rulesets --input .github/rulesets/<name>.json
 ```
 
-The required checks must match the job names in `.github/workflows/ci.yml`. When you rename a job or change its Node versions, update `main.json` and apply it just before merging.
+The required checks must match the job names in `.github/workflows/ci.yml` and `.github/workflows/site.yml`. When you rename a job or change the Node versions in `ci.yml`, update `main.json` and apply it just before merging.
 
 ## Other settings
 

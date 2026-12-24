@@ -1,0 +1,31 @@
+---
+import StarlightPage from "@astrojs/starlight/components/StarlightPage.astro"
+
+import Enforcement from "../../components/enforcement.astro"
+import { checkPages } from "../../lib/conventions.ts"
+import { WAITING } from "../../lib/waiting.ts"
+import { getCollection, render } from "astro:content"
+
+export const getStaticPaths = async () => {
+  const pages = await getCollection("conventions")
+  checkPages(pages, WAITING)
+  return pages.map((entry) => ({ params: { id: entry.id }, props: { entry } }))
+}
+
+const { entry: page } = Astro.props
+const { Content } = await render(page)
+
+/** Titles and descriptions go in `<title>` and `<meta>`, where Markdown shows as typed. */
+const plain = (text: string) => text.replaceAll("`", "")
+---
+
+<StarlightPage
+  frontmatter={{
+    description: plain(page.data.description),
+    tableOfContents: false,
+    title: plain(page.data.title),
+  }}
+>
+  <Content />
+  <Enforcement id={page.id} />
+</StarlightPage>
