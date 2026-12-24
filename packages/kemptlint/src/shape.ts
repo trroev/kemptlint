@@ -26,7 +26,27 @@ export type Entry =
 
 export type Exemption = { files: string[]; layer?: "next" }
 
+/** The list's headings, in order. Conventions follow the same order. */
+export const SECTIONS = [
+  "Types",
+  "Modules and files",
+  "Functions and logging",
+  "Formatting",
+  "Async",
+  "Errors",
+  "Dead or wrong code",
+  "Scope",
+  "Dependencies",
+  "React and Next",
+  "Accessibility and security",
+  "Readability",
+] as const
+
+export type Section = (typeof SECTIONS)[number]
+
 export type Convention = {
+  /** Its group in the list. A gap line's `section` is a heading in CODING_STANDARDS.md instead. */
+  section: Section
   title: string
   /** Only these files. Default: every file the tool checks. */
   files?: string[]
