@@ -13,6 +13,7 @@ import {
 const gap = { gap: "no rule", line: { section: "TypeScript", text: "Gap." } }
 
 const lint = (rules: Record<string, RuleOptions>) => ({
+  section: "Types" as const,
   biome: { lint: rules },
   eslint: gap,
   oxlint: gap,
@@ -121,6 +122,7 @@ describe("Biome configs", () => {
 
 describe("oxlint configs", () => {
   const ox = (rules: Record<string, RuleOptions>) => ({
+    section: "Types" as const,
     biome: gap,
     eslint: gap,
     oxlint: { lint: rules },
@@ -171,12 +173,14 @@ describe("oxlint configs", () => {
   test("formatting goes in the oxfmt config", () => {
     const { format } = oxlintConfigs({
       a: {
+        section: "Types",
         title: "A",
         biome: gap,
         eslint: gap,
         oxlint: { format: { semi: false } },
       },
       b: {
+        section: "Types",
         title: "B",
         biome: gap,
         eslint: gap,
@@ -189,6 +193,7 @@ describe("oxlint configs", () => {
 
 describe("ESLint parts", () => {
   const es = (rules: Record<string, RuleOptions>) => ({
+    section: "Types" as const,
     biome: gap,
     eslint: { lint: rules },
     oxlint: gap,
@@ -213,6 +218,7 @@ describe("ESLint parts", () => {
     const { javascript } = eslintParts({
       a: { title: "A", ...es({ naming: ["A"], "no-var": true }) },
       b: {
+        section: "Types",
         title: "B",
         biome: gap,
         eslint: { lint: { naming: ["B"], typed: true }, typescriptOnly: true },
@@ -246,18 +252,21 @@ describe("ESLint parts", () => {
 test("the coverage table marks gaps and numbers footnotes", () => {
   const table = coverageTable({
     a: {
+      section: "Types",
       title: "No `a`",
       biome: { lint: { "nursery/a": true }, notes: ["Nursery."] },
       eslint: { lint: { a: true }, notes: ["Typed."] },
       oxlint: { lint: { "eslint/a": true } },
     },
     b: {
+      section: "Types",
       title: "No `b`",
       biome: gap,
       eslint: gap,
       oxlint: { format: { b: false }, notes: ["Typed."] },
     },
     c: {
+      section: "Types",
       title: "No `c`",
       biome: { lint: { "nursery/c": true }, notes: ["Broader.", "Nursery."] },
       eslint: { format: { c: false } },
