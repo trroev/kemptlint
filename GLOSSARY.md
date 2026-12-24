@@ -8,6 +8,14 @@ Installs one person's lint and format conventions into a repo, in whichever tool
 A style decision held independently of any tool, such as "no enums".
 _Avoid_: Rule (when meaning the decision), standard
 
+**Rationale**:
+Why a Convention is held. It belongs to the Convention, so it's the same for every Toolchain. Why a Toolchain can't enforce a Convention belongs to the Gap instead.
+_Avoid_: Justification, reason
+
+**Section**:
+The group a Convention is listed under, such as "Types" or "Formatting". Every Convention has exactly one, and the order is fixed. A Gap line's `section` is something else: a heading in `CODING_STANDARDS.md`.
+_Avoid_: Category, group
+
 **Rule**:
 One toolchain's enforcement of a Convention, such as Biome's `noEnum`. A Convention maps to one Rule or to several Rules in the same Toolchain.
 _Avoid_: Lint, check
