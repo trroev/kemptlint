@@ -61,7 +61,7 @@ const BROKEN: Record<
   },
   "a Convention has both a Markdown and an MDX page": {
     change: (site) => copyFile(join(site, PAGE), join(site, `${PAGE}x`)),
-    message: "no-any: this Convention has both a .md and a .mdx page",
+    message: "multiple entries with the same slug: `no-any`",
   },
   "a page has no Convention": {
     change: (site) =>
