@@ -1,0 +1,46 @@
+---
+import { byId, fixtureOf, GOOD, LABEL, MARK, TOOLCHAINS } from "../lib/data.ts"
+import Md from "./Md.astro"
+import Output from "./Output.astro"
+import Source from "./Source.astro"
+import Switch from "./Switch.astro"
+const { id, drafted } = Astro.props as { id: string; drafted: boolean }
+const c = byId(id)
+const bad = fixtureOf(id)
+// Long lines go one above the other, where the difference is easier to see.
+const long = `${bad?.code}\n${GOOD[id]}`.split("\n").some((line) => line.length > 48)
+---
+<div class="entry">
+  <div class="row lede">
+    <aside>{drafted && "Draft rationale"}</aside>
+    <div class="rationale"><slot /></div>
+  </div>
+  <div class="row">
+    <aside>Examples</aside>
+    <div class:list={["pair", { stack: long }]}>
+      <figure><figcaption>Wrong</figcaption>{bad ? <Source code={bad.code} mark={MARK[id]} /> : <p class="none">This fixture is more than one file.</p>}</figure>
+      <figure><figcaption>Right</figcaption>{GOOD[id] ? <Source code={GOOD[id]} /> : <p class="none">Not written yet.</p>}</figure>
+    </div>
+  </div>
+  <div class="row">
+    <aside>Enforcement</aside>
+    <div>
+      <Switch />
+      {TOOLCHAINS.map((t) => { const x = c.tools[t]; return (
+        <div class="tool" data-for={t}>
+          {x.gap ? (
+            <div class="query">
+              <p><strong>Gap in {LABEL[t]}:</strong> <Md text={x.gap} />.</p>
+              <p>So <code>init</code> writes the convention into <code>CODING_STANDARDS.md</code>, for a reviewer to check:</p>
+              <blockquote><Md text={x.line} /></blockquote>
+            </div>
+          ) : (
+            <><p class="rules"><strong>Covered</strong> by {x.rules.map((r, i) => <>{i > 0 && ", "}<code>{r}</code></>)}</p>
+            {x.notes.map((n) => <p class="small"><Md text={n} /></p>)}</>
+          )}
+          <Output id={id} tool={t} />
+        </div>
+      )})}
+    </div>
+  </div>
+</div>

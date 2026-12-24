@@ -1,0 +1,13 @@
+---
+import Md from "../components/Md.astro"
+import { conventions, fixtureOf } from "../lib/data.ts"
+const route = Astro.locals.starlightRoute
+const variant = route.id.split("/")[0]
+const c = conventions.find((x) => x.id === route.id.split("/").at(-1))
+---
+{c ? (
+  <div class="page-title">
+    <p>{variant === "a" ? <><span class="num">{c.number}</span> {c.section}</> : variant === "b" ? `fixtures/src/${fixtureOf(c.id)?.name ?? `${c.id}/`}` : <>{c.index} of {conventions.length}, {c.section}</>}</p>
+    <h1 id="_top"><Md text={c.title} /></h1>
+  </div>
+) : <div class="page-title plain"><h1 id="_top">{route.entry.data.title}</h1></div>}

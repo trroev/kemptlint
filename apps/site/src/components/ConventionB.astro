@@ -1,0 +1,32 @@
+---
+import { byId, fixtureOf, GOOD, LABEL, MARK, TOOLCHAINS } from "../lib/data.ts"
+import Md from "./Md.astro"
+import Output from "./Output.astro"
+import Source from "./Source.astro"
+import Switch from "./Switch.astro"
+const { id, drafted } = Astro.props as { id: string; drafted: boolean }
+const c = byId(id)
+const bad = fixtureOf(id)
+---
+<div class="panes">
+  <div class="left">
+    <div class="diff">
+      {bad ? <div class="del"><span class="vh">Bad example</span><Source code={bad.code} mark={MARK[id]} /></div> : <p class="none">This fixture is more than one file.</p>}
+      {GOOD[id] ? <div class="add"><span class="vh">Good example</span><Source code={GOOD[id]} /></div> : <p class="none">Good example not written yet.</p>}
+    </div>
+    <div class="why">{drafted && <p class="tag">Draft rationale</p>}<slot /></div>
+  </div>
+  <div class="right">
+    <Switch />
+    {TOOLCHAINS.map((t) => { const x = c.tools[t]; return (
+      <div class="term" data-for={t}>
+        <Output id={id} tool={t} />
+        {x.gap ? (
+          <div class="gapnote"><p><b>○ Gap.</b> {LABEL[t]}: <Md text={x.gap} />.</p><p>For a reviewer, in <code>CODING_STANDARDS.md</code>:</p><p class="plus"><Md text={x.line} /></p></div>
+        ) : (
+          <div class="rulenote"><p><b>✔ Covered</b></p><ul>{x.rules.map((r) => <li><code>{r}</code></li>)}</ul>{x.notes.map((n) => <p class="small"><Md text={n} /></p>)}</div>
+        )}
+      </div>
+    )})}
+  </div>
+</div>

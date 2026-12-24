@@ -1,0 +1,12 @@
+---
+const { variant } = Astro.props as { variant: string }
+---
+<script is:inline>
+  document.documentElement.dataset.toolchain = localStorage.getItem("kemptlint-toolchain") || "biome"
+  document.documentElement.dataset.palette = "mono"
+</script>
+<link rel="stylesheet" href="/shared.css" />
+<link rel="stylesheet" href={`/${variant}.css`} />
+{variant !== "b" && <link rel="stylesheet" href="/palettes.css" />}
+<meta name="robots" content="noindex" />
+<script>import "../lib/client.ts"</script>

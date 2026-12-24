@@ -1,0 +1,23 @@
+---
+import Boot from "./Boot.astro"
+import SiteHeader from "./SiteHeader.astro"
+const { variant } = Astro.props as { variant: "a" | "b" | "c" }
+---
+<!doctype html>
+<html lang="en" data-theme="dark" class="landing">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>kemptlint: the same conventions in any toolchain</title>
+    <meta name="description" content="Lint and format conventions for TypeScript and React, held to the same tests in Biome, oxlint + oxfmt or ESLint + Prettier." />
+    <script is:inline>
+      document.documentElement.dataset.theme = localStorage.getItem("starlight-theme") || (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark")
+    </script>
+    <Boot variant={variant} />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="top"><SiteHeader variant={variant} /></header>
+    <main id="main"><slot /></main>
+  </body>
+</html>

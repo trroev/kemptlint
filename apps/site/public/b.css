@@ -1,0 +1,58 @@
+/* B. Source file: one face, one baseline, one gutter. */
+:root { --mono: "Martian Mono", "Commit Mono", ui-monospace, monospace; --lh: 1.75rem; --g: 4.5rem;
+  --paper: #141118; --raise: #1b1720; --ink: #ece7f0; --soft: #a59dac; --line: #302a37; --red: #ff7d6e; --green: #83d6c5; --amber: #efc25a; --red-bg: #35191c; --green-bg: #142c2b; --focus: var(--amber);
+  --sl-font: var(--mono); --sl-font-mono: var(--mono);
+  --sl-color-bg: var(--paper); --sl-color-bg-nav: var(--paper); --sl-color-bg-sidebar: var(--paper); --sl-color-black: var(--paper); --sl-color-white: var(--ink); --sl-color-text: var(--ink); --sl-color-gray-2: var(--ink); --sl-color-gray-3: var(--soft); --sl-color-gray-5: var(--line); --sl-color-gray-6: var(--line); --sl-color-hairline: var(--line); --sl-color-hairline-shade: var(--line); --sl-color-text-accent: var(--ink); --sl-color-accent: var(--amber);
+  --sl-content-width: 84rem; --sl-sidebar-width: 17rem; --sl-nav-height: 3rem; --sl-nav-pad-x: 1.25rem; --sl-content-pad-x: clamp(1.25rem, 2.5vw, 2.5rem) }
+:root[data-theme="light"] { --paper: #eeecf2; --raise: #e5e2eb; --ink: #1c1722; --soft: #5e5667; --line: #d0cbd8; --red: #ae2419; --green: #0b6257; --amber: #7a5000; --red-bg: #f3d9d9; --green-bg: #d3e7e3 }
+body { background: var(--paper); color: var(--ink); font: 400 .875rem/var(--lh) var(--mono); font-stretch: 87.5% }
+::selection { background: var(--amber); color: var(--paper) }
+.top { position: sticky; top: 0; z-index: 10; height: 3rem; background: var(--paper); border-bottom: 1px solid var(--line); padding-right: 1.25rem; padding-left: calc(var(--g) + 1.5rem) }
+.brand { font-weight: 700 } .bar nav a { color: var(--soft) } .bar nav a:hover { color: var(--ink) } .bar { font-size: .8125rem }
+.file { position: relative; padding-left: var(--g); overflow: clip }
+.gutter { position: absolute; inset: 0 auto 0 0; width: var(--g); overflow: hidden; border-right: 1px solid var(--line); color: var(--soft); text-align: right; font-size: .6875rem; user-select: none; opacity: .75 }
+.gutter span { display: block; padding-right: 1rem; height: var(--lh) }
+.file > section { padding: calc(2 * var(--lh)) 1.5rem }
+.hero { padding-top: var(--lh) !important; min-height: calc(100svh - 3rem); display: flex; flex-direction: column; justify-content: space-between; gap: var(--lh) }
+.big { font-size: clamp(1.45rem, 7.4vw, 8.25rem); line-height: 1.16; font-weight: 500; font-stretch: 75%; letter-spacing: -.045em; overflow: visible }
+mark { text-decoration: underline wavy var(--red) max(.045em, 1.5px); text-underline-offset: .16em }
+.answer { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 3.5rem; align-items: start }
+h1, h2 { font-weight: 600; font-stretch: 75% }
+.pitch h1 { font-size: clamp(1.5rem, 2.4vw, 2.1rem); line-height: calc(1.5 * var(--lh)); letter-spacing: -.02em } .pitch p { color: var(--soft); max-width: 34rem; margin-top: calc(var(--lh) / 2) } .pitch .copy { margin-top: var(--lh) }
+.copy { background: var(--ink); color: var(--paper); padding: 0 1rem; font-weight: 500 } .copy code::before { content: "$ "; opacity: .65 } .copy:hover { background: var(--amber) }
+.switch { background: var(--raise); padding: 0; box-shadow: inset 0 0 0 1px var(--line) } .switch::before { background: var(--ink) } .switch label { z-index: 1; font-size: .75rem; color: var(--soft); transition: color .15s } .switch label:hover { color: var(--ink) } .switch label:has(:checked) { color: var(--paper) }
+.run { min-height: 27rem } .run > div { margin-top: calc(var(--lh) / 2) }
+.verdict { font-size: 1.375rem; font-weight: 600; font-stretch: 75%; line-height: calc(1.5 * var(--lh)); color: var(--red) } [data-for="oxlint"] > .verdict { color: var(--amber) }
+.output { font-size: .75rem; line-height: 1.25rem } .output pre { white-space: pre-wrap; overflow-wrap: anywhere; color: var(--soft); margin: .5rem 0; font-family: "Commit Mono", ui-monospace, monospace; font-size: .8125rem } .output code { font-family: inherit }
+.exit { font-weight: 600 } .exit.fail { color: var(--red) } .exit.clear { color: var(--amber) }
+.hunk { border-top: 1px solid var(--line) } .hunk h2 { font-size: clamp(1.375rem, 2.6vw, 2.25rem); line-height: calc(1.5 * var(--lh)); letter-spacing: -.025em; margin-bottom: var(--lh) }
+.intro { max-width: 44rem; color: var(--soft); margin-bottom: var(--lh) }
+.diff { position: relative } .diff > div, .diff ul.add { position: relative; line-height: var(--lh) } .diff pre { line-height: inherit; padding: 0 1rem 0 2.25rem; font-size: .9375rem }
+.del { background: var(--red-bg) } .add { background: var(--green-bg) }
+.diff .del::before, .diff .add::before { position: absolute; left: .875rem; top: 0; font-weight: 700 } .diff .del::before { content: "−"; color: var(--red) } .diff .add::before { content: "+"; color: var(--green) }
+.wide { margin-inline: -1.5rem } .wide pre { font-size: clamp(.875rem, 1.7vw, 1.375rem); padding-left: 2.5rem }
+.cols { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; margin-top: var(--lh) } .cols a { color: var(--ink) }
+.ok { color: var(--green) } .gapc, .gapnote b { color: var(--amber) } .rulenote b { color: var(--green) }
+.controls { display: flex; flex-wrap: wrap; gap: 1rem 2rem; align-items: center; position: sticky; top: 3rem; background: var(--paper); z-index: 3; padding-block: .75rem; border-bottom: 1px solid var(--line) }
+.search { display: flex; gap: .75rem; flex: 1; color: var(--amber) } .search input { font: inherit; background: none; border: 0; outline: 0; color: var(--ink); width: 100%; min-height: 2rem } .search:has(:focus-visible) { outline: 2px solid var(--focus); outline-offset: 2px } .search input::placeholder { color: var(--soft); opacity: 1 }
+.check { display: flex; align-items: center; gap: .625rem; min-height: 2rem } .check input { accent-color: var(--amber); width: 1rem; height: 1rem }
+.only-small { display: none }
+.suites { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 2rem; margin-top: var(--lh) } .suite h3 { font-size: .875rem; font-weight: 700; display: flex; justify-content: space-between; margin-bottom: .5rem } .suite h3 span { font-weight: 400; color: var(--soft) }
+.suite li a { display: grid; grid-template-columns: 1.5rem 1fr; text-decoration: none; font-size: .75rem; line-height: 1.25rem; padding: .25rem 0; color: var(--soft) } .suite .m { color: var(--green) } .suite li a:hover { color: var(--ink); background: var(--raise) } .isgap a { color: var(--amber) !important } .isgap .m { color: inherit } .isgap small { display: block; font-size: inherit; color: var(--soft) }
+.log .cmd, .log .next { padding: 0 1.5rem } .log li { padding: 0 1rem 0 2.5rem; position: relative; overflow-wrap: anywhere } .log .add::before { content: none } .log li::before { content: "+"; position: absolute; left: .875rem; color: var(--green); font-weight: 700 }
+.last { border-top: 1px solid var(--line); min-height: 60svh; display: grid; align-content: center; justify-items: start; gap: 1rem; color: var(--soft) }
+.last .copy { background: none; color: var(--ink); padding: 0; font-size: clamp(1.125rem, 5vw, 5rem); font-stretch: 75%; letter-spacing: -.045em; flex-wrap: wrap; line-height: 1.2 } .last .copy code { font-size: 1em; text-align: left } .last .copy-icon { margin: 0 } .last .copy-icon svg { width: .6em; height: .6em } .last .copy:hover code { text-decoration: underline; text-decoration-thickness: .05em; text-underline-offset: .15em }
+
+/* Starlight */
+.side { padding: .75rem 0 4rem; font-size: .75rem } .side h2 { font-size: .75rem; font-weight: 400; color: var(--soft); margin: 1.25rem 0 .25rem; line-height: 1.5rem; font-stretch: 87.5% } .side li a { display: block; line-height: 1.5rem; padding: 0 .75rem; margin-inline: -.75rem; text-decoration: none; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap } .side li a:hover { background: var(--raise) } .side [aria-current] { background: var(--ink); color: var(--paper) } .side [aria-current]:hover { background: var(--ink) !important }
+.content-panel { border: 0 !important; padding-block: 2rem 0 !important } .page-title p { margin: 0; font-size: .75rem; color: var(--soft) } .page-title h1 { font-size: clamp(1.75rem, 4.4vw, 4rem); line-height: 1.1; font-weight: 600; letter-spacing: -.045em; margin: .5rem 0 0; font-stretch: 75% }
+.panes { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); border-top: 1px solid var(--line); margin-inline: calc(-1 * var(--sl-content-pad-x)) } .left { border-right: 1px solid var(--line) } .right { padding: 1.5rem var(--sl-content-pad-x) } .right .switch { display: inline-grid }
+.why { padding: 1.5rem var(--sl-content-pad-x); max-width: 42rem } .why .tag { color: var(--amber); font-size: .75rem } .left .diff pre { padding-left: calc(var(--sl-content-pad-x) + 1.5rem); font-size: .8125rem } .left .diff > div::before { left: var(--sl-content-pad-x) } .left .diff > div { padding-block: .5rem } .left .diff > div::before { top: .5rem }
+.term > * + * { margin-top: 1.25rem; padding-top: 1.25rem; border-top: 1px solid var(--line) } .term { margin-top: 1.25rem } .plus { background: var(--green-bg); padding: .5rem .875rem; margin-top: .5rem !important } .small, .none { color: var(--soft); font-size: .8125rem; line-height: 1.5rem } .left .none { padding: .75rem var(--sl-content-pad-x) }
+.pagination-links a { border-radius: 0 !important; box-shadow: none !important } site-search button { border-radius: 0 !important }
+@media (max-width: 64rem) { .panes, .answer, .cols { grid-template-columns: minmax(0, 1fr) } .left { border: 0; border-bottom: 1px solid var(--line) } .answer { gap: 2rem } .run { min-height: 0 } }
+@media (max-width: 56rem) { .suites { grid-template-columns: minmax(0, 1fr) } .only-small { display: block; width: 100% } .only-small .switch { display: grid }
+  html[data-toolchain="biome"] [data-suite]:not([data-suite="biome"]), html[data-toolchain="oxlint"] [data-suite]:not([data-suite="oxlint"]), html[data-toolchain="eslint"] [data-suite]:not([data-suite="eslint"]) { display: none } }
+@media (max-width: 40rem) { :root { --g: 2.25rem } .gutter span { padding-right: .4rem; font-size: .5625rem } .file > section { padding-inline: 1rem } .wide { margin-inline: -1rem } .wide pre { font-size: .75rem } .top { padding-inline: 1rem } }
+p > code { background: var(--raise); padding: .1em .3em }
+.cmd > code { background: none }

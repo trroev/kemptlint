@@ -1,0 +1,12 @@
+---
+import { OUTPUT, type Toolchain } from "../lib/data.ts"
+const { id, tool } = Astro.props as { id: string; tool: Toolchain }
+const run = OUTPUT[id]?.[tool]
+---
+{run ? (
+  <div class="output">
+    <p class="cmd"><span aria-hidden="true">$ </span>{run.command.replaceAll("FILE", `src/${id}.ts`)}</p>
+    <pre tabindex="0"><code>{run.text}</code></pre>
+    <p class:list={["exit", run.exit ? "fail" : "clear"]}>exit {run.exit}</p>
+  </div>
+) : <p class="none">Output not captured for this convention in the prototype.</p>}

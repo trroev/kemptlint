@@ -1,0 +1,24 @@
+---
+import { byId, fixtureOf, GOOD, LABEL, MARK, TOOLCHAINS } from "../lib/data.ts"
+import Md from "./Md.astro"
+import Output from "./Output.astro"
+import Source from "./Source.astro"
+const { id, drafted } = Astro.props as { id: string; drafted: boolean }
+const c = byId(id)
+const bad = fixtureOf(id)
+---
+<div class="form">
+  <div class="f-why"><h2>Rationale{drafted && " (draft)"}</h2><slot /></div>
+  <div class="f-ex"><h2><svg class="x" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8"/></svg>Bad</h2>{bad ? <Source code={bad.code} mark={MARK[id]} /> : <p class="none">This fixture is more than one file.</p>}</div>
+  <div class="f-ex"><h2><svg class="x" viewBox="0 0 12 12" aria-hidden="true"><path d="M1.5 6.5l3 3 6-7"/></svg>Good</h2>{GOOD[id] ? <Source code={GOOD[id]} /> : <p class="none">Not written yet.</p>}</div>
+  <div class="f-tools">
+    {TOOLCHAINS.map((t) => { const x = c.tools[t]; return (
+      <section class:list={[{ gapped: x.gap }]}>
+        <h2>{LABEL[t]}</h2>
+        <p class="stamp">{x.gap ? "Gap" : "Covered"}</p>
+        {x.gap ? <><p>Why: <Md text={x.gap} />.</p><p>A reviewer checks it instead. <code>init</code> writes this in <code>CODING_STANDARDS.md</code>:</p><p class="line"><Md text={x.line} /></p></> : <><ul>{x.rules.map((r) => <li><code>{r}</code></li>)}</ul>{x.notes.map((n) => <p class="small"><Md text={n} /></p>)}</>}
+        <details><summary>Output</summary><Output id={id} tool={t} /></details>
+      </section>
+    )})}
+  </div>
+</div>

@@ -1,0 +1,31 @@
+---
+import Md from "../components/Md.astro"
+import Sheet from "../components/Sheet.astro"
+import { conventions, fixtureOf, SECTIONS } from "../lib/data.ts"
+const [variant, , id] = Astro.locals.starlightRoute.id.split("/")
+---
+{variant === "c" ? <div class="side"><Sheet current={id} /></div> : variant === "a" ? <div class="side">
+  <a class="all" href="/a/conventions/" aria-current={id ? undefined : "page"}>All conventions</a>
+  {SECTIONS.map((section) => { const items = conventions.filter((c) => c.section === section); return (
+    <details data-nav-group={section} open={items.some((c) => c.id === id)}>
+      <summary>{section}<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 4l4 4-4 4"/></svg></summary>
+      <ul>{items.map((c) => <li><a href={`/a/conventions/${c.id}/`} aria-current={c.id === id ? "page" : undefined}><Md text={c.title} /></a></li>)}</ul>
+    </details>
+  )})}
+</div> : <div class="side">
+  {SECTIONS.map((section, i) => (
+    <section>
+      <h2>{variant === "a" && <span class="num">{i + 1}</span>}{section}</h2>
+      <ul>
+        {conventions.filter((c) => c.section === section).map((c) => (
+          <li><a href={`/${variant}/conventions/${c.id}/`} aria-current={c.id === id ? "page" : undefined}>
+            {variant === "a" ? <Md text={c.title} /> : (fixtureOf(c.id)?.name ?? `${c.id}/`)}
+          </a></li>
+        ))}
+      </ul>
+    </section>
+  ))}
+</div>}
+<script is:inline>
+  {const pane = document.getElementById("starlight__sidebar"); const now = pane?.querySelector("[aria-current]"); if (now) pane.scrollTop = now.offsetTop - innerHeight / 3}
+</script>

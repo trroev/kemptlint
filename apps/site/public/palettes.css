@@ -1,0 +1,7 @@
+/* CHOSEN: mono (black and white). The others are kept as a record of what was tried. Colour candidates for A and C. "First round" is whatever a.css and c.css set. red = a mistake, blue/hot = a gap. */
+:root[data-palette="mono"] { --paper: #0c0c0d; --ink: #ededec; --soft: #9c9c9e; --line: #2a2a2c; --fill: #d9d9d8; --red: #ff6a55; --blue: #ff6a55; --hot: #ff6a55 }
+:root[data-palette="mono"][data-theme="light"] { --paper: #fafafa; --ink: #0e0e0f; --soft: #636366; --line: #dcdcde; --fill: #0e0e0f; --red: #cf2a12; --blue: #cf2a12; --hot: #cf2a12 }
+:root[data-palette="cobalt"] { --paper: #0b1020; --ink: #e6eaf5; --soft: #98a2be; --line: #242c46; --fill: #8fa8ff; --red: #ff8378; --blue: #8fa8ff; --hot: #ffb86b }
+:root[data-palette="cobalt"][data-theme="light"] { --paper: #f4f6fa; --ink: #0d1530; --soft: #56607c; --line: #d3d9e6; --fill: #1f3fd1; --red: #bf2419; --blue: #1f3fd1; --hot: #a84300 }
+:root[data-palette="butter"] { --paper: #15130c; --ink: #f3e8bd; --soft: #aaa07a; --line: #353020; --fill: #f0dc8a; --red: #ff8369; --blue: #8fc7e8; --hot: #ff8369 }
+:root[data-palette="butter"][data-theme="light"] { --paper: #f5eabb; --ink: #1c190e; --soft: #625a38; --line: #d9cc93; --fill: #1c190e; --red: #b02a10; --blue: #1b5377; --hot: #b02a10 }

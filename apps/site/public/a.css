@@ -1,0 +1,102 @@
+/* A. Manual: Caslon, two inks, a hanging margin. */
+:root { --mono: "Commit Mono", ui-monospace, monospace; --display: "Caslon Condensed", "Times New Roman", serif; --text: "Caslon Text", Georgia, serif;
+  --paper: #111714; --ink: #e4e9df; --soft: #a3aea5; --line: #2f3933; --red: #ff8b7e; --blue: #a4bdff; --focus: var(--blue);
+  --sl-font: var(--text); --sl-font-mono: var(--mono);
+  --sl-color-bg: var(--paper); --sl-color-bg-nav: var(--paper); --sl-color-bg-sidebar: var(--paper); --sl-color-black: var(--paper); --sl-color-white: var(--ink); --sl-color-text: var(--ink); --sl-color-gray-2: var(--ink); --sl-color-gray-3: var(--soft); --sl-color-gray-5: var(--line); --sl-color-gray-6: var(--line); --sl-color-hairline: var(--line); --sl-color-hairline-shade: transparent; --sl-color-text-accent: var(--ink); --sl-color-accent: var(--blue);
+  --sl-content-width: 62rem; --sl-sidebar-width: 20rem; --sl-nav-height: 4rem; --sl-nav-pad-x: clamp(1.25rem, 3vw, 3rem); --sl-content-pad-x: clamp(1.25rem, 3vw, 3rem); --margin: 9rem; --sl-sidebar-pad-x: calc(var(--sl-nav-pad-x) - .25rem) }
+:root[data-theme="light"] { --paper: #edf0ea; --ink: #17201b; --soft: #55615a; --line: #c5ccc3; --red: #b3261a; --blue: #2747a8 }
+body { background: var(--paper); color: var(--ink); font: 1rem/1.65 var(--text) }
+::selection { background: var(--ink); color: var(--paper) }
+code, pre { font-size: .875em }
+.top { height: 4rem; padding: 0 clamp(1.25rem, 3vw, 3rem) }
+.brand { font: 600 1.5rem/1 var(--display) }
+.bar nav { font-size: .9375rem } .bar nav a:hover, .brand:hover { text-decoration: underline; text-underline-offset: .3em; text-decoration-thickness: 1px }
+main > section { padding-inline: clamp(1.25rem, 3vw, 3rem) }
+h1, h2 { font-family: var(--display); font-weight: 500; letter-spacing: -.012em }
+.num { font-variant-numeric: tabular-nums }
+
+.title-page { min-height: calc(100svh - 4rem); display: flex; flex-direction: column; justify-content: space-between; gap: 3rem; padding-block: clamp(1rem, 4vh, 3rem) clamp(5rem, 11vh, 7rem) }
+.title-page h1 { font-size: clamp(4.25rem, min(14vw, 19svh), 12rem); line-height: .88; margin-left: -.035em }
+.under { display: grid; grid-template-columns: 1fr minmax(0, 34rem); gap: 2rem; align-items: end }
+.more { font: italic 500 clamp(1.5rem, 2.2vw, 2rem)/1 var(--display) }
+.under p + .copy { margin-top: 1.5rem }
+.copy { border-block: 1px solid var(--ink); padding: 0; width: 100%; justify-content: space-between; min-height: 3.25rem; transition: background .15s, color .15s, padding .25s cubic-bezier(.3, 1, .3, 1) }
+.copy code { font-size: 1rem }
+.copy:hover, .copy[data-copied] { background: var(--ink); color: var(--paper); padding-inline: 1rem }
+
+.row { display: grid; grid-template-columns: var(--margin) minmax(0, 1fr); gap: 0 2rem }
+aside, .page-title p { color: var(--soft); font-style: italic; font-size: .9375rem }
+.landing { --margin: clamp(9rem, 24vw, 24rem) }
+.sample { padding-block: 6rem }
+.sample .head { align-items: baseline; margin-bottom: 1.5rem } .sample .head .num { font: 500 1.75rem/1 var(--display) }
+.sample h2 { font-size: clamp(2.75rem, 5vw, 4.25rem); line-height: .95 } h2 a { text-decoration: none } h2 a:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .12em }
+h1 code, .landing h2 code { font: inherit; font-style: italic }
+.entry .row { padding-block: 2rem; border-top: 1px solid var(--line) } .entry .lede { border: 0; padding-top: 0 }
+.rationale p { font-size: clamp(1.0625rem, 1.3vw, 1.1875rem); line-height: 1.5; max-width: 34em }
+.pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2.5rem } .pair.stack { grid-template-columns: minmax(0, 1fr); gap: 1.5rem }
+figcaption { font-style: italic; margin-bottom: .75rem } figure pre { font-size: .9375rem; line-height: 1.8; padding-bottom: .5rem }
+.pair figure:first-child figcaption { color: var(--red) }
+mark { text-decoration: underline wavy var(--red) 1.5px; text-underline-offset: .35em; color: var(--red) }
+.switch { border-bottom: 1px solid var(--line) } .switch::before { border-bottom: 2px solid var(--ink); bottom: -1px }
+.switch label { color: var(--soft); transition: color .15s } .switch label:hover, .switch label:has(:checked) { color: var(--ink) }
+.tool { padding-top: 1.5rem; max-width: 46rem } .tool > * + *, .query > * + * { margin-top: .75rem }
+.small { font-size: .9375rem; color: var(--soft) }
+.query { border-left: 2px solid var(--blue); padding-left: 1.25rem } .query strong { color: var(--blue) }
+.query blockquote { margin: 1rem 0 0; padding: 0; border: 0; font: italic 1.0625rem/1.5 var(--text); color: var(--ink) }
+.output { font-size: .9375rem; margin-top: 1.5rem !important; line-height: 1.6 } .output .cmd { font: .8125rem/1.6 var(--mono); margin-bottom: .75rem }
+.output pre { font-size: .8125rem; color: var(--soft); white-space: pre-wrap; overflow-wrap: anywhere } .output code { font-size: 1em } .exit { font: .8125rem/1.6 var(--mono); margin-top: .75rem } .exit.fail { color: var(--red) }
+.none { color: var(--soft); font-style: italic }
+.proof, .init { padding-block: 6rem; }
+.proof h2, .init h2, .index h2 { font-size: clamp(2rem, 3.4vw, 2.875rem); line-height: 1; max-width: 15em }
+.proof p, .init p { max-width: 36em; margin-top: 1.5rem }
+.index { padding-block: 5rem } .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 2rem; margin-top: 2rem }
+.search input { font: inherit; color: inherit; background: none; border: 0; border-bottom: 1px solid var(--soft); border-radius: 0; height: 2.25rem; width: 11rem } .search input::placeholder { color: var(--soft); opacity: 1; font-style: italic }
+.check { display: inline-flex; align-items: center; gap: .5rem; min-height: 2.25rem } .check input { accent-color: var(--ink); width: 1rem; height: 1rem }
+.score { margin-top: 1rem; color: var(--soft) }
+.columns { columns: 3 21rem; column-gap: 3.5rem; margin-top: 3.5rem }
+.columns section { break-inside: avoid; padding-bottom: 2.25rem } .columns h3 { font: 600 1.5rem/1.2 var(--display); padding-bottom: .5rem; border-bottom: 1px solid var(--ink) }
+.columns .num { display: inline-block; flex: 0 0 2.75rem; width: 2.75rem }
+.columns li a { display: flex; align-items: baseline; text-decoration: none; padding: .4rem 0; border-bottom: 1px solid var(--line); font-size: .9375rem; line-height: 1.45 }
+.columns li .num { color: var(--soft) } .columns .t { flex: 1 } .columns li a:hover .t { text-decoration: underline; text-underline-offset: .25em; text-decoration-thickness: 1px }
+.columns .g { color: var(--blue); font-weight: 700; margin-left: 1rem }
+.log { margin-top: 2rem; max-width: 46rem } .log li { font: .875rem/1.5 var(--mono); padding: .6rem 0; border-top: 1px solid var(--line) }
+.end { padding-block: 8rem 10rem } .end h2 { font-size: clamp(2.75rem, 7vw, 6rem); line-height: .88; margin-bottom: 3rem } .end .copy { max-width: 34rem }
+
+/* Starlight */
+ .sidebar-pane { border: 0 !important }
+.side { padding: 1.75rem .25rem 4rem; font-size: .9375rem }
+.side .all, .side summary { display: flex; align-items: center; justify-content: space-between; min-height: 2.25rem; line-height: 1.35; text-decoration: none; color: var(--ink) }
+.side .all { margin-bottom: .75rem } .side .all:hover { text-decoration: underline; text-underline-offset: .3em; text-decoration-thickness: 1px }
+.side summary { cursor: pointer; list-style: none } .side summary::-webkit-details-marker { display: none }
+.side summary svg { width: 1rem; height: 1rem; flex: none; fill: none; stroke: var(--soft); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; transition: rotate .2s cubic-bezier(.3, 1, .3, 1) } .side summary:hover svg { stroke: var(--ink) } .side details[open] > summary svg { rotate: 90deg }
+.side details { interpolate-size: allow-keywords } .side details::details-content { block-size: 0; overflow: clip; opacity: 0; transition: block-size .22s cubic-bezier(.3, 1, .3, 1), opacity .15s, content-visibility .22s allow-discrete } .side details[open]::details-content { block-size: auto; opacity: 1 }
+.side ul { border-left: 1px solid var(--line); margin: .125rem 0 .75rem }
+.side li a { display: block; padding: .3125rem 0 .3125rem 1rem; margin-left: -1px; border-left: 1px solid transparent; font-size: .875rem; line-height: 1.4; text-decoration: none; color: var(--soft); transition: color .12s } .side li a:hover { color: var(--ink) }
+.side li a[aria-current] { color: var(--ink); border-color: var(--ink) } .side .all[aria-current] { font-weight: 700 }
+.content-panel { border: 0 !important } .content-panel:first-of-type { padding-block: 3rem 0 }
+.page-title { display: grid; grid-template-columns: var(--margin) 1fr; gap: 0 2rem; align-items: baseline } .page-title p { margin: 0 } .page-title .num { font: 500 1.5rem/1 var(--display); color: var(--ink); display: block; margin-bottom: .25rem }
+.page-title h1 { font: 500 clamp(2.5rem, 4.4vw, 3.75rem)/.95 var(--display); margin: 0; letter-spacing: -.015em } .page-title h1 code { font: inherit; font-style: italic }
+.pagination-links a { border: 0 !important; border-top: 1px solid var(--ink) !important; border-radius: 0 !important; box-shadow: none !important; padding-inline: 0 !important }
+site-search button { border-radius: 0 !important; border-width: 0 0 1px !important; background: none !important }
+@media (min-width: 72rem) { .page .bar nav { margin-left: auto } }
+@media (max-width: 50rem) {
+  .row, .page-title, .landing .row { grid-template-columns: minmax(0, 1fr); gap: .75rem } .pair, .under { grid-template-columns: minmax(0, 1fr) } .sample, .proof, .init, .index { padding-block: 3.5rem } aside:empty { display: none } .search { flex: 1 } .search input { width: 100% }
+}
+
+/* Header: sticky, barely translucent. The blur sits on a pseudo-element, so fixed children keep the viewport. */
+.top { position: sticky; top: 0; z-index: 10 }
+.page > .header { background: none; border: 0 }
+.top::before, .page > .header::before { content: ""; position: absolute; inset: 0; z-index: -1; background: color-mix(in srgb, var(--paper) 82%, transparent); -webkit-backdrop-filter: blur(14px) saturate(1.4); backdrop-filter: blur(14px) saturate(1.4); border-bottom: 1px solid color-mix(in srgb, var(--ink) 9%, transparent) }
+@media (prefers-reduced-transparency: reduce) { .top::before, .page > .header::before { background: var(--paper); -webkit-backdrop-filter: none; backdrop-filter: none } }
+.more-link { margin-top: 1rem } .more-link a { text-underline-offset: .3em; text-decoration-thickness: 1px }
+
+/* Coverage table */
+.page-title.plain { display: block }
+.coverage { --gap: var(--blue) } .coverage .intro { max-width: 40rem; font-size: 1.0625rem } .coverage .controls { margin: 2rem 0 1.5rem; gap: 1rem 1.75rem } .coverage .switch { display: none } .count { color: var(--soft); font-size: .875rem; margin-left: auto }
+.coverage table { width: 100%; border-collapse: separate; border-spacing: 0; table-layout: fixed; text-align: left; font-size: .9375rem; line-height: 1.4 } .coverage th { font-weight: 400 } .coverage thead th:first-child { width: 46% }
+.coverage thead th { position: sticky; top: var(--sl-nav-height); z-index: 2; background: var(--paper); padding: .75rem 1rem .75rem 0; border-bottom: 1px solid var(--ink) } .coverage small { display: block; font-size: .8125rem; color: var(--soft) }
+.coverage .group th { padding: 1.75rem 0 .5rem; font: 600 1.25rem/1.2 var(--display); border-bottom: 1px solid var(--line) }
+.coverage [data-row] > * { padding: .5625rem 1rem .5625rem 0; border-bottom: 1px solid var(--line); vertical-align: top } .coverage [data-row] a { text-decoration: none } .coverage [data-row] a:hover { text-decoration: underline; text-underline-offset: .25em; text-decoration-thickness: 1px }
+.coverage td svg { width: 1rem; height: 1rem; fill: none; stroke: var(--soft); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; vertical-align: -.15em } .coverage td b { color: var(--gap) }
+@media (max-width: 50rem) { .coverage .switch { display: grid; width: 100% } .coverage table { table-layout: auto } .coverage thead th:first-child { width: 58% }
+  html[data-toolchain="biome"] [data-col]:not([data-col="biome"]), html[data-toolchain="oxlint"] [data-col]:not([data-col="oxlint"]), html[data-toolchain="eslint"] [data-col]:not([data-col="eslint"]) { display: none } }

@@ -1,0 +1,30 @@
+---
+import { conventions, covered, LABEL, SECTIONS, SHORT, TOOLCHAINS, total } from "../lib/data.ts"
+import Md from "./Md.astro"
+import Switch from "./Switch.astro"
+---
+<div class="not-content coverage" data-filter>
+  <p class="intro">Every convention has a file that breaks it. A toolchain covers the convention if it reports that file. Where it can’t, that’s a gap, and <code>init</code> writes the convention into <code>CODING_STANDARDS.md</code> for a reviewer to check.</p>
+  <div class="controls">
+    <label class="search"><span class="vh">Filter conventions</span><input type="search" placeholder="Filter" autocomplete="off" /></label>
+    <label class="check"><input type="checkbox" data-gaps-only /> Gaps only</label>
+    <span class="count" aria-live="polite" data-count></span>
+    <Switch />
+  </div>
+  <table>
+    <thead><tr><th scope="col">Convention</th>{TOOLCHAINS.map((t) => <th scope="col" data-col={t}><span class="name">{SHORT[t]}</span><span class="vh">{LABEL[t]}</span> <small>{covered(t)} of {total}</small></th>)}</tr></thead>
+    {SECTIONS.map((section) => (
+      <tbody data-group>
+        <tr class="group"><th scope="rowgroup" colspan="4">{section}</th></tr>
+        {conventions.filter((c) => c.section === section).map((c) => (
+          <tr data-row data-text={`${c.title.replaceAll("`", "")} ${c.id}`} data-gaps={c.gaps.join(" ")}>
+            <th scope="row"><a href={`/a/conventions/${c.id}/`}><Md text={c.title} /></a></th>
+            {TOOLCHAINS.map((t) => { const { gap } = c.tools[t]; return (
+              <td data-col={t}>{gap ? <><b>Gap</b><small><Md text={gap} /></small></> : <><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-6.5"/></svg><span class="vh">Covered</span></>}</td>
+            )})}
+          </tr>
+        ))}
+      </tbody>
+    ))}
+  </table>
+</div>

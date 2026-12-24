@@ -1,0 +1,13 @@
+---
+// A and C are the finalists. B is still at /b/.
+const NAMES = { a: "Manual", b: "Source file", c: "Inspection sheet" }
+const keys = ["a", "c"]
+const [, current = "a", ...rest] = Astro.url.pathname.split("/")
+const at = keys.indexOf(current)
+const to = (i: number) => `/${[keys.at(i % 2), ...rest].join("/")}`
+---
+<nav class="variant-bar" aria-label="Prototype controls">
+  <a href={to(at - 1)} data-variant-prev aria-label="Previous variant">←</a>
+  <span><b>{current.toUpperCase()}</b> {NAMES[current as "a"]}</span>
+  <a href={to(at + 1)} data-variant-next aria-label="Next variant">→</a>
+</nav>

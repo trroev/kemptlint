@@ -1,0 +1,32 @@
+---
+// One tile per convention, one band per toolchain. A gap is a hole with a stroke through it.
+import { conventions, LABEL, TOOLCHAINS } from "../lib/data.ts"
+import Md from "./Md.astro"
+const { current, start = "no-enum" } = Astro.props as { current?: string | undefined; start?: string }
+---
+<div data-sheet class="sheet">
+  <ul class="tiles">
+    {conventions.map((c) => (
+      <li><a
+        data-tile
+        data-start={!current && c.id === start ? "" : undefined}
+        aria-current={c.id === current ? "page" : undefined}
+        href={`/c/conventions/${c.id}/`}
+        aria-label={`${c.title.replaceAll("`", "")}. ${c.gaps.length ? `Gap in ${c.gaps.map((t) => LABEL[t]).join(" and ")}` : "Covered in every toolchain"}`}
+      >
+        {TOOLCHAINS.map((t) => <i class:list={[t, { gap: c.tools[t].gap }]} />)}
+        <template>
+          <span data-for-cell="number">{c.index}</span>
+          <span data-for-cell="title"><Md text={c.title} /></span>
+          {TOOLCHAINS.map((t) => { const x = c.tools[t]; return (
+            <span data-for-cell={t}>{x.gap ? <><b class="is-gap">Gap</b> {x.gap}</> : <><b>Covered</b> <code>{x.rules[0]}</code>{x.rules.length > 1 && ` and ${x.rules.length - 1} more`}</>}</span>
+          )})}
+        </template>
+      </a></li>
+    ))}
+  </ul>
+  <dl class="readout" data-readout>
+    <div class="r-title"><dt data-cell="number"></dt><dd data-cell="title"></dd></div>
+    {TOOLCHAINS.map((t) => <div class={t}><dt>{LABEL[t]}</dt><dd data-cell={t}></dd></div>)}
+  </dl>
+</div>

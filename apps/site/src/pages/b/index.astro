@@ -1,0 +1,81 @@
+---
+// PROTOTYPE variant B: the page is a source file. One gutter, one failing line, then the tools' answer.
+import Copy from "../../components/Copy.astro"
+import Landing from "../../components/Landing.astro"
+import Md from "../../components/Md.astro"
+import Output from "../../components/Output.astro"
+import Source from "../../components/Source.astro"
+import Switch from "../../components/Switch.astro"
+import { byId, conventions, covered, fixtureOf, GOOD, INIT_LOG, INIT_NEXT, LABEL, TESTS, TOOLCHAINS, total } from "../../lib/data.ts"
+const c = byId("no-enum")
+const verdict = { biome: "Caught.", eslint: "Caught.", oxlint: "Missed. That’s a gap." }
+---
+<Landing variant="b">
+  <div class="file">
+    <div class="gutter" aria-hidden="true">{Array.from({ length: 400 }, (_, i) => <span>{i + 1}</span>)}</div>
+
+    <section class="hero">
+      <Source class="big" code={fixtureOf("no-enum")?.code ?? ""} mark="enum Color" />
+      <div class="answer">
+        <div class="pitch">
+          <h1>The same conventions, in whichever toolchain you use.</h1>
+          <p>For TypeScript and React. One person’s opinions, held to the same fixtures in Biome, oxlint + oxfmt and ESLint + Prettier.</p>
+          <Copy />
+        </div>
+        <div class="run">
+          <Switch />
+          {TOOLCHAINS.map((t) => <div data-for={t}><p class="verdict"><span aria-hidden="true">{c.tools[t].gap ? "○" : "×"}</span> {verdict[t]}</p><Output id="no-enum" tool={t} /></div>)}
+        </div>
+      </div>
+    </section>
+
+    <section class="hunk">
+      <h2>Write this instead</h2>
+      <div class="diff wide">
+        <div class="del"><span class="vh">Remove</span><Source code={fixtureOf("no-enum")?.code ?? ""} /></div>
+        <div class="add"><span class="vh">Add</span><Source code={GOOD["no-enum"] ?? ""} /></div>
+      </div>
+      <div class="cols">
+        <p>An <code>enum</code> emits code of its own, so tools that only strip types can’t run it. A union is gone by the time the code runs. <a href="/b/conventions/no-enum/">Read the convention</a></p>
+        <div>{TOOLCHAINS.map((t) => { const x = c.tools[t]; return <div data-for={t}>{x.gap ? <p><b class="gapc">○ Gap.</b> oxlint can’t catch this yet: <Md text={x.gap} />. So <code>init</code> writes the convention into <code>CODING_STANDARDS.md</code>, for a reviewer to check.</p> : <p><b class="ok">✔ Covered</b> in {LABEL[t]} by <code>{x.rules[0]}</code>.</p>}</div> })}</div>
+      </div>
+    </section>
+
+    <section class="hunk" id="coverage" data-filter>
+      <h2>Every convention has a file that breaks it</h2>
+      <p class="intro">Each toolchain has to report that file, or it’s listed as a gap. This is the test run: {TESTS} tests, all passing, gaps included.</p>
+      <div class="controls">
+        <label class="search"><span class="vh">Filter conventions</span><span aria-hidden="true">/</span><input type="search" placeholder="filter conventions" autocomplete="off" /></label>
+        <label class="check"><input type="checkbox" data-gaps-only /> Gaps only</label>
+        <span class="only-small"><Switch /></span>
+      </div>
+      <div class="suites">
+        {TOOLCHAINS.map((t) => (
+          <div class="suite" data-suite={t}>
+            <h3>{LABEL[t]} <span>{covered(t)} of {total}</span></h3>
+            <ul>
+              {conventions.map((x) => { const g = x.tools[t].gap; return (
+                <li data-row data-tool={t} data-gaps={g ? t : ""} data-text={`${x.title} ${x.id}`} class:list={{ isgap: g }}>
+                  <a href={`/b/conventions/${x.id}/`}><span class="m" aria-hidden="true">{g ? "○" : "✔"}</span><span>{g ? "gap" : "covers"}: <Md text={x.title} />{g && <small><Md text={g} /></small>}</span></a>
+                </li>
+              )})}
+            </ul>
+          </div>
+        ))}
+      </div>
+      <p class="vh" aria-live="polite" data-count></p>
+    </section>
+
+    <section class="hunk">
+      <h2>What init does to a repo</h2>
+      <p class="intro">It asks for a toolchain, then sets it up. If a linter is already there, it lists the config it would delete and asks first. It only deletes files that git can restore.</p>
+      <div class="diff wide log">
+        <p class="cmd">$ npx kemptlint init --toolchain oxlint --yes</p>
+        <ul class="add">{INIT_LOG.map((l) => <li>{l}</li>)}</ul>
+        <p class="next">{INIT_NEXT}</p>
+      </div>
+    </section>
+
+    <section class="last"><h2 class="vh">Install</h2><Copy /><p>Needs Node 22.18 or newer.</p></section>
+  </div>
+</Landing>

@@ -1,0 +1,49 @@
+---
+// PROTOTYPE variant C: the coverage grid is the page. Everything else annotates it.
+import Convention from "../../components/ConventionC.astro"
+import Copy from "../../components/Copy.astro"
+import Landing from "../../components/Landing.astro"
+import Md from "../../components/Md.astro"
+import Sheet from "../../components/Sheet.astro"
+import Switch from "../../components/Switch.astro"
+import { byId, conventions, covered, gapCount, INIT_LOG, LABEL, TOOLCHAINS, total } from "../../lib/data.ts"
+---
+<Landing variant="c">
+  <section class="hero" id="coverage">
+    <h1>{total} conventions. <br />3 toolchains. <br />{gapCount} gaps.</h1>
+    <div class="pitch">
+      <p>One person’s lint and format conventions for TypeScript and React, enforced the same way whichever toolchain you use.</p>
+      <Copy />
+    </div>
+    <Sheet />
+  </section>
+
+  <section class="specimen">
+    <h2><a href="/c/conventions/no-enum/">Number {byId("no-enum").index}: <Md text={byId("no-enum").title} /></a></h2>
+    <Convention id="no-enum" drafted><p>An <code>enum</code> is one of the few parts of TypeScript that emits code of its own, so tools that only strip types can’t run it. A union does the same job, and is gone by the time the code runs.</p></Convention>
+  </section>
+
+  <section class="gaps">
+    <div>
+      <h2>Every hole is on the record</h2>
+      <p>A filled band means a toolchain reported a file written to break that convention. A hole means it can’t yet. Those conventions go into <code>CODING_STANDARDS.md</code>, for a reviewer to check.</p>
+      <Switch />
+      <p class="big-score">{TOOLCHAINS.map((t) => <span data-for={t}>{covered(t)}<small> of {total}</small></span>)}</p>
+    </div>
+    <div>
+      {TOOLCHAINS.map((t) => (
+        <ol data-for={t}>
+          {conventions.filter((c) => c.tools[t].gap).map((c) => { const x = c.tools[t]; return <li><a href={`/c/conventions/${c.id}/`}><span>{c.index}</span><span><Md text={c.title} /><small><Md text={x.gap ?? ""} /></small></span></a></li> })}
+          {covered(t) === total && <li class="nothing">No gaps in {LABEL[t]}.</li>}
+        </ol>
+      ))}
+    </div>
+  </section>
+
+  <section class="init">
+    <div><h2>What <code>init</code> leaves behind</h2><p>It asks for a toolchain, then sets it up. If the repo has a linter already, it lists the config it would delete and asks first. It only deletes files that git can restore.</p></div>
+    <ul>{INIT_LOG.map((l) => <li><svg class="x" viewBox="0 0 12 12" aria-hidden="true"><path d="M1.5 6.5l3 3 6-7"/></svg>{l}</li>)}</ul>
+  </section>
+
+  <section class="end"><h2>Hold your repo to it.</h2><Copy /></section>
+</Landing>

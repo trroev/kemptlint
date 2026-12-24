@@ -1,0 +1,75 @@
+---
+// PROTOTYPE variant A: a printed manual. Title page, one entry, then the index.
+import Convention from "../../components/ConventionA.astro"
+import Copy from "../../components/Copy.astro"
+import Landing from "../../components/Landing.astro"
+import Md from "../../components/Md.astro"
+import { byId, conventions, INIT_LOG, SECTIONS, SHORT, total } from "../../lib/data.ts"
+const entry = byId("no-any")
+---
+<Landing variant="a">
+  <section class="title-page">
+    <h1>No any. <br />No enum. <br />No var.</h1>
+    <div class="under">
+      <p class="more">And {total - 3} more.</p>
+      <div>
+        <p>One person’s lint and format conventions for TypeScript and React, held to the same tests in Biome, oxlint&nbsp;+&nbsp;oxfmt or ESLint&nbsp;+&nbsp;Prettier.</p>
+        <Copy />
+      </div>
+    </div>
+  </section>
+
+  <section class="sample">
+    <div class="row head"><p class="num">{entry.number}</p><h2><a href="/a/conventions/no-any/"><Md text={entry.title} /></a></h2></div>
+    <Convention id="no-any" drafted>
+      <p><code>any</code> doesn’t describe a value. It switches the type checker off, and it spreads: whatever touches an <code>any</code> stops being checked too. <code>unknown</code> accepts the same values, but makes you look at one before you use it.</p>
+    </Convention>
+  </section>
+
+  <section class="row proof">
+    <aside>Proof</aside>
+    <div>
+      <h2>Every convention comes with a file that breaks it.</h2>
+      <p>The file breaks that convention and nothing else. Each toolchain is tested against it. One more file breaks nothing, and every toolchain has to stay quiet about it.</p>
+    </div>
+  </section>
+
+  <section class="index">
+    <div class="row head">
+      <aside>Index</aside>
+      <div>
+        <h2>All {total} of them.</h2>
+        <p class="more-link"><a href="/a/conventions/">See how each toolchain covers them</a></p>
+      </div>
+    </div>
+    <div class="columns">
+      {SECTIONS.map((section, i) => (
+        <section>
+          <h3><span class="num">{i + 1}</span>{section}</h3>
+          <ol>
+            {conventions.filter((c) => c.section === section).map((c) => (
+              <li>
+                <a href={`/a/conventions/${c.id}/`}><span class="num">{c.number}</span><span class="t"><Md text={c.title} /></span></a>
+              </li>
+            ))}
+          </ol>
+        </section>
+      ))}
+    </div>
+  </section>
+
+  <section class="row init">
+    <aside>Installation</aside>
+    <div>
+      <h2>One command, and it asks before it deletes.</h2>
+      <p><code>init</code> asks which toolchain you want and sets it up. If the repo already has a linter or formatter, it lists the config it would delete and asks first. It only deletes files that git can restore.</p>
+      <ul class="log">{INIT_LOG.map((l) => <li>{l}</li>)}</ul>
+      <p class="small">From a real run with {SHORT.oxlint} chosen.</p>
+    </div>
+  </section>
+
+  <section class="end">
+    <h2>Yours may differ. <br />These don’t.</h2>
+    <Copy />
+  </section>
+</Landing>

@@ -1,0 +1,55 @@
+/* C. Inspection sheet: one hue, two tones. Filled is covered, hollow is a gap. */
+:root { --mono: "Commit Mono", ui-monospace, monospace; --sans: "Archivo", system-ui, sans-serif;
+  --paper: #22070f; --ink: #f2cfcb; --soft: #c99a99; --line: #562732; --fill: #f2cfcb; --hot: #ff9466; --focus: var(--hot); --pad: clamp(1.25rem, 2.5vw, 2.25rem);
+  --sl-font: var(--sans); --sl-font-mono: var(--mono);
+  --sl-color-bg: var(--paper); --sl-color-bg-nav: var(--paper); --sl-color-bg-sidebar: var(--paper); --sl-color-black: var(--paper); --sl-color-white: var(--ink); --sl-color-text: var(--ink); --sl-color-gray-2: var(--ink); --sl-color-gray-3: var(--soft); --sl-color-gray-5: var(--line); --sl-color-gray-6: var(--line); --sl-color-hairline: var(--line); --sl-color-hairline-shade: var(--line); --sl-color-text-accent: var(--ink); --sl-color-accent: var(--hot);
+  --sl-content-width: 76rem; --sl-sidebar-width: 20rem; --sl-nav-height: 3.5rem; --sl-nav-pad-x: var(--pad); --sl-content-pad-x: var(--pad); --sl-sidebar-pad-x: var(--pad) }
+:root[data-theme="light"] { --paper: #f1d3cf; --ink: #33081a; --soft: #75394a; --line: #d6a8a8; --fill: #33081a; --hot: #a32a00 }
+body { background: var(--paper); color: var(--ink); font: 400 1rem/1.5 var(--sans) }
+::selection { background: var(--ink); color: var(--paper) }
+code, pre { font-size: .9em }
+.top { height: 3.5rem; padding: 0 var(--pad) } .bar { font-size: .9375rem } .brand { font-weight: 700; font-stretch: 118% } .bar nav a:hover { text-decoration: underline; text-underline-offset: .3em }
+main > section { padding: clamp(3.5rem, 8vw, 7rem) var(--pad) 0 }
+h1, h2 { font-weight: 550; letter-spacing: -.025em; line-height: 1.02 } h2 a { text-decoration: none } h2 a:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .12em } h2 code { font: inherit }
+.landing h2 { font-size: clamp(2rem, 4vw, 3.5rem) }
+.hero { display: grid; grid-template-columns: 1fr minmax(0, 27rem); gap: clamp(1.5rem, 4vh, 3rem) 3rem; align-items: end; padding-top: clamp(1rem, 3vh, 2rem) !important }
+.hero h1 { font-size: clamp(2.5rem, 6vw, 5.75rem); font-stretch: 108% }
+.pitch p { margin-bottom: 1.25rem; font-size: 1.0625rem }
+.copy { background: var(--ink); color: var(--paper); padding: 0 1.125rem; width: 100%; justify-content: space-between; min-height: 3rem; transition: background .15s } .copy:hover { background: var(--hot) } .copy[data-copied] { background: var(--ink) }
+.hero .sheet { grid-column: 1 / -1 }
+.tiles { display: grid; grid-template-columns: repeat(19, minmax(0, 1fr)); gap: clamp(3px, .45vw, 7px) }
+.tiles a { display: grid; gap: 2px; aspect-ratio: 1; position: relative; outline-offset: 2px }
+.tiles i { background: var(--fill); transition: opacity .18s }
+.tiles i.gap { background: linear-gradient(to top right, transparent calc(50% - .8px), var(--hot) calc(50% - .8px) calc(50% + .8px), transparent calc(50% + .8px)); box-shadow: inset 0 0 0 1.5px var(--hot) }
+.tiles:hover a:not(:hover) i, .tiles:focus-within a:not([data-active]) i { opacity: .5 }
+.tiles a[aria-current]::after { content: ""; position: absolute; inset: -4px; border: 2px solid var(--hot) }
+.tiles a[data-active] { z-index: 1 }
+.hero .tiles a[data-active]::after { content: ""; position: absolute; inset: -4px; border: 2px solid var(--ink) }
+.readout { display: grid; grid-template-columns: 1.25fr 1fr 1fr 1fr; gap: 1.5rem; margin-top: 1.5rem !important; min-height: 5.5rem }
+.readout > div { border-top: 1px solid var(--ink); padding-top: .625rem; font-size: .875rem; min-width: 0; overflow-wrap: anywhere } .readout dt { color: var(--soft) } .r-title dd { font-size: 1.25rem; line-height: 1.2; font-weight: 600 } .readout b { font-weight: 600; display: block } .is-gap { color: var(--hot) }
+.specimen h2 { margin-bottom: 2rem }
+.form { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); border: 1px solid var(--ink) } .form > div { grid-column: span 2; padding: 1.25rem; border-right: 1px solid var(--line); min-width: 0 } .form > div:nth-child(3) { border: 0 }
+.form h2 { font-size: .9375rem; font-weight: 600; letter-spacing: 0; line-height: 1.4; margin-bottom: .75rem; display: flex; gap: .5rem; align-items: center } .f-why p { font-size: 1.0625rem }
+.x { width: .8em; height: .8em; fill: none; stroke: currentColor; stroke-width: 2; flex: none }
+.f-ex pre { font-size: .8125rem; line-height: 1.7; white-space: pre-wrap; overflow-wrap: anywhere } .f-ex code { font-size: 1em } mark { color: var(--red, var(--hot)); text-decoration: underline 2px; text-underline-offset: .3em }
+.form .f-tools { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 0; border: 0; border-top: 1px solid var(--ink) } .f-tools section { padding: 1.25rem; border-right: 1px solid var(--line); font-size: .9375rem } .f-tools section:last-child { border: 0 } .f-tools section > * + * { margin-top: .75rem }
+.f-tools h2 { margin: 0 } .stamp { font-size: clamp(2rem, 3.2vw, 3rem); font-weight: 550; line-height: 1; letter-spacing: -.03em; margin: .25rem 0 1.25rem !important } .gapped .stamp { color: var(--hot) } .f-tools code { overflow-wrap: anywhere }
+.line { border-left: 2px solid var(--hot); padding-left: .875rem } .small, .none { color: var(--soft); font-size: .875rem }
+summary { cursor: pointer; min-height: 1.75rem; width: fit-content; font-weight: 600; font-size: .875rem } details .output { padding-top: .5rem } .output { font: .75rem/1.55 var(--mono) } .output pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 1em; margin: .625rem 0; color: var(--soft) } .output code { font-size: 1em } .cmd { overflow-wrap: anywhere } .exit { font-weight: 700 }
+.gaps, .init { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 4rem } .gaps p, .init p { max-width: 34rem; margin-top: 1.25rem } .gaps .switch { margin-top: 2rem }
+.switch { box-shadow: inset 0 0 0 1px var(--ink); font-size: .875rem } .switch::before { background: var(--ink) } .switch label { z-index: 1; transition: color .15s } .switch label:has(:checked) { color: var(--paper) }
+.big-score { font-size: clamp(5rem, 11vw, 10rem); line-height: .95; font-weight: 550; letter-spacing: -.05em; font-variant-numeric: tabular-nums } .big-score small { font-size: 1.25rem; letter-spacing: 0; font-weight: 400 }
+.gaps li { border-top: 1px solid var(--line) } .gaps ol { border-bottom: 1px solid var(--line) } .gaps li a { display: grid; grid-template-columns: 3rem 1fr; padding: .7rem 0; text-decoration: none; font-weight: 550 } .gaps li a:hover { background: color-mix(in srgb, var(--ink) 8%, transparent) } .gaps li a > :first-child { color: var(--soft); font-weight: 400; font-variant-numeric: tabular-nums } .gaps small { display: block; font-size: .875rem; color: var(--soft); font-weight: 400 } .nothing { padding: .75rem 0 }
+.init li { display: flex; gap: .875rem; align-items: baseline; padding: .7rem 0; border-top: 1px solid var(--line); overflow-wrap: anywhere }
+.end { padding-block: clamp(5rem, 12vw, 10rem) 9rem !important; display: grid; grid-template-columns: 1fr minmax(0, 27rem); gap: 2rem; align-items: end } .end h2 { font-size: clamp(2.5rem, 7vw, 6.5rem) !important }
+
+/* Starlight */
+.page .header { border: 0 } .sidebar-pane { border: 0 !important } .side { padding-top: 1.5rem } .side .tiles { grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 5px } .side .readout { grid-template-columns: 1fr; gap: .625rem }
+.content-panel { border: 0 !important; padding-block: 1.25rem 0 !important } .page-title p { margin: 0; color: var(--soft) } .page-title h1 { font-size: clamp(2.25rem, 5vw, 4.5rem); font-weight: 550; letter-spacing: -.03em; line-height: 1.02; margin: .375rem 0 1rem } .page-title h1 code { font: inherit }
+.pagination-links a { border-radius: 0 !important; box-shadow: none !important; border-color: var(--ink) !important } site-search button { border-radius: 0 !important; background: none !important }
+@media (max-width: 64rem) { .form > div { grid-column: 1 / -1; border-right: 0; border-bottom: 1px solid var(--line) } .form .f-tools { grid-template-columns: minmax(0, 1fr) } .f-tools section { border-right: 0; border-bottom: 1px solid var(--line) } }
+@media (max-width: 50rem) { .hero, .gaps, .init, .end { grid-template-columns: minmax(0, 1fr); gap: 1.75rem } .hero .tiles { grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 5px } .side .tiles { grid-template-columns: repeat(10, minmax(0, 1fr)) } .readout { grid-template-columns: 1fr 1fr; gap: 1rem } .r-title { grid-column: 1 / -1 } }
+/* Which band is which: three bars, one lit. */
+.readout dt:not([data-cell]) { display: flex; align-items: center; gap: .5rem }
+.readout dt:not([data-cell])::before { content: ""; width: 14px; height: 14px; --on: var(--ink); --off: var(--line); background: linear-gradient(var(--one, var(--off)) 4px, transparent 4px 5px, var(--two, var(--off)) 5px 9px, transparent 9px 10px, var(--three, var(--off)) 10px) }
+.readout .biome dt { --one: var(--ink) } .readout .oxlint dt { --two: var(--ink) } .readout .eslint dt { --three: var(--ink) }

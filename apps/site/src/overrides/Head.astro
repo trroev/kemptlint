@@ -1,0 +1,6 @@
+---
+import Default from "@astrojs/starlight/components/Head.astro"
+import Boot from "../components/Boot.astro"
+---
+<Default />
+<Boot variant={Astro.url.pathname.split("/")[1] || "a"} />

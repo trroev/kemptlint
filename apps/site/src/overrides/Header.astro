@@ -1,0 +1,6 @@
+---
+import Search from "virtual:starlight/components/Search"
+import SiteHeader from "../components/SiteHeader.astro"
+const variant = Astro.url.pathname.split("/")[1] || "a"
+---
+<SiteHeader variant={variant}><Search /></SiteHeader>

@@ -1,0 +1,17 @@
+---
+import { REPO } from "../lib/data.ts"
+import Theme from "./Theme.astro"
+import VariantBar from "./VariantBar.astro"
+const { variant } = Astro.props as { variant: string }
+---
+<div class="bar">
+  <a class="brand" href={`/${variant}/`}>kemptlint</a>
+  <nav aria-label="Main">
+    <a href={variant === "a" ? "/a/conventions/" : `/${variant}/#coverage`}>Conventions</a>
+    <a href={`${REPO}#readme`}>Docs</a>
+    <a href={REPO}>GitHub</a>
+  </nav>
+  <slot />
+  <Theme />
+</div>
+<VariantBar />

@@ -1,0 +1,21 @@
+{
+  "name": "site-prototype",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "generate": "node scripts/generate-pages.ts",
+    "dev": "pnpm generate && astro dev",
+    "build": "pnpm generate && astro build",
+    "preview": "astro preview",
+    "prototype": "pnpm build && astro preview --port 4321"
+  },
+  "dependencies": {
+    "@astrojs/starlight": "0.43.4",
+    "@fontsource-variable/archivo": "^5.3.1",
+    "@fontsource-variable/libre-caslon-condensed": "^5.3.2",
+    "@fontsource-variable/martian-mono": "^5.3.1",
+    "@fontsource/commit-mono": "^5.3.1",
+    "@fontsource/libre-caslon-text": "^5.3.1",
+    "astro": "7.5.3"
+  }
+}

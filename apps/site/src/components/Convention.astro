@@ -1,0 +1,8 @@
+---
+import A from "./ConventionA.astro"
+import B from "./ConventionB.astro"
+import C from "./ConventionC.astro"
+const { id, drafted } = Astro.props as { id: string; drafted: boolean }
+const Body = { a: A, b: B, c: C }[Astro.url.pathname.split("/")[1] ?? ""] ?? A
+---
+<div class="not-content"><Body id={id} drafted={drafted}><slot /></Body></div>

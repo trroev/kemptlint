@@ -1,0 +1,10 @@
+---
+import { LABEL, SHORT, TOOLCHAINS } from "../lib/data.ts"
+const name = `toolchain-${Math.random().toString(36).slice(2, 8)}`
+---
+<fieldset class="switch">
+  <legend class="vh">Toolchain</legend>
+  {TOOLCHAINS.map((t) => (
+    <label><input type="radio" name={name} value={t} data-toolchain-input checked={t === "biome"} /><span><span class="long">{LABEL[t]}</span><span class="short" aria-hidden="true">{SHORT[t]}</span></span></label>
+  ))}
+</fieldset>

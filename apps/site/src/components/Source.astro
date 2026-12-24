@@ -1,0 +1,6 @@
+---
+// Code is one colour. Only the mistake is marked.
+const { code, mark, ...rest } = Astro.props as { code: string; mark?: string | undefined; class?: string }
+const [before, ...after] = mark ? code.split(mark) : [code]
+---
+<pre {...rest} tabindex="0"><code>{before}{mark && <mark>{mark}</mark>}{mark && after.join(mark)}</code></pre>
