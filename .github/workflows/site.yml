@@ -1,7 +1,8 @@
 name: Site
 
-# Separate from ci.yml, which the release workflow runs: a problem with the site
-# must never block an npm release.
+# Separate from ci.yml, which the release workflow runs, so a problem with the
+# site can't stop that workflow. The `main` ruleset can still hold back the release
+# PR when this check fails. An admin can merge past it: see RELEASING.md.
 
 on:
   pull_request:
