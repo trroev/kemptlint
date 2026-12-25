@@ -9,6 +9,8 @@ pnpm --filter site test        # runs the production build on copies of the site
 pnpm --filter site typecheck
 ```
 
+Merging to `main` doesn't always put a change live: see [When the site goes live](../../RELEASING.md#when-the-site-goes-live).
+
 ## Copy
 
 Copy lives in Markdown, so it can be reworded without touching a component. Use MDX only where the copy needs a component or a calculated value, such as the count of Conventions.
