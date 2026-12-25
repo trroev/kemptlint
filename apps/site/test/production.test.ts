@@ -71,11 +71,13 @@ describe("production", { concurrency: true }, () => {
     })
   }
 
-  test("stays, and the run fails, when it has a commit that main doesn't", async () => {
-    await using repo = await releaseRepo()
-    await repo.pushStray("a stray commit")
-    await repo.commit("a docs fix")
-    assert.equal(await repo.moveProduction(), "failed")
-    assert.equal(await repo.production(), "a stray commit")
-  })
+  for (const pending of [false, true]) {
+    test(`stays, and the run fails, when it has a commit that main doesn't and ${pending ? "a" : "no"} changeset is pending`, async () => {
+      await using repo = await releaseRepo()
+      await repo.pushStray("a stray commit")
+      await (pending ? repo.changeset("a feature") : repo.commit("a docs fix"))
+      assert.equal(await repo.moveProduction(), "failed")
+      assert.equal(await repo.production(), "a stray commit")
+    })
+  }
 })

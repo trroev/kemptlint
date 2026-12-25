@@ -5,6 +5,12 @@ set -euo pipefail
 
 registry=${REGISTRY:-https://registry.npmjs.org}
 
+production=$(git rev-parse -q --verify refs/remotes/origin/production || true)
+if [ -n "$production" ] && ! git merge-base --is-ancestor "$production" HEAD; then
+  echo "production has commits that main doesn't." >&2
+  exit 1
+fi
+
 latest=$(curl -fsS "$registry/kemptlint" | jq -er '."dist-tags".latest')
 version=$(jq -r .version packages/kemptlint/package.json)
 pending=$(find .changeset -name '*.md' ! -name README.md)
@@ -17,7 +23,6 @@ elif ! target=$(git rev-parse -q --verify "refs/tags/v$latest^{commit}"); then
   exit 0
 fi
 
-production=$(git rev-parse -q --verify refs/remotes/origin/production || true)
 if [ -n "$production" ] && git merge-base --is-ancestor "$target" "$production"; then
   echo "production already includes $target."
   exit 0

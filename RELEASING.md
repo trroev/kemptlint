@@ -42,7 +42,7 @@ If the workflow fails:
   git push origin 'v<version>^{commit}:refs/heads/production'
   ```
 
-- **"non-fast-forward":** someone pushed a commit to `production` that `main` doesn't have. Find out what it is before removing it.
+- **"production has commits that main doesn't":** someone pushed to `production` directly. Find out what the commits are before removing them.
 
 ## A new version of a linter or formatter
 
