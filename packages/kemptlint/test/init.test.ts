@@ -424,6 +424,7 @@ describe("init", { concurrency: 4 }, () => {
         ["nothing in it", "", /end of JSON/],
         ["a list", "[]\n", /must be a JSON object/],
         ["null", "null\n", /must be a JSON object/],
+        ["a string", '"x"\n', /must be a JSON object/],
       ] as const) {
         test(`stops before writing anything with ${form} in ${place}`, async () => {
           const { code, output, repo } = await initWith({ [path]: text })
