@@ -30,13 +30,17 @@ const isPatternList = (value: unknown): value is string[] =>
   Array.isArray(value) &&
   value.every((item) => typeof item === "string" && item !== "")
 
-const parseYaml = (text: string) => {
+const parseSettings = (text: string) => {
   const document = parseDocument(text, { merge: true })
   const [problem] = [...document.errors, ...document.warnings]
   if (problem) {
     throw problem
   }
-  return document.toJS()
+  const settings = document.toJS() ?? {}
+  if (typeof settings !== "object" || Array.isArray(settings)) {
+    throw new TypeError("it must be a map of settings, such as `packages`.")
+  }
+  return settings
 }
 
 const pnpmPatterns = (dir: string): string[] => {
@@ -46,7 +50,7 @@ const pnpmPatterns = (dir: string): string[] => {
   }
   try {
     const patterns: unknown =
-      parseYaml(readFileSync(path, "utf8"))?.packages ?? []
+      parseSettings(readFileSync(path, "utf8")).packages ?? []
     if (!isPatternList(patterns)) {
       throw new TypeError("`packages` must be a list of patterns.")
     }

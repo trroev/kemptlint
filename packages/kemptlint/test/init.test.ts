@@ -365,6 +365,7 @@ describe("init", { concurrency: 4 }, () => {
       "no list of packages": "catalog:\n  react: ^19.0.0\n",
       "an empty list": "packages:\n",
       "nothing in it": "",
+      "only a comment": "# packages\n",
     })) {
       test(`leaves packages out with ${form}`, async () => {
         const { code, output, repo } = await initWith(yaml)
@@ -377,6 +378,8 @@ describe("init", { concurrency: 4 }, () => {
       ["broken YAML", "packages: [packages/*\n", /line 2/],
       ["an unquoted !", "packages:\n  - !packages/e2e\n", /!packages\/e2e/],
       ["an alias to nothing", "packages: *all\n", /all/],
+      ["no packages key", "- packages/*\n", /settings/],
+      ["no space after the key", "packages:packages/*\n", /settings/],
       ["a pattern that isn't in a list", "packages: packages/*\n", /list/],
       ["a pattern that isn't text", "packages:\n  - 1\n", /list/],
       ["an empty pattern", "packages:\n  -\n", /list/],
