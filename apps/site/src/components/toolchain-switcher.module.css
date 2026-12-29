@@ -37,6 +37,15 @@
     border-color: var(--ink);
   }
 
+  /* Forced colours would show the transparent borders too. */
+  @media (forced-colors: active) {
+    border-color: Canvas;
+
+    &:has(:checked) {
+      border-color: Highlight;
+    }
+  }
+
   &:has(:focus-visible) {
     outline: 2px solid var(--ink);
     outline-offset: 2px;

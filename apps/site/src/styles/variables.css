@@ -16,6 +16,13 @@
     color-scheme: light;
   }
 
+  /* Paper is light, whatever the theme. */
+  @media print {
+    &[data-theme] {
+      color-scheme: light;
+    }
+  }
+
   /* Without JavaScript nothing sets the theme, so follow the system. */
   @media (scripting: none) {
     color-scheme: light dark;

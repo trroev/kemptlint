@@ -48,5 +48,12 @@ export const startThemeButton = (): void => {
     show()
   })
   systemLight.addEventListener("change", show)
+  // Back can show a page as it was left, before a choice on another page.
+  addEventListener("pageshow", ({ persisted }) => {
+    if (persisted) {
+      theme = load()
+      show()
+    }
+  })
   show()
 }

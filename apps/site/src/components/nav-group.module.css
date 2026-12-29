@@ -75,6 +75,13 @@
   overflow-wrap: anywhere;
 }
 
+/* Forced colours would show the transparent borders too. */
+@media (forced-colors: active) {
+  .item {
+    border-color: Canvas;
+  }
+}
+
 a.item {
   color: var(--ink);
 
@@ -86,5 +93,9 @@ a.item {
 
   &[aria-current] {
     border-color: var(--ink);
+
+    @media (forced-colors: active) {
+      border-color: Highlight;
+    }
   }
 }

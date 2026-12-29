@@ -29,7 +29,12 @@ export const serve = async (
     server: { port: 0 },
   })
   started.defer(() => server.stop())
-  const browser = await chromium.launch()
+  const browser = await chromium.launch({
+    // Readers have the back/forward cache: Back shows the page as they left it.
+    // Playwright turns it off, and its default headless browser doesn't have it.
+    channel: "chromium",
+    ignoreDefaultArgs: ["--disable-back-forward-cache"],
+  })
   started.defer(() => browser.close())
   const running = started.move()
   return {

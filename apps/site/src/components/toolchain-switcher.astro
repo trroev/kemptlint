@@ -10,7 +10,9 @@ import hidden from "./visually-hidden.module.css"
   {
     TOOLCHAINS.map((toolchain, index) => (
       <label class={styles.option}>
+        {/* `autocomplete` stops the browser restoring an older choice on Back. */}
         <input
+          autocomplete="off"
           checked={index === 0}
           class={styles.input}
           data-toolchain-input

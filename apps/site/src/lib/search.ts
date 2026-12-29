@@ -13,6 +13,17 @@ const PAGEFIND = "/pagefind/pagefind.js"
 
 const MOST_RESULTS = 10
 
+/** Said by screen readers too, so there's a message for every outcome. */
+const describe = (total: number, query: string): string => {
+  if (total === 0) {
+    return `Nothing matches “${query}”`
+  }
+  if (total > MOST_RESULTS) {
+    return `The best ${MOST_RESULTS} of ${total} results`
+  }
+  return total === 1 ? "1 result" : `${total} results`
+}
+
 export const startSearch = (): void => {
   const opener = document.querySelector("[data-search-open]")
   const dialog = document.querySelector<HTMLDialogElement>(
@@ -69,11 +80,13 @@ export const startSearch = (): void => {
       const found = await Promise.all(best.map((result) => result.data()))
       // The reader may have typed on in the meantime.
       if (input.value.trim() === query) {
-        show(found.length === 0 ? `Nothing matches “${query}”` : "", found)
+        show(describe(answer.results.length, query), found)
       }
     } catch {
       engine = undefined
-      show("Search couldn’t load", [])
+      if (input.value.trim() === query) {
+        show("Search couldn’t load", [])
+      }
     }
   }
 

@@ -77,14 +77,14 @@
   }
 }
 
+/* Stays on the page while it's empty: screen readers announce only what changes in it. */
 .status {
-  margin-block-start: 1rem;
   color: var(--quiet);
   font-size: 0.9375rem;
   overflow-wrap: anywhere;
 
-  &:empty {
-    display: none;
+  &:not(:empty) {
+    margin-block-start: 1rem;
   }
 }
 

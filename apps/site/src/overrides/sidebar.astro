@@ -29,15 +29,26 @@ const published = new Set(pages.map(({ id }) => id))
   {
     const KEY = "kemptlint-sidebar"
     const groups = [...document.querySelectorAll("[data-nav-group]")]
-    try {
-      const open = JSON.parse(sessionStorage.getItem(KEY)) ?? []
-      for (const group of groups) {
-        group.open ||= open.includes(group.dataset.navGroup)
+    const restore = () => {
+      try {
+        const open = JSON.parse(sessionStorage.getItem(KEY)) ?? []
+        for (const group of groups) {
+          group.open =
+            open.includes(group.dataset.navGroup) ||
+            group.querySelector("[aria-current]") !== null
+        }
+      } catch {
+        // Storage is blocked, so only the current page's group is open.
       }
-    } catch {
-      // Storage is blocked, so only the current page's group is open.
     }
-    addEventListener("pagehide", () => {
+    restore()
+    // Back can show a page as it was left, before a change on another page.
+    addEventListener("pageshow", (event) => {
+      if (event.persisted) {
+        restore()
+      }
+    })
+    const save = () => {
       const open = groups.filter((group) => group.open)
       const names = open.map((group) => group.dataset.navGroup)
       try {
@@ -45,7 +56,12 @@ const published = new Set(pages.map(({ id }) => id))
       } catch {
         // As above.
       }
-    })
+    }
+    for (const group of groups) {
+      group.addEventListener("toggle", save)
+    }
+    // `toggle` comes a moment late, so a quick reader could leave before it.
+    addEventListener("pagehide", save)
     const pane = document.getElementById("starlight__sidebar")
     const current = pane?.querySelector("[aria-current]")
     if (current && current.offsetTop > pane.clientHeight) {

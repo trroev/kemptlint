@@ -1,4 +1,4 @@
-import type { Page } from "@playwright/test"
+import type { Locator, Page } from "@playwright/test"
 
 import { after, describe, test } from "node:test"
 import { AxeBuilder } from "@axe-core/playwright"
@@ -66,6 +66,12 @@ describe("the theme button", () => {
   })
 })
 
+/** Goes back to a page the browser kept as it was, without loading it again. */
+const goBack = async (page: Page) => {
+  await page.goBack({ waitUntil: "commit" })
+  await expect(page.locator("html[data-left]")).toBeAttached()
+}
+
 const ruleOn = (page: Page, rule: string) =>
   page.getByRole("main").getByText(rule, { exact: true })
 
@@ -97,6 +103,60 @@ describe("the Toolchain switcher", () => {
       ruleOn(page, "@typescript-eslint/ban-ts-comment")
     ).toBeVisible()
     await expect(ruleOn(page, "suspicious/noTsIgnore")).toBeHidden()
+  })
+})
+
+describe("after going back", () => {
+  test("a page kept by the browser shows the newest choices", async () => {
+    await using opened = await site.open({ colorScheme: "light" })
+    const { page } = opened
+    await page.goto(NO_ANY)
+    await summaryIn(page, "Types").click()
+    // Only a page that wasn't loaded again still has this.
+    await page.evaluate(() => {
+      document.documentElement.dataset.left = ""
+    })
+    await page.goto(NO_TS_IGNORE)
+    await page.getByRole("radio", { name: "ESLint + Prettier" }).click()
+    const theme = page.getByRole("button", { name: "Theme" })
+    await theme.click()
+    await theme.click()
+    await summaryIn(page, "Async").click()
+    // Until the section has finished opening.
+    await expect
+      .poll(() => page.evaluate(() => document.getAnimations().length))
+      .toBe(0)
+
+    await goBack(page)
+    await expect(
+      page.getByRole("radio", { name: "ESLint + Prettier" })
+    ).toBeChecked()
+    await expect(
+      ruleOn(page, "@typescript-eslint/no-explicit-any")
+    ).toBeVisible()
+    await expect(theme).toHaveAccessibleName("Theme: dark")
+    await expect(page.locator("body")).toHaveCSS("background-color", DARK)
+    await expect(groupIn(page, "Types")).toHaveAttribute("open")
+    await expect(groupIn(page, "Async")).toHaveAttribute("open")
+  })
+
+  test("a page loaded again shows the newest Toolchain", async () => {
+    await using opened = await site.open()
+    const { page } = opened
+    await page.goto(NO_ANY)
+    // A page that opened another one isn't kept by the browser.
+    await page.evaluate(() => {
+      open("about:blank")
+    })
+    await page
+      .getByRole("navigation", { name: "Main" })
+      .getByRole("link", { name: "No @ts-ignore" })
+      .click()
+    await page.getByRole("radio", { name: "ESLint + Prettier" }).click()
+    await page.goBack()
+    await expect(
+      page.getByRole("radio", { name: "ESLint + Prettier" })
+    ).toBeChecked()
   })
 })
 
@@ -218,6 +278,36 @@ describe("search", () => {
     ).toBeVisible()
   })
 
+  test("says how many pages match", async () => {
+    await using opened = await site.open()
+    const { page } = opened
+    await page.goto(NO_ANY)
+    await page.getByRole("button", { name: "Search" }).click()
+    // Screen readers announce a change only in a region that was already there.
+    await expect(page.getByRole("status")).toBeAttached()
+    await page.keyboard.type("checker")
+    await expect(page.getByRole("status")).toHaveText("1 result")
+  })
+
+  test("ignores a failure that comes after the box is cleared", async () => {
+    await using opened = await site.open()
+    const { page } = opened
+    const { promise: cleared, resolve: clear } = Promise.withResolvers<void>()
+    await page.route(/pagefind\.js/, async (route) => {
+      await cleared
+      await route.abort()
+    })
+    await page.goto(NO_ANY)
+    await page.getByRole("button", { name: "Search" }).click()
+    await page.keyboard.type("any")
+    await page.getByRole("searchbox").fill("")
+    const failed = page.waitForEvent("requestfailed")
+    clear()
+    await failed
+    await page.waitForTimeout(100)
+    await expect(page.getByRole("status")).toHaveText("")
+  })
+
   test("opens and closes by keyboard", async () => {
     await using opened = await site.open()
     const { page } = opened
@@ -286,6 +376,34 @@ test("the header stays in view, and is solid when the system asks for less trans
   })
   await expect(header).toHaveCSS("backdrop-filter", "none")
   await expect(header).toHaveCSS("background-color", LIGHT)
+})
+
+test("prints in light colours, whatever the theme", async () => {
+  await using opened = await site.open({ colorScheme: "dark" })
+  const { page } = opened
+  await page.goto(NO_ANY)
+  await page.emulateMedia({ media: "print" })
+  await expect(page.locator("body")).toHaveCSS("background-color", LIGHT)
+})
+
+test("the chosen Toolchain and the current page stand out in forced colours", async () => {
+  await using opened = await site.open({ forcedColors: "active" })
+  const { page } = opened
+  await page.goto(NO_ANY)
+  const borderOf = (locator: Locator, side: string) =>
+    locator.evaluate(
+      (element, property) =>
+        getComputedStyle(element).getPropertyValue(property),
+      `border-${side}-color`
+    )
+  const option = (name: string) => page.locator("label", { hasText: name })
+  expect(await borderOf(option("Biome"), "bottom")).not.toBe(
+    await borderOf(option("ESLint"), "bottom")
+  )
+  const types = groupIn(page, "Types")
+  expect(await borderOf(types.getByRole("link").first(), "left")).not.toBe(
+    await borderOf(types.getByRole("link").nth(1), "left")
+  )
 })
 
 test("nothing moves when the system asks for less motion", async () => {
