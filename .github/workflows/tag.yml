@@ -1,8 +1,5 @@
 name: Tag release
 
-# A staged version can still be rejected, so the git tag and GitHub release wait
-# until npm has it. Run this after approving; the schedule catches a forgotten run.
-
 on:
   workflow_dispatch:
   schedule:

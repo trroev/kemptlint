@@ -15,7 +15,6 @@ export const getStaticPaths = async () => {
 const { entry: page } = Astro.props
 const { Content } = await render(page)
 
-/** Titles and descriptions go in `<title>` and `<meta>`, where Markdown shows as typed. */
 const plain = (text: string) => text.replaceAll("`", "")
 ---
 

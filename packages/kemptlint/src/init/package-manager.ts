@@ -23,7 +23,6 @@ const LOCKFILES: [string, Name][] = [
   ["bun.lockb", "bun"],
 ]
 
-/** The `packageManager` field, then the lockfile, then whichever tool launched `init`. */
 const nameOf = (root: string, manifest: Manifest): Name => {
   const launcher = process.env.npm_config_user_agent ?? ""
   const find = (text = "") =>
@@ -36,7 +35,6 @@ const nameOf = (root: string, manifest: Manifest): Name => {
   )
 }
 
-/** Yarn 1 won't add to a workspace root without `-W`, and later versions reject it. */
 const yarnRootFlag = (root: string): string[] => {
   const { stdout } = spawnSync("yarn", ["--version"], {
     cwd: root,

@@ -1,6 +1,5 @@
 import type { ConventionId } from "./conventions.ts"
 
-/** Conventions that still wait for a page. Remove one in the PR that adds its page. Never add one. */
 export const WAITING: readonly ConventionId[] = [
   "no-ts-ignore",
   "no-non-null-assertion",

@@ -17,7 +17,6 @@ export const EXTENSIONS = [
 
 const OPTIONS = {
   conditionNames: ["types", "import", "require", "default"],
-  // `./a.js` may be `./a.ts`.
   extensionAlias: {
     ".cjs": [".cts", ".cjs"],
     ".js": [".ts", ".tsx", ".js"],
@@ -29,7 +28,6 @@ const OPTIONS = {
 const plain = createNodeResolver(OPTIONS)
 const resolvers = new Map<string, Resolver>()
 
-/** A resolver that knows the `paths` of the tsconfig nearest to a folder. */
 const resolverFor = (dir: string): Resolver => {
   const known = resolvers.get(dir)
   if (known) {
@@ -50,10 +48,6 @@ const resolverFor = (dir: string): Resolver => {
   return resolver
 }
 
-/**
- * Makes an alias such as `@/a` count as local code. `eslint-import-resolver-typescript`
- * does this too, but npm refuses to install it beside ESLint 10.
- */
 export const resolver: Resolver = {
   clearCache: () => {
     plain.clearCache()
@@ -63,7 +57,6 @@ export const resolver: Resolver = {
   name: "kemptlint",
   resolve: (specifier, file, ...rest) => {
     const found = resolverFor(dirname(file)).resolve(specifier, file, ...rest)
-    // A tsconfig that can't be read shouldn't hide everything else.
     return found.found ? found : plain.resolve(specifier, file, ...rest)
   },
 }

@@ -1,0 +1,57 @@
+{
+  "apps/site/test-support/release.ts": {
+    "local/no-comments": {
+      "count": 1
+    }
+  },
+  "packages/kemptlint/src/init/configs.ts": {
+    "local/no-comments": {
+      "count": 4
+    }
+  },
+  "packages/kemptlint/src/init/init.ts": {
+    "local/no-comments": {
+      "count": 4
+    }
+  },
+  "packages/kemptlint/src/init/json-file.ts": {
+    "local/no-comments": {
+      "count": 3
+    }
+  },
+  "packages/kemptlint/src/init/repo.ts": {
+    "local/no-comments": {
+      "count": 2
+    }
+  },
+  "packages/kemptlint/src/init/toolchains.ts": {
+    "local/no-comments": {
+      "count": 2
+    }
+  },
+  "packages/kemptlint/src/init/tools.ts": {
+    "local/no-comments": {
+      "count": 1
+    }
+  },
+  "packages/kemptlint/src/init/tsconfig.ts": {
+    "local/no-comments": {
+      "count": 1
+    }
+  },
+  "packages/kemptlint/src/shape.ts": {
+    "local/no-comments": {
+      "count": 4
+    }
+  },
+  "packages/kemptlint/test-support/repo.ts": {
+    "local/no-comments": {
+      "count": 2
+    }
+  },
+  "packages/kemptlint/test/tsconfig.test.ts": {
+    "local/no-comments": {
+      "count": 5
+    }
+  }
+}

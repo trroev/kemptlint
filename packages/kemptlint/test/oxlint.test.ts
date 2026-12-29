@@ -38,7 +38,6 @@ type Tools = {
   oxfmt: (cwd: string, ...args: string[]) => string
 }
 
-/** The tools as installed under these names. */
 const toolsFrom = (suffix: string): Tools => {
   const binary = (name: Name, command: string) =>
     join(
@@ -68,13 +67,11 @@ const toolsFrom = (suffix: string): Tools => {
   }
 }
 
-/** What a report calls some plugins, where a config calls them something else. */
 const PLUGINS: Record<string, string> = {
   next: "nextjs",
   "react-hooks": "react",
 }
 
-/** Runs both tools once. Returns the rules reported per file, relative to `src`. */
 const check = (
   { oxfmt, oxlint }: Tools,
   { args = [], cwd = fixturesDir }: { args?: string[]; cwd?: string } = {}
@@ -97,7 +94,6 @@ const check = (
   return found
 }
 
-/** What an entry should report, as oxlint names it. */
 const rulesOf = (id: string): string[] => {
   const entry = (conventions as RuleList)[id]?.oxlint
   assert.ok(entry, id)
@@ -108,7 +104,6 @@ const rulesOf = (id: string): string[] => {
 }
 const claimed = new Set(list.flatMap(([id]) => rulesOf(id)))
 
-/** A repo with these files in `src`, and a config that uses kemptlint. */
 const repoWith = (sources: Record<string, string>, config: string): string => {
   const repo = mkdtempSync(join(tmpdir(), "kemptlint-ox-"))
   mkdirSync(join(repo, "node_modules"))
@@ -134,7 +129,6 @@ const repoWith = (sources: Record<string, string>, config: string): string => {
 const configWith = (more = "") =>
   `import kemptlint from "kemptlint/oxlint"\n\nexport default { extends: [kemptlint], options: { typeAware: true }, ${more} }\n`
 
-/** One violation of each rule behind the React Compiler convention. */
 const RULES_OF_REACT = {
   "error-boundaries":
     "const Child = () => <p>Child</p>\nexport const Safe = () => {\n  try {\n    return <Child />\n  } catch {\n    return null\n  }\n}\n",
@@ -171,7 +165,6 @@ test("the tested versions are the lowest supported ones and ones inside the rang
   }
 })
 
-/** The tools at both ends of their peer ranges. */
 for (const suffix of ["-lowest", ""]) {
   const tools = toolsFrom(suffix)
   const versions = TOOLS.map(
@@ -193,7 +186,6 @@ for (const suffix of ["-lowest", ""]) {
       test(`${"gap" in entry ? "gap" : "covers"}: ${title}`, () => {
         assert.notEqual(own.length, 0, `no fixture for ${id}`)
         const message = `reported: ${reported.join(", ") || "nothing"}`
-        // Baseline rules may fire too. Another convention's rule may not.
         const allowed = rulesOf(id)
         assert.deepEqual(
           fromList.filter((rule) => !allowed.includes(rule)),

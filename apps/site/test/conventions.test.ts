@@ -14,7 +14,6 @@ const replace = async (file: string, from: string, to: string) => {
   await writeFile(file, text.replace(from, to))
 }
 
-/** Adds an id to the list of Conventions that still wait for a page. */
 const wait = (site: string, id: string) =>
   replace(
     join(site, WAITING),

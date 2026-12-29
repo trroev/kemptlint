@@ -15,7 +15,6 @@ const gapLinesOf = (toolchain: Toolchain): GapLine[] =>
     return "gap" in entry ? [entry.line] : []
   })
 
-/** The template, with each gap line at the end of its section. */
 export const standardsFor = (toolchain: Toolchain): string =>
   gapLinesOf(toolchain).reduce(
     (text, { section, text: line }) => {
@@ -30,7 +29,6 @@ export const standardsFor = (toolchain: Toolchain): string =>
     readFileSync(join(packageDir, "CODING_STANDARDS.md"), "utf8")
   )
 
-/** Gap lines an existing file lacks for this toolchain, and ones left from another. */
 export const gapLineChanges = (
   toolchain: Toolchain,
   existing: string

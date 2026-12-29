@@ -1,15 +1,11 @@
 name: Release
 
-# Opens the version PR while there are changesets, and stages the new version on
-# npm once that PR merges. Staging isn't publishing: see RELEASING.md.
-
 on:
   push:
     branches: [main]
 
 permissions: {}
 
-# Named so that bash also fails when an earlier command in a pipe does.
 defaults:
   run:
     shell: bash
@@ -32,8 +28,6 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-      # Only the push that changes the version stages it. Asking npm instead would
-      # stage again on every push made while a version waits for approval.
       - id: plan
         env:
           BEFORE: ${{ github.event.before }}
@@ -52,7 +46,6 @@ jobs:
     needs: [check, plan]
     if: needs.plan.outputs.has-changesets == 'true'
     runs-on: ubuntu-latest
-    # On this job only: a queued run can be dropped, which must never happen to staging.
     concurrency: version-pr
     permissions:
       contents: write
@@ -68,7 +61,6 @@ jobs:
       - uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
         with:
           require-lockfile: true
-      # `version-packages` formats the changelog, and the Biome config extends the built one.
       - run: pnpm build
       - uses: changesets/action/version@8e7ff653316c02f4d48119ea3c54515d9625d65a # v2.2.0
         with:
@@ -93,7 +85,6 @@ jobs:
       - uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
         with:
           require-lockfile: true
-      # Builds first, through prepack.
       - run: pnpm --filter kemptlint pack --out "$RUNNER_TEMP/kemptlint.tgz"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -101,7 +92,6 @@ jobs:
           path: ${{ runner.temp }}/kemptlint.tgz
           if-no-files-found: error
 
-  # The only job that can get an npm token, so it installs no dependencies.
   stage:
     needs: pack
     runs-on: ubuntu-latest
@@ -109,7 +99,6 @@ jobs:
       contents: read
       id-token: write
     steps:
-      # For the pnpm version in package.json.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
@@ -120,8 +109,6 @@ jobs:
         with:
           name: tarball
           path: ${{ runner.temp }}
-      # Without --provenance, pnpm only warns if it can't tell that the package and
-      # repo are public, and stages a version that can never get provenance.
       - run: |
           pnpm stage publish "$RUNNER_TEMP/kemptlint.tgz" --access public --no-git-checks --provenance | tee staged.txt
           {

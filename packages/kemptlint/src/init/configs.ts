@@ -15,14 +15,12 @@ type ConfigOptions = {
 /** What a config that already points at kemptlint has. */
 export type ConfigState = ConfigOptions
 
-/** A small config file that points at kemptlint. */
 export type ConfigFile = {
   tool: Tool
   file: (manifest: Manifest) => string
   text: (root: string, options: ConfigOptions) => string
   /** Undefined if the file doesn't point at kemptlint. */
   read: (path: string) => ConfigState | undefined
-  /** How to add the Next rules to an existing one. */
   nextAdvice?: (file: string) => string
 }
 
@@ -49,7 +47,6 @@ export const biomeConfig: ConfigFile = {
     `${JSON.stringify(
       {
         $schema: "./node_modules/@biomejs/biome/configuration_schema.json",
-        // Biome fails when it's told to read an ignore file that isn't there.
         ...(existsSync(join(root, ".gitignore")) && {
           vcs: { clientKind: "git", enabled: true, useIgnoreFile: true },
         }),
@@ -73,17 +70,12 @@ export const biomeConfig: ConfigFile = {
   tool: "biome",
 }
 
-/**
- * Node only reads a `.ts` file as a module in a package that says it is. In a CommonJS
- * package `import` fails, and with no type Node guesses, and warns on every run.
- */
 const typescriptFile = (name: string, { type }: Manifest): string =>
   `${name}.${type === "module" ? "ts" : "mts"}`
 
 const importsFrom = (path: string, specifier: string): boolean =>
   new RegExp(`from\\s+["']${specifier}["']`).test(readFileSync(path, "utf8"))
 
-/** `extends` doesn't carry `ignorePatterns` over, and `typeAware` is documented as root-only. */
 export const oxlintConfig: ConfigFile = {
   file: (manifest) => typescriptFile("oxlint.config", manifest),
   nextAdvice: (file) =>
@@ -116,7 +108,6 @@ export const oxfmtConfig: ConfigFile = {
   tool: "oxfmt",
 }
 
-/** Node only reads a `.js` file as a module in a package that says it is. */
 const moduleFile = (name: string, { type }: Manifest): string =>
   `${name}.${type === "module" ? "js" : "mjs"}`
 
@@ -132,7 +123,6 @@ export const eslintConfig: ConfigFile = {
         }
       : undefined,
   text: (root, { hasNext }) => {
-    // ESLint doesn't read it by itself, and fails when it's told to and it isn't there.
     const hasIgnoreFile = existsSync(join(root, ".gitignore"))
     const entries = [
       ...(hasIgnoreFile

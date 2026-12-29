@@ -21,7 +21,6 @@ const FIXED_BY_LINT =
 const PLUGIN =
   "Partly a GritQL plugin, which Biome can't turn off. See [Arrays](#arrays)."
 
-/** One Biome action covers both import conventions. */
 const biomeImportOrder = {
   groups: [
     { type: true },
@@ -34,7 +33,6 @@ const biomeImportOrder = {
   ],
 }
 
-/** The same order. Type imports are split up, so that each group sorts alike in every toolchain. */
 const oxfmtImportOrder = {
   customGroups: [
     {
@@ -68,7 +66,6 @@ const oxfmtImportOrder = {
   newlinesBetween: true,
 }
 
-/** The same order again. The patterns here are regular expressions. */
 const eslintImportOrder = {
   customGroups: [
     {
@@ -103,13 +100,11 @@ const eslintImportOrder = {
   type: "natural",
 }
 
-/** `isOpen`, or `IS_OPEN` for a constant. */
 const BOOLEAN_NAME =
   "^_?((is|has|should|can|will|did|was|are|does)[A-Z0-9]|(IS|HAS|SHOULD|CAN|WILL|DID|WAS|ARE|DOES)_)"
 
 const biomeReactCompiler = { compilationMode: "infer" }
 
-/** An async function with a component's name. */
 const CLIENT_COMPONENT = [
   "FunctionDeclaration[async=true][id.name=/^[A-Z]/]",
   "VariableDeclarator[id.name=/^[A-Z]/] > ArrowFunctionExpression[async=true]",
@@ -118,7 +113,6 @@ const CLIENT_COMPONENT = [
 
 const reactFcMessage = "Type the props parameter instead."
 
-/** The canonical rule list. The key is the id, and the fixture is found by it. */
 export const conventions = {
   "no-any": {
     section: "Types",
@@ -316,7 +310,6 @@ export const conventions = {
     },
     oxlint: {
       lint: {
-        // Otherwise it also reports `any` parameters, which is another convention.
         "typescript/explicit-module-boundary-types": {
           allowArgumentsExplicitlyTypedAsAny: true,
         },
@@ -324,7 +317,6 @@ export const conventions = {
     },
     eslint: {
       lint: {
-        // Otherwise it also reports `any` parameters, which is another convention.
         "@typescript-eslint/explicit-module-boundary-types": {
           allowArgumentsExplicitlyTypedAsAny: true,
         },
@@ -342,7 +334,6 @@ export const conventions = {
               selector: { kind: "typeParameter" },
               match: "T(?:[A-Z][A-Za-z0-9]*)?",
             },
-            // Without a catch-all, the rule's default conventions apply too.
             { match: ".*" },
           ],
         },
@@ -393,7 +384,6 @@ export const conventions = {
             selector: ["variable", "parameter"],
             types: ["boolean"],
           },
-          // `const { data, loading } = …` and component props: the name is someone else's.
           {
             format: null,
             modifiers: ["destructured"],
@@ -712,7 +702,6 @@ export const conventions = {
     eslint: {
       lint: {
         "import-x/no-extraneous-dependencies": { includeTypes: true },
-        // The rule above skips packages that aren't installed. Only bare names count here.
         "import-x/no-unresolved": { ignore: ["^[.~#/]", "^@/", ":"] },
       },
     },
@@ -781,7 +770,6 @@ export const conventions = {
     section: "React and Next",
     title: "No assignments to props",
     biome: {
-      // The first rule misses arrow functions, which the compiler catches.
       lint: {
         "correctness/noReactPropAssignments": true,
         "nursery/useReactCompiler": biomeReactCompiler,

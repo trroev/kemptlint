@@ -12,7 +12,6 @@ import { TOOLCHAINS } from "../src/shape.ts"
 const read = (file: string) =>
   readFileSync(join(import.meta.dirname, "..", file), "utf8")
 
-/** Biome pads the README's table columns, so padding doesn't count. */
 const unpadded = (table = "") =>
   table.replace(/ +\|/g, " |").replace(/-{3,}/g, "---")
 

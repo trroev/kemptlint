@@ -42,7 +42,6 @@ const parse = (args: string[]) =>
     },
   })
 
-/** Runs the CLI and returns its exit code. */
 export const main = async (args: string[]): Promise<number> => {
   let flags: InitFlags
   try {
@@ -61,7 +60,6 @@ export const main = async (args: string[]): Promise<number> => {
     }
     flags = values
   } catch (error) {
-    // parseArgs throws a TypeError for an unknown or malformed flag.
     if (error instanceof TypeError) {
       process.stderr.write(`${error.message}\n\n${HELP}`)
       return 1

@@ -26,7 +26,6 @@ export const TOOLCHAIN_NAMES = {
 const isObject = (value: unknown): value is Json =>
   typeof value === "object" && value !== null && !Array.isArray(value)
 
-/** Identical values collapse, lists join, and anything else that differs throws. */
 const merge = (id: string, a: Json, b: Json): Json => {
   const out: Json = { ...a }
   for (const [key, value] of Object.entries(b)) {
@@ -44,7 +43,6 @@ const merge = (id: string, a: Json, b: Json): Json => {
   return out
 }
 
-/** One toolchain's part of the list, still in the tool's own rule names. */
 const plan = (list: RuleList, toolchain: Toolchain): Plan => {
   const out: Plan = { base: {}, format: {}, off: [], scoped: [] }
   const scopes = new Map<string, string>()
@@ -59,7 +57,6 @@ const plan = (list: RuleList, toolchain: Toolchain): Plan => {
       continue
     }
 
-    // Without this check, one convention's exemption would turn off the other.
     const scope = JSON.stringify([convention.files, convention.exempt])
     const rules = Object.keys(entry.lint)
     for (const rule of rules) {
@@ -83,7 +80,6 @@ const plan = (list: RuleList, toolchain: Toolchain): Plan => {
   return out
 }
 
-/** Biome nests rules by group, and keeps assist actions apart from lint rules. */
 const nestBiomeRules = (
   rules: Json | string[]
 ): { linter?: { rules: Json }; assist?: { actions: Json } } => {
@@ -113,13 +109,10 @@ const nestBiomeRules = (
   }
 }
 
-/** Biome can't parse Tailwind v4's CSS without this. It changes nothing in plain CSS. */
 const TAILWIND_CSS = { css: { parser: { tailwindDirectives: true } } }
 
-/** Biome formats front matter as Markdown without this, which breaks it. */
 const FRONT_MATTER = { markdown: { parser: { frontmatter: true } } }
 
-/** Biome looks for plugins in the repo that extends the config, unless told otherwise. */
 const biomePlugins = (list: RuleList): Json[] =>
   Object.entries(list).flatMap(([id, { biome, exempt, files }]) => {
     if (!("lint" in biome && biome.plugin)) {
@@ -131,7 +124,6 @@ const biomePlugins = (list: RuleList): Json[] =>
     return [{ path: `./${biome.plugin}.grit`, resolutionKind: "config" }]
   })
 
-/** The published `kemptlint/biome` and `kemptlint/biome/next`. */
 export const biomeConfigs = (list: RuleList): { base: Json; next: Json } => {
   const { base, format, off, scoped } = plan(list, "biome")
   const { assist, linter } = nestBiomeRules(base)
@@ -149,7 +141,6 @@ export const biomeConfigs = (list: RuleList): { base: Json; next: Json } => {
       ...FRONT_MATTER,
       plugins: biomePlugins(list),
       linter: {
-        // Biome only turns these on itself for versions it can read, so never in a `catalog:` repo.
         domains: { react: "recommended", test: "recommended" },
         rules: { preset: "recommended", ...linter?.rules },
       },
@@ -169,10 +160,6 @@ export const biomeConfigs = (list: RuleList): { base: Json; next: Json } => {
   }
 }
 
-/**
- * oxlint's own plugins, plus the ones the conventions need, and the groups Biome
- * also has on: React, accessibility and tests. `vitest` covers Jest too.
- */
 const OXLINT_PLUGINS = [
   "eslint",
   "typescript",
@@ -185,10 +172,8 @@ const OXLINT_PLUGINS = [
   "vitest",
 ]
 
-/** This rule takes a list of names, not an object of options. */
 const RESTRICTED_GLOBALS = /^(eslint\/)?no-restricted-globals$/
 
-/** Rules as oxlint and ESLint write them. */
 const eslintRules = (rules: Json): RuleLevels =>
   Object.fromEntries(
     Object.entries(rules).map(([rule, options]) => {
@@ -212,7 +197,6 @@ const eslintRules = (rules: Json): RuleLevels =>
 const rulesOff = (rules: string[]): RuleLevels =>
   Object.fromEntries(rules.map((rule) => [rule, "off"]))
 
-/** The published `kemptlint/oxlint`, `kemptlint/oxlint/next` and `kemptlint/oxfmt`. */
 export const oxlintConfigs = (
   list: RuleList
 ): { base: Json; next: Json; format: Json } => {
@@ -227,7 +211,6 @@ export const oxlintConfigs = (
 
   return {
     base: {
-      // The baseline. Warnings fail the run too, through `--deny-warnings`.
       categories: { correctness: "warn" },
       overrides: [
         ...scoped.map(({ files, rules }) => ({
@@ -244,10 +227,6 @@ export const oxlintConfigs = (
   }
 }
 
-/**
- * Prettier would reformat these, and can't parse pnpm's longest keys. A shared config
- * can't ignore files, but it can skip the ones without a `@format` comment.
- */
 const UNFORMATTED_LOCKFILES = {
   files: ["pnpm-lock.yaml", "bun.lock"],
   options: { requirePragma: true },
@@ -255,13 +234,11 @@ const UNFORMATTED_LOCKFILES = {
 
 type RuleOverride = { files: string[]; rules: RuleLevels }
 
-/** The parts of the ESLint configs that come from the list. `src/eslint` adds the plugins. */
 export const eslintParts = (
   list: RuleList
 ): {
   rules: RuleLevels
   overrides: RuleOverride[]
-  /** What changes in JavaScript files, which are linted without type information. */
   javascript: RuleLevels
   next: RuleOverride[]
   format: Json
@@ -307,7 +284,6 @@ export const eslintParts = (
   }
 }
 
-/** The README's coverage table, footnotes included. */
 export const coverageTable = (list: RuleList): string => {
   const notes: string[] = []
   const cell = (entry: Convention[Toolchain]): string => {

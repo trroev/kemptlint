@@ -14,11 +14,9 @@ import { dirname, join } from "node:path"
 import { after } from "node:test"
 
 export const packageDir = join(import.meta.dirname, "..")
-/** Everything here is deleted after the tests. */
 export const root = mkdtempSync(join(tmpdir(), "kemptlint-init-"))
 after(() => rmSync(root, { force: true, recursive: true }))
 
-// The tarball is what npm would publish. The build has already run, so skip prepack.
 export const tarball = execFileSync(
   "npm",
   ["pack", "--ignore-scripts", "--silent", "--pack-destination", root],
@@ -32,7 +30,6 @@ export const { version } = JSON.parse(
   readFileSync(join(packageDir, "package.json"), "utf8")
 )
 
-/** One install of the tarball and these tools, for the repos that don't test installing. */
 export const installOnce = (specs: string[]): string => {
   const dir = mkdtempSync(join(root, "installed-"))
   writeFileSync(join(dir, "package.json"), '{ "private": true }\n')
@@ -44,7 +41,6 @@ export const installOnce = (specs: string[]): string => {
   return dir
 }
 
-/** The tools this package has, at the same versions. */
 export const specsOf = (names: string[]): string[] =>
   names.map((name) => {
     const manifest = JSON.parse(
@@ -64,7 +60,6 @@ type Setup = {
   installed: string
   /** Whether the repo gets those packages, or tests installing its own. */
   isInstalled?: boolean
-  /** Links to the install instead of copying it, for one too big to copy. */
   isLinked?: boolean
 }
 
@@ -74,7 +69,6 @@ export class Repo {
   readonly dir: string
   readonly #cli: string
 
-  /** A git repo with these files committed. */
   constructor(
     files: Files,
     { installed, isInstalled = true, isLinked = false }: Setup
@@ -145,7 +139,6 @@ export class Repo {
     return JSON.parse(this.read(path))
   }
 
-  /** Files that differ from the last commit. */
   changed(): string[] {
     return this.git("status", "--porcelain", "-uall")
       .split("\n")

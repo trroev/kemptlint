@@ -40,7 +40,6 @@ const manifestIn = (home: string, name: string) =>
     readFileSync(join(home, "node_modules", name, "package.json"), "utf8")
   )
 
-/** Plugins resolve from where kemptlint really is, so the lowest ones need their own copy. */
 const lowestKemptlint = join(lowestDir, "node_modules/kemptlint")
 rmSync(lowestKemptlint, { force: true, recursive: true })
 for (const path of ["dist", "package.json"]) {
@@ -76,7 +75,6 @@ const NEXT =
 
 let count = 0
 
-/** A repo with these files, and configs that use kemptlint. */
 const repoWith = (
   { dir, kemptlint }: Home,
   sources: Sources,
@@ -107,7 +105,6 @@ const repoWith = (
   return repo
 }
 
-/** The README example that mentions this. */
 const exampleWith = (text: string): string => {
   const readme = readFileSync(join(packageDir, "README.md"), "utf8")
   const example = [...readme.matchAll(/```js\n([\s\S]*?)```/g)]
@@ -143,12 +140,10 @@ const run = (
   })
 }
 
-/** Several conventions share these rules, so only the message says which one it is. */
 const SHARED = ["no-restricted-syntax", "@typescript-eslint/naming-convention"]
 
 type Found = Map<string, Set<string>>
 
-/** Runs both tools once. Returns the rules reported per file, relative to `src`. */
 const check = async (
   home: Home,
   cwd: string,
@@ -200,7 +195,6 @@ const entriesOf = (found: Found | undefined) =>
       .sort(([a], [b]) => (a < b ? -1 : 1))
   )
 
-/** What tells apart the conventions that share a rule. */
 const MESSAGES: Record<string, RegExp> = {
   "boolean-names": /^@typescript-eslint\/naming-convention: Variable name/,
   "generic-names":
@@ -227,7 +221,6 @@ const isOwn = (id: string, reported: string): boolean =>
   (!SHARED.includes(ruleName(reported)) &&
     rulesOf(id).includes(ruleName(reported)))
 
-/** One violation of each rule behind the React Compiler convention. */
 const RULES_OF_REACT = {
   "error-boundaries":
     "const Child = () => <p>Child</p>\nexport const Safe = () => {\n  try {\n    return <Child />\n  } catch {\n    return null\n  }\n}\n",
@@ -264,7 +257,6 @@ test("the tested versions are the lowest supported ones and ones inside the rang
   }
 })
 
-/** The tools at both ends of their peer ranges. */
 for (const home of HOMES) {
   const versions = ["eslint", "typescript-eslint", "prettier"].map(
     (name) => `${name} ${manifestIn(home.dir, name).version}`
@@ -286,7 +278,6 @@ for (const home of HOMES) {
       test(`${"gap" in entry ? "gap" : "covers"}: ${title}`, () => {
         assert.notEqual(own.length, 0, `no fixture for ${id}`)
         const message = `reported: ${reported.join(", ") || "nothing"}`
-        // Baseline rules may fire too. Another convention's rule may not.
         assert.deepEqual(
           fromList.filter((rule) => !isOwn(id, rule)),
           [],
@@ -359,7 +350,6 @@ for (const home of HOMES) {
         rulesOf("react-compiler").sort(),
         rules.map((rule) => `react-hooks/${rule}`).sort()
       )
-      // `@eslint-react` has copies of these, which are off.
       assert.deepEqual(
         [...reported.values()]
           .flatMap((names) => [...names])
@@ -509,15 +499,12 @@ export const Button = ({ disabled }: Props) => {
             ])
           ),
           ".gitignore": "/generated\n",
-          // Longer than a YAML parser allows, as pnpm's own keys can be.
           "pnpm-lock.yaml": `packages:\n  ? a\n  ${"a".repeat(1100)}: {}\n`,
           "generated/a.ts": ignored,
           "other/groups.ts":
             'import { b } from "@repo/ui"\nimport { z } from "zod"\nimport { a } from "./a"\n\nexport const used = [a, b, z]\n',
-          // No tsconfig includes this folder.
           "other/kept.ts": other,
         },
-        // The repo's own plugin has to be there, or its disable comments fail.
         exampleWith("@repo/").replace(
           "...kemptlint,",
           "...kemptlint,\n  { plugins: { own: { rules: { rule: { create: () => ({}) } } } } },"

@@ -1,8 +1,6 @@
 engine biome(1.0)
 language js(typescript)
 
-// `style/useConsistentArrayType` skips these element types. In an `extends` or
-// `implements` list, `T[]` isn't valid. The fix drops comments, so it's unsafe.
 TsReferenceType(name=$name, type_arguments=TsTypeArguments(ts_type_argument_list=$items)) as $type where {
   $items <: some $item where {
     $item <: or {
