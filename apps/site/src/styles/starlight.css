@@ -7,22 +7,22 @@
   --sl-font: var(--font-text);
   --sl-font-mono: var(--font-code);
 
-  --sl-color-white: var(--ink);
-  --sl-color-gray-1: var(--ink);
-  --sl-color-gray-2: var(--ink);
-  --sl-color-gray-3: var(--quiet);
-  --sl-color-gray-4: var(--quiet);
-  --sl-color-gray-5: var(--line);
-  --sl-color-gray-6: var(--line);
-  --sl-color-gray-7: var(--paper);
-  --sl-color-black: var(--paper);
-  --sl-color-accent: var(--ink);
-  --sl-color-accent-high: var(--ink);
-  --sl-color-accent-low: var(--line);
-  --sl-color-text-accent: var(--ink);
-  --sl-color-text-invert: var(--paper);
-  --sl-color-bg-nav: var(--paper);
-  --sl-color-bg-sidebar: var(--paper);
+  --sl-color-white: var(--color-text);
+  --sl-color-gray-1: var(--color-text);
+  --sl-color-gray-2: var(--color-text);
+  --sl-color-gray-3: var(--color-text-quiet);
+  --sl-color-gray-4: var(--color-text-quiet);
+  --sl-color-gray-5: var(--color-border);
+  --sl-color-gray-6: var(--color-border);
+  --sl-color-gray-7: var(--color-background);
+  --sl-color-black: var(--color-background);
+  --sl-color-accent: var(--color-text);
+  --sl-color-accent-high: var(--color-text);
+  --sl-color-accent-low: var(--color-border);
+  --sl-color-text-accent: var(--color-text);
+  --sl-color-text-invert: var(--color-background);
+  --sl-color-bg-nav: var(--color-background);
+  --sl-color-bg-sidebar: var(--color-background);
   --sl-color-bg-inline-code: transparent;
   --sl-color-hairline: transparent;
   --sl-color-hairline-shade: transparent;
@@ -57,16 +57,16 @@ html {
 .sl-menu-button {
   background: none;
   box-shadow: none;
-  color: var(--ink);
+  color: var(--color-text);
 }
 
 .page > .header {
-  border-block-end-color: var(--line);
-  background: color-mix(in srgb, var(--paper) 82%, transparent);
+  border-block-end-color: var(--color-border);
+  background: color-mix(in oklch, var(--color-background) 82%, transparent);
   backdrop-filter: blur(14px) saturate(1.4);
 
   @media (prefers-reduced-transparency: reduce) {
-    background: var(--paper);
+    background: var(--color-background);
     backdrop-filter: none;
   }
 }

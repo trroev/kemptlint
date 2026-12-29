@@ -12,8 +12,8 @@ const NO_TS_IGNORE = "/conventions/no-ts-ignore/"
 const NO_DEFAULT_EXPORT = "/conventions/no-default-export/"
 
 // The spec's background colours.
-const LIGHT = "rgb(250, 250, 250)"
-const DARK = "rgb(12, 12, 13)"
+const LIGHT = "oklch(0.985 0 0)"
+const DARK = "oklch(0.155 0.002 286)"
 
 const site = await serve(async (copy) => {
   await publish(copy, { id: "no-ts-ignore", title: "No `@ts-ignore`" })

@@ -39,7 +39,7 @@
     inline-size: 1rem;
     block-size: 1rem;
     fill: none;
-    stroke: var(--quiet);
+    stroke: var(--color-text-quiet);
     stroke-width: 1.5;
 
     @media (prefers-reduced-motion: no-preference) {
@@ -48,7 +48,7 @@
   }
 
   &:hover svg {
-    stroke: var(--ink);
+    stroke: var(--color-text);
   }
 
   [open] > & svg {
@@ -59,7 +59,7 @@
 .list {
   margin: 0.125rem 0 0.75rem;
   padding: 0;
-  border-inline-start: 1px solid var(--line);
+  border-inline-start: 1px solid var(--color-border);
   list-style: none;
 }
 
@@ -68,7 +68,7 @@
   margin-inline-start: -1px;
   padding: 0.3125rem 0 0.3125rem 1rem;
   border-inline-start: 1px solid transparent;
-  color: var(--quiet);
+  color: var(--color-text-quiet);
   font-size: 0.875rem;
   line-height: 1.4;
   text-decoration: none;
@@ -83,7 +83,7 @@
 }
 
 a.item {
-  color: var(--ink);
+  color: var(--color-text);
 
   &:hover {
     text-decoration: underline;
@@ -92,7 +92,7 @@ a.item {
   }
 
   &[aria-current] {
-    border-color: var(--ink);
+    border-color: var(--color-border-strong);
 
     @media (forced-colors: active) {
       border-color: Highlight;

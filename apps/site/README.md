@@ -63,4 +63,6 @@ The design also relies on parts of Starlight that can change in any version. On 
 
 Each component has a CSS Module beside it. Two files are global: `src/styles/variables.css` holds the colours, spacing and page theme, and `src/styles/starlight.css` holds everything that changes Starlight's own markup.
 
+Colours are written in `oklch()` and named for what they're for, such as `--color-text-quiet` or `--color-border`, not for how they look. Components use those variables and never a colour of their own.
+
 The fonts are in `src/fonts`, already cut down to Latin characters. Their licences are in `public/fonts`, and are served with the site.

@@ -7,7 +7,7 @@
   padding-block: 2rem;
 
   & + & {
-    border-block-start: 1px solid var(--line);
+    border-block-start: 1px solid var(--color-border);
   }
 
   @media (width < 50rem) {
@@ -20,6 +20,6 @@
 }
 
 .heading {
-  color: var(--quiet);
+  color: var(--color-text-quiet);
   font: italic 0.9375rem / 1.65 var(--font-text);
 }

@@ -7,7 +7,7 @@
   margin: 0;
   padding: 0;
   border: 0;
-  border-block-end: 1px solid var(--line);
+  border-block-end: 1px solid var(--color-border);
 
   /* Without the script, every Toolchain is shown instead. */
   :root:not([data-toolchain]) & {
@@ -28,18 +28,18 @@
   margin-block-end: -1px;
   padding-inline: 0.75rem;
   border-block-end: 2px solid transparent;
-  color: var(--quiet);
+  color: var(--color-text-quiet);
   line-height: 1.3;
   text-align: center;
   cursor: pointer;
 
   &:hover,
   &:has(:checked) {
-    color: var(--ink);
+    color: var(--color-text);
   }
 
   &:has(:checked) {
-    border-color: var(--ink);
+    border-color: var(--color-border-strong);
   }
 
   /* Forced colours would show the transparent borders too. */
@@ -52,7 +52,7 @@
   }
 
   &:has(:focus-visible) {
-    outline: 2px solid var(--ink);
+    outline: 2px solid var(--color-focus);
     outline-offset: 2px;
   }
 

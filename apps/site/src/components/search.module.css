@@ -26,12 +26,12 @@
   margin: 4rem auto auto;
   padding: 1.5rem;
   overflow-y: auto;
-  border: 1px solid var(--ink);
-  background: var(--paper);
-  color: var(--ink);
+  border: 1px solid var(--color-border-strong);
+  background: var(--color-background);
+  color: var(--color-text);
 
   &::backdrop {
-    background: color-mix(in srgb, var(--paper) 70%, transparent);
+    background: color-mix(in oklch, var(--color-background) 70%, transparent);
   }
 }
 
@@ -42,11 +42,11 @@
 .bar {
   display: flex;
   gap: 1rem;
-  border-block-end: 1px solid var(--quiet);
+  border-block-end: 1px solid var(--color-border-control);
 
   &:has(.input:focus-visible) {
-    border-color: var(--ink);
-    box-shadow: 0 1px var(--ink);
+    border-color: var(--color-border-strong);
+    box-shadow: 0 1px var(--color-border-strong);
   }
 }
 
@@ -61,7 +61,7 @@
   font-size: 1.125rem;
 
   &::placeholder {
-    color: var(--quiet);
+    color: var(--color-text-quiet);
     font-style: italic;
     opacity: 1;
   }
@@ -79,7 +79,7 @@
 
 /* Stays on the page while it's empty: screen readers announce only what changes in it. */
 .status {
-  color: var(--quiet);
+  color: var(--color-text-quiet);
   font-size: 0.9375rem;
   overflow-wrap: anywhere;
 
@@ -95,7 +95,7 @@
 
   li {
     padding-block: 1rem;
-    border-block-end: 1px solid var(--line);
+    border-block-end: 1px solid var(--color-border);
   }
 
   li:last-child {
@@ -117,13 +117,13 @@
 
 .excerpt {
   margin-block-start: 0.25rem;
-  color: var(--quiet);
+  color: var(--color-text-quiet);
   font-size: 0.9375rem;
   line-height: 1.5;
 
   mark {
     background: none;
-    color: var(--ink);
+    color: var(--color-text);
     font-weight: 700;
   }
 }

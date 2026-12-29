@@ -1,11 +1,18 @@
 :root {
   color-scheme: dark;
 
-  --paper: light-dark(#fafafa, #0c0c0d);
-  --ink: light-dark(#0e0e0f, #ededec);
-  --quiet: light-dark(#636366, #9c9c9e);
-  --line: light-dark(#dcdcde, #2a2a2c);
-  --red: light-dark(#cf2a12, #ff6a55);
+  /* Named for what they're for, not how they look. */
+  --color-background: light-dark(oklch(0.985 0 0), oklch(0.155 0.002 286));
+  --color-text: light-dark(oklch(0.164 0.002 286), oklch(0.946 0.001 106));
+  --color-text-quiet: light-dark(
+    oklch(0.501 0.005 286),
+    oklch(0.693 0.003 286)
+  );
+  --color-mistake: light-dark(oklch(0.555 0.203 31.3), oklch(0.707 0.186 30.4));
+  --color-border: light-dark(oklch(0.895 0.003 286), oklch(0.286 0.004 286));
+  --color-border-control: var(--color-text-quiet);
+  --color-border-strong: var(--color-text);
+  --color-focus: var(--color-text);
 
   /* The column beside the text that holds numbers and headings. */
   --margin-column: 9rem;
