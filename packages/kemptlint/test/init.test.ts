@@ -318,6 +318,80 @@ describe("init", { concurrency: 4 }, () => {
     assert.deepEqual(repo.changed(), [])
   })
 
+  describe("pnpm-workspace.yaml", () => {
+    const initWith = async (yaml: string) => {
+      const repo = new Repo(
+        {
+          "package.json": manifest(),
+          "pnpm-workspace.yaml": yaml,
+          "packages/e2e #1/package.json": {
+            name: "e2e",
+            devDependencies: { "@playwright/test": "catalog:" },
+          },
+        },
+        { isInstalled: false }
+      )
+      return { repo, ...(await repo.init(...BIOME, "--no-install")) }
+    }
+
+    for (const [form, yaml] of Object.entries({
+      "a block list": "packages:\n  - packages/*\n",
+      "an inline list": "packages: [apps/*, packages/*]\n",
+      "an inline list over several lines":
+        "packages: [\n    apps/*, # one, two\n    packages/*\n  ]\n",
+      "single quotes": "packages:\n  - 'packages/*'\n",
+      "double quotes": 'packages:\n  - "packages/*"\n',
+      comments: "# a\npackages: # b\n  # c\n\n  - packages/* # d\n",
+      "a # inside quotes": "packages:\n  - 'packages/e2e #1'\n",
+      "a # inside quotes, inline": "packages: ['packages/e2e #1']\n",
+      "an anchor on the list": "packages: &all\n  - packages/*\n",
+      "an anchor on a pattern": "packages:\n  - &all packages/*\n",
+      "an alias": "all: &all\n  - packages/*\npackages: *all\n",
+      "a merge key": "all: &all\n  packages:\n    - packages/*\n<<: *all\n",
+      "a quoted key": '"packages":\n  - packages/*\n',
+    })) {
+      test(`finds the packages with ${form}`, async () => {
+        const { code, output, repo } = await initWith(yaml)
+        assert.equal(code, 0, output)
+        assert.deepEqual(repo.json("biome.json").linter?.domains, {
+          playwright: "recommended",
+        })
+      })
+    }
+
+    for (const [form, yaml] of Object.entries({
+      "an excluded package":
+        "packages:\n  - packages/*\n  - '!packages/e2e*'\n",
+      "no list of packages": "catalog:\n  react: ^19.0.0\n",
+      "an empty list": "packages:\n",
+      "nothing in it": "",
+    })) {
+      test(`leaves packages out with ${form}`, async () => {
+        const { code, output, repo } = await initWith(yaml)
+        assert.equal(code, 0, output)
+        assert.equal(repo.json("biome.json").linter?.domains, undefined)
+      })
+    }
+
+    for (const [form, yaml, reason] of [
+      ["broken YAML", "packages: [packages/*\n", /line 2/],
+      ["an unquoted !", "packages:\n  - !packages/e2e\n", /!packages\/e2e/],
+      ["an alias to nothing", "packages: *all\n", /all/],
+      ["a pattern that isn't in a list", "packages: packages/*\n", /list/],
+      ["a pattern that isn't text", "packages:\n  - 1\n", /list/],
+      ["an empty pattern", "packages:\n  -\n", /list/],
+    ] as const) {
+      test(`stops before writing anything with ${form}`, async () => {
+        const { code, output, repo } = await initWith(yaml)
+        assert.equal(code, 1)
+        assert.match(output, /pnpm-workspace\.yaml/)
+        assert.match(output, reason)
+        assert.doesNotMatch(output, /^\s+at /m)
+        assert.deepEqual(repo.changed(), [])
+      })
+    }
+  })
+
   describe("replacing an existing setup", () => {
     const existing = {
       "package.json": manifest({
