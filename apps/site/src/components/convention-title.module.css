@@ -4,7 +4,8 @@
   gap: 0.75rem 2rem;
   align-items: baseline;
 
-  @media (width < 50rem) {
+  /* Beside the sidebar, a narrower window leaves too little for the text. */
+  @media (width < 64rem) {
     grid-template-columns: minmax(0, 1fr);
   }
 }

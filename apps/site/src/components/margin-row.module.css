@@ -15,7 +15,8 @@
     margin: 0;
   }
 
-  @media (width < 50rem) {
+  /* Beside the sidebar, a narrower window leaves too little for the text. */
+  @media (width < 64rem) {
     grid-template-columns: minmax(0, 1fr);
 
     > :empty {

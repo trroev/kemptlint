@@ -77,8 +77,9 @@ export const startSearch = (): void => {
 
   /**
    * When part of its index fails to load, Pagefind finds nothing and doesn't
-   * say why. A new instance reads the index from the start, and fails if the
-   * site can't be reached, so only its empty answer counts.
+   * say why. After a new version of the site, the results it finds can be gone.
+   * A new instance reads everything from the start, and fails if the site can't
+   * be reached, so only its answer counts then.
    */
   const searchAgain = async (
     pagefind: Pagefind,
@@ -94,17 +95,21 @@ export const startSearch = (): void => {
     return answer
   }
 
+  const read = ({ results }: Answer): Promise<Found[]> =>
+    Promise.all(results.slice(0, MOST_RESULTS).map((result) => result.data()))
+
   const search = async (query: string): Promise<void> => {
     try {
       const pagefind = await load()
-      const first = await (renewed ?? pagefind).debouncedSearch(query)
-      if (!first) {
+      let answer = await (renewed ?? pagefind).debouncedSearch(query)
+      if (!answer) {
         return
       }
-      const answer =
-        first.results.length > 0 ? first : await searchAgain(pagefind, query)
-      const best = answer.results.slice(0, MOST_RESULTS)
-      const found = await Promise.all(best.map((result) => result.data()))
+      let found = await read(answer).catch(() => [])
+      if (found.length === 0) {
+        answer = await searchAgain(pagefind, query)
+        found = await read(answer)
+      }
       // The reader may have typed on in the meantime.
       if (input.value.trim() === query) {
         show(describe(answer.results.length, query), found)

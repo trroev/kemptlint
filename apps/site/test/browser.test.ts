@@ -16,7 +16,12 @@ const LIGHT = "oklch(0.985 0 0)"
 const DARK = "oklch(0.155 0.002 286)"
 
 const site = await serve(async (copy) => {
-  await publish(copy, { id: "no-ts-ignore", title: "No `@ts-ignore`" })
+  await publish(copy, {
+    id: "no-ts-ignore",
+    // A word that no real page has.
+    text: "Suppressing an error is a quokka.",
+    title: "No `@ts-ignore`",
+  })
   await publish(copy, {
     id: "no-default-export",
     title: "No default exports, except where a framework needs one",
@@ -241,10 +246,15 @@ describe("the sidebar", () => {
     const sidebar = page.getByRole("navigation", { name: "Main" })
     await expect(sidebar.getByRole("group")).toHaveCount(12)
     const types = groupIn(page, "Types")
-    await expect(types.getByRole("link")).toHaveText([
-      "No any",
-      "No @ts-ignore",
-    ])
+    const links = await sidebar
+      .locator('a[href^="/"]')
+      .evaluateAll((all) => all.map((link) => link.getAttribute("href") ?? ""))
+    expect(links).toEqual(
+      expect.arrayContaining([NO_ANY, NO_TS_IGNORE, NO_DEFAULT_EXPORT])
+    )
+    for (const link of links) {
+      expect((await page.request.get(link)).status()).toBe(200)
+    }
     await expect(types.getByRole("link", { name: "No any" })).toHaveAttribute(
       "aria-current",
       "page"
@@ -349,8 +359,26 @@ describe("search", () => {
     await page.getByRole("button", { name: "Search" }).click()
     // Screen readers announce a change only in a region that was already there.
     await expect(page.getByRole("status")).toBeAttached()
-    await page.keyboard.type("checker")
+    await page.keyboard.type("quokka")
     await expect(page.getByRole("status")).toHaveText("1 result")
+  })
+
+  test("finds pages when a new version of the site has replaced a result", async () => {
+    await using opened = await site.open()
+    const { page } = opened
+    await page.route(
+      /\.pf_fragment/,
+      (route) => route.fulfill({ status: 404 }),
+      { times: 1 }
+    )
+    await page.goto(NO_ANY)
+    await page.getByRole("button", { name: "Search" }).click()
+    await page.getByRole("searchbox").fill("quokka")
+    await expect(
+      page
+        .getByRole("dialog", { name: "Search" })
+        .getByRole("link", { name: "No @ts-ignore" })
+    ).toBeVisible()
   })
 
   test("finds pages when part of the index fails to load at first", async () => {
@@ -699,16 +727,60 @@ describe("the sidebar's scroll position", () => {
   test("moves when the current page would be cut off", async () => {
     await using opened = await open()
     const { page } = opened
-    await page.goto(NO_ANY)
+    await page.goto(NO_TS_IGNORE)
     const link = paneOf(page).getByRole("link", { name: "No any" })
     const bottom = await link.evaluate(
       (element) => element.getBoundingClientRect().bottom
     )
     // The last few pixels of the link don't fit.
     await page.setViewportSize({ height: Math.floor(bottom) - 5, width: 1200 })
-    await page.evaluate(() => sessionStorage.clear())
+    await paneOf(page).evaluate((pane) => {
+      pane.scrollTop = 0
+    })
     await page.goto(NO_ANY)
     await expect(link).toBeInViewport({ ratio: 1 })
+  })
+
+  test("stays the same when the page is loaded again", async () => {
+    await using opened = await open()
+    const { page } = opened
+    await page.goto(NO_ANY)
+    await scrollTo(page, 200)
+    await page.reload()
+    // The current page's link is above this.
+    expect(await scrollOf(page)).toBe(200)
+  })
+
+  test("is kept when the menu closes before the scrolling has ended", async () => {
+    await using opened = await site.open({
+      isMobile: true,
+      viewport: { height: 400, width: 360 },
+    })
+    const { page } = opened
+    // Some browsers don't have this event at all.
+    await page.addInitScript(() => {
+      addEventListener(
+        "scrollend",
+        (event) => event.stopImmediatePropagation(),
+        true
+      )
+    })
+    await page.goto(NO_ANY)
+    const menu = page.getByRole("button", { name: "Menu" })
+    await paneOf(page).evaluate((pane) => {
+      pane.addEventListener("toggle", () => {
+        document.documentElement.dataset.opened = String(pane.scrollTop)
+      })
+    })
+    await menu.click()
+    await expect(page.locator("html")).toHaveAttribute("data-opened", "0")
+    await paneOf(page).evaluate((pane) => {
+      pane.scrollTop = 200
+    })
+    await menu.click()
+    await expect(summaryIn(page, "Types")).toBeHidden()
+    await menu.click()
+    await expect(page.locator("html")).toHaveAttribute("data-opened", "200")
   })
 })
 
@@ -781,6 +853,10 @@ test("nothing moves when the system asks for less motion", async () => {
   await using opened = await site.open({ reducedMotion: "reduce" })
   const { page } = opened
   await page.goto(NO_ANY)
+  // Slow enough that an animation is still running when it's looked for.
+  const devtools = await page.context().newCDPSession(page)
+  await devtools.send("Animation.enable")
+  await devtools.send("Animation.setPlaybackRate", { playbackRate: 0.01 })
   const running = () => page.evaluate(() => document.getAnimations().length)
   await summaryIn(page, "Async").click()
   expect(await running()).toBe(0)
@@ -836,6 +912,18 @@ test("every control in the header can be used at 320px wide", async () => {
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
     320
   )
+})
+
+test("the text is at least as wide on a small tablet as on a phone", async () => {
+  await using opened = await site.open({
+    viewport: { height: 1000, width: 800 },
+  })
+  const { page } = opened
+  await page.goto(NO_ANY)
+  const text = await page
+    .getByText("switches the type checker off")
+    .boundingBox()
+  expect(text?.width).toBeGreaterThan(320)
 })
 
 test("nothing scrolls sideways at 360px wide", async () => {
