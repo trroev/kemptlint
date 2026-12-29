@@ -1,0 +1,37 @@
+:root {
+  color-scheme: dark;
+
+  /* Named for what they're for, not how they look. */
+  --color-background: light-dark(oklch(0.985 0 0), oklch(0.155 0.002 286));
+  --color-text: light-dark(oklch(0.164 0.002 286), oklch(0.946 0.001 106));
+  --color-text-quiet: light-dark(
+    oklch(0.501 0.005 286),
+    oklch(0.693 0.003 286)
+  );
+  --color-mistake: light-dark(oklch(0.555 0.203 31.3), oklch(0.707 0.186 30.4));
+  --color-border: light-dark(oklch(0.895 0.003 286), oklch(0.286 0.004 286));
+  --color-border-control: var(--color-text-quiet);
+  --color-border-strong: var(--color-text);
+  --color-focus: var(--color-text);
+
+  /* The column beside the text that holds numbers and headings. */
+  --margin-column: 9rem;
+  --page-padding: clamp(1.25rem, 3vw, 3rem);
+  --ease: cubic-bezier(0.3, 1, 0.3, 1);
+
+  &[data-theme="light"] {
+    color-scheme: light;
+  }
+
+  /* Paper is light, whatever the theme. */
+  @media print {
+    &[data-theme] {
+      color-scheme: light;
+    }
+  }
+
+  /* Without JavaScript nothing sets the theme, so follow the system. */
+  @media (scripting: none) {
+    color-scheme: light dark;
+  }
+}

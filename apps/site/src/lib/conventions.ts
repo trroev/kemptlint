@@ -2,15 +2,49 @@ import type {
   Convention,
   Entry,
   RuleList,
+  Section,
+  Toolchain,
 } from "../../../../packages/kemptlint/src/shape.ts"
 
 import { conventions } from "../../../../packages/kemptlint/src/conventions.ts"
 import { TOOLCHAIN_NAMES } from "../../../../packages/kemptlint/src/generate.ts"
-import { TOOLCHAINS } from "../../../../packages/kemptlint/src/shape.ts"
+import {
+  SECTIONS,
+  TOOLCHAINS,
+} from "../../../../packages/kemptlint/src/shape.ts"
 
 export type ConventionId = keyof typeof conventions
 
 const list: RuleList = conventions
+
+type NumberedConvention = {
+  id: string
+  /** Its place in the list, such as 1.7. It changes when a Convention is added, so never link to it. */
+  number: string
+  section: Section
+  title: string
+}
+
+/** The Canonical rule list by section, in order. */
+export const sections: {
+  conventions: NumberedConvention[]
+  name: Section
+}[] = SECTIONS.map((name, sectionIndex) => ({
+  conventions: Object.entries(list)
+    .filter(([, { section }]) => section === name)
+    .map(([id, { title }], index) => ({
+      id,
+      number: `${sectionIndex + 1}.${index + 1}`,
+      section: name,
+      title,
+    })),
+  name,
+}))
+
+export const findConvention = (id: string): NumberedConvention | undefined =>
+  sections
+    .flatMap(({ conventions: inSection }) => inSection)
+    .find((convention) => convention.id === id)
 
 const rulesOf = (id: string, entry: Entry): string[] => {
   if (!("lint" in entry)) {
@@ -21,14 +55,15 @@ const rulesOf = (id: string, entry: Entry): string[] => {
 
 export const enforcement = (
   id: string
-): { rules: string[]; toolchain: string }[] => {
+): { name: string; rules: string[]; toolchain: Toolchain }[] => {
   const convention = list[id]
   if (!convention) {
     throw new Error(`${id}: not in the Canonical rule list`)
   }
   return TOOLCHAINS.map((toolchain) => ({
+    name: TOOLCHAIN_NAMES[toolchain],
     rules: rulesOf(id, convention[toolchain]),
-    toolchain: TOOLCHAIN_NAMES[toolchain],
+    toolchain,
   }))
 }
 

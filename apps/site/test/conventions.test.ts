@@ -38,12 +38,15 @@ test("a convention page shows its title, its Rationale and each Toolchain's Rule
     "utf8"
   )
   assert.match(html, /<title>No any \| kemptlint<\/title>/)
-  assert.match(html, /<h1[^>]*>\s*No any\s*<\/h1>/)
+  assert.match(html, /<h1[^>]*>\s*No <code>any<\/code>\s*<\/h1>/)
   const text = textOf(html)
   assert.match(text, /The Rationale.s last line\./)
-  assert.match(text, /Biome suspicious\/noExplicitAny/)
-  assert.match(text, /oxlint \+ oxfmt typescript\/no-explicit-any/)
-  assert.match(text, /ESLint \+ Prettier @typescript-eslint\/no-explicit-any/)
+  assert.match(text, /Biome Covered by suspicious\/noExplicitAny/)
+  assert.match(text, /oxlint \+ oxfmt Covered by typescript\/no-explicit-any/)
+  assert.match(
+    text,
+    /ESLint \+ Prettier Covered by @typescript-eslint\/no-explicit-any/
+  )
 })
 
 const BROKEN: Record<

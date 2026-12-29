@@ -9,6 +9,8 @@ pnpm --filter site test        # runs the production build on copies of the site
 pnpm --filter site typecheck
 ```
 
+The tests drive a real browser. Install it once, and again after a Playwright update: `pnpm --filter site exec playwright install chromium`.
+
 Merging to `main` doesn't always put a change live: see [When the site goes live](../../RELEASING.md#when-the-site-goes-live).
 
 ## Hosting
@@ -40,4 +42,29 @@ The build fails when the pages, the waiting list and the Canonical rule list dis
 
 ## Starlight
 
-Starlight is pinned to an exact version, and Renovate updates it in its own PR. Convention pages use its public `StarlightPage` component. Nothing is overridden.
+Starlight is pinned to an exact version, and Renovate updates it in its own PR. Convention pages use its public `StarlightPage` component.
+
+The design also relies on parts of Starlight that can change in any version. On every update, check:
+
+- **Overrides**, in `src/overrides`. Compare each with Starlight's own version:
+  - `Head` adds the fonts, and the script that restores the reader's choices before the first paint. It also renders Starlight's own.
+  - `Header` replaces the title, search, social links and theme select.
+  - `PageTitle` replaces the title on convention pages, and renders Starlight's own elsewhere.
+  - `Sidebar` replaces the list, the way it's remembered, and the menu's footer on phones.
+- **Internal class names**, in `src/styles/starlight.css`: `.page > .header`, `.content-panel`, `.sl-markdown-content`, `.sl-menu-button` and `.not-content`. The last is also on our own components, to keep Starlight's Markdown styles off them. All the `--sl-*` variables are set there too.
+- **Internal names in our components:**
+  - the `starlight__sidebar` id, for the sidebar's scroll position. On phones it's a popover, which our script places when it opens and closes when the reader leaves.
+  - the `_top` id on the title, which the skip link and the table of contents point to
+  - the `starlight-theme` key in `localStorage` and the `data-theme` attribute, which Starlight's `ThemeProvider` sets before the first paint. A missing key means auto.
+  - the route's `id`, such as `conventions/no-any`
+  - the `data-has-sidebar` attribute, for whether a page has a menu on phones
+- **Internal modules:** none is imported. Search calls [Pagefind's API](https://pagefind.app/docs/api/) at `/pagefind/pagefind.js`, where Starlight writes the index.
+- **Cascade layers:** Starlight's styles are in layers and ours aren't, so ours win. If that changes, the design breaks in many places at once.
+
+## Styles
+
+Each component has a CSS Module beside it. Two files are global: `src/styles/variables.css` holds the colours, spacing and page theme, and `src/styles/starlight.css` holds everything that changes Starlight's own markup.
+
+Colours are written in `oklch()` and named for what they're for, such as `--color-text-quiet` or `--color-border`, not for how they look. Components use those variables and never a colour of their own.
+
+The fonts are in `src/fonts`, already cut down to Latin characters. Their licences are in `public/fonts`, and are served with the site.

@@ -1,7 +1,25 @@
-.table {
-  th,
-  td {
-    text-align: start;
-    vertical-align: top;
+.panel {
+  padding-block-start: 1.5rem;
+
+  :root[data-toolchain="biome"] &:not([data-toolchain-panel="biome"]),
+  :root[data-toolchain="oxlint"] &:not([data-toolchain-panel="oxlint"]),
+  :root[data-toolchain="eslint"] &:not([data-toolchain-panel="eslint"]) {
+    display: none;
+  }
+
+  code {
+    font-size: 0.875em;
+    overflow-wrap: anywhere;
+  }
+}
+
+/* The switcher already names the Toolchain. It isn't there on paper or without the script. */
+.name {
+  font: 700 1rem / 1.65 var(--font-text);
+
+  @media not print {
+    :root[data-toolchain] & {
+      display: none;
+    }
   }
 }

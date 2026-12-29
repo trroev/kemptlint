@@ -1,0 +1,26 @@
+---
+import Default from "@astrojs/starlight/components/Head.astro"
+
+import { TOOLCHAINS } from "../../../../packages/kemptlint/src/shape.ts"
+import { Font } from "astro:assets"
+---
+
+<Default />
+<Font cssVariable="--font-display" preload />
+<Font cssVariable="--font-text" preload={[{ style: "normal", weight: 400 }]} />
+<Font cssVariable="--font-code" />
+<script is:inline define:vars={{ TOOLCHAINS }}>
+  // Before the first paint, so that a remembered choice doesn't flash. Without
+  // JavaScript `data-toolchain` is missing, and the styles show every Toolchain.
+  const root = document.documentElement
+  root.dataset.toolchain = TOOLCHAINS[0]
+  try {
+    const toolchain = localStorage.getItem("kemptlint-toolchain")
+    if (TOOLCHAINS.includes(toolchain)) {
+      root.dataset.toolchain = toolchain
+    }
+    root.dataset.themeChoice = localStorage.getItem("starlight-theme") || "auto"
+  } catch {
+    // Storage is blocked. The defaults stay.
+  }
+</script>

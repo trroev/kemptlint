@@ -1,0 +1,14 @@
+---
+import styles from "./margin-row.module.css"
+
+type Props = { heading?: string }
+
+const { heading } = Astro.props
+---
+
+<div class={styles.row}>
+  <div class="not-content">
+    {heading && <h2 class={styles.heading}>{heading}</h2>}
+  </div>
+  <div><slot /></div>
+</div>

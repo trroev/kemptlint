@@ -10,6 +10,10 @@
     {
       "includes": ["packages/kemptlint/test/**"],
       "linter": { "rules": { "nursery": { "noUnsafeTypeAssertion": "off" } } }
+    },
+    {
+      "includes": ["apps/site/**/*.astro"],
+      "linter": { "rules": { "suspicious": { "noUnknownAttribute": "off" } } }
     }
   ],
   "files": { "includes": ["**", "!!**/dist", "!!packages/fixtures", "!!docs"] }

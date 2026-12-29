@@ -1,0 +1,134 @@
+.open,
+.close {
+  min-block-size: 2rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-size: 0.9375rem;
+  cursor: pointer;
+
+  &:hover {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.3em;
+  }
+}
+
+/* Search needs the script. */
+:root:not([data-toolchain]) .open {
+  display: none;
+}
+
+.dialog {
+  inline-size: min(40rem, 100% - 2 * var(--page-padding));
+  max-block-size: calc(100dvh - 8rem);
+  margin: 4rem auto auto;
+  padding: 1.5rem;
+  overflow-y: auto;
+  border: 1px solid var(--color-border-strong);
+  background: var(--color-background);
+  color: var(--color-text);
+
+  &::backdrop {
+    background: color-mix(in oklch, var(--color-background) 70%, transparent);
+  }
+}
+
+:root:has(.dialog[open]) {
+  overflow: hidden;
+}
+
+.bar {
+  display: flex;
+  gap: 1rem;
+  border-block-end: 1px solid var(--color-border-control);
+
+  &:has(.input:focus-visible) {
+    border-color: var(--color-border-strong);
+    box-shadow: 0 1px var(--color-border-strong);
+  }
+}
+
+.input {
+  flex: 1;
+  min-inline-size: 0;
+  min-block-size: 2.75rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-size: 1.125rem;
+
+  &::placeholder {
+    color: var(--color-text-quiet);
+    font-style: italic;
+    opacity: 1;
+  }
+
+  /* The line under the bar shows the focus instead. */
+  &:focus-visible {
+    outline: none;
+
+    /* Forced colours give that line the same colour with and without focus. */
+    @media (forced-colors: active) {
+      outline: 2px solid Highlight;
+    }
+  }
+
+  /* "Close" is beside it, and Escape clears it too. */
+  &::-webkit-search-cancel-button {
+    display: none;
+  }
+}
+
+/* Stays on the page while it's empty: screen readers announce only what changes in it. */
+.status {
+  color: var(--color-text-quiet);
+  font-size: 0.9375rem;
+  overflow-wrap: anywhere;
+
+  &:not(:empty) {
+    margin-block-start: 1rem;
+  }
+}
+
+.results {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    padding-block: 1rem;
+    border-block-end: 1px solid var(--color-border);
+  }
+
+  li:last-child {
+    border: 0;
+  }
+}
+
+.link {
+  color: inherit;
+  font: 600 1.375rem / 1.2 var(--font-display);
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+  }
+}
+
+.excerpt {
+  margin-block-start: 0.25rem;
+  color: var(--color-text-quiet);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+
+  mark {
+    background: none;
+    color: var(--color-text);
+    font-weight: 700;
+  }
+}

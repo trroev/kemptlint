@@ -2,8 +2,10 @@
 import StarlightPage from "@astrojs/starlight/components/StarlightPage.astro"
 
 import Enforcement from "../../components/enforcement.astro"
+import MarginRow from "../../components/margin-row.astro"
 import { checkPages } from "../../lib/conventions.ts"
 import { WAITING } from "../../lib/waiting.ts"
+import styles from "./convention.module.css"
 import { getCollection, render } from "astro:content"
 
 export const getStaticPaths = async () => {
@@ -25,6 +27,6 @@ const plain = (text: string) => text.replaceAll("`", "")
     title: plain(page.data.title),
   }}
 >
-  <Content />
-  <Enforcement id={page.id} />
+  <MarginRow><div class={styles.rationale}><Content /></div></MarginRow>
+  <MarginRow heading="Enforcement"><Enforcement id={page.id} /></MarginRow>
 </StarlightPage>

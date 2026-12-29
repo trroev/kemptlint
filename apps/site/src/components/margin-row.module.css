@@ -1,0 +1,31 @@
+/* A row of the page, with its heading out in the margin. */
+.row {
+  display: grid;
+  grid-template-columns: var(--margin-column) minmax(0, 1fr);
+  gap: 0.75rem 2rem;
+  margin: 0;
+  padding-block: 2rem;
+
+  & + & {
+    border-block-start: 1px solid var(--color-border);
+  }
+
+  /* Starlight puts a margin above every block that follows another. */
+  > * {
+    margin: 0;
+  }
+
+  /* Beside the sidebar, a narrower window leaves too little for the text. */
+  @media (width < 64rem) {
+    grid-template-columns: minmax(0, 1fr);
+
+    > :empty {
+      display: none;
+    }
+  }
+}
+
+.heading {
+  color: var(--color-text-quiet);
+  font: italic 0.9375rem / 1.65 var(--font-text);
+}

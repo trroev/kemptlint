@@ -1,0 +1,37 @@
+.button {
+  display: grid;
+  flex: none;
+  place-items: center;
+  inline-size: 2rem;
+  block-size: 2rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+
+  /* The script in the head didn't run, so the button can't work. */
+  :root:not([data-toolchain]) & {
+    display: none;
+  }
+
+  svg {
+    inline-size: 1rem;
+    block-size: 1rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.5;
+  }
+}
+
+/* An empty circle is light, a full one dark, and half of each is auto. */
+.half,
+.full {
+  fill: currentColor;
+  stroke: none;
+}
+
+:root[data-theme-choice="light"] .half,
+:root:not([data-theme-choice="dark"]) .full {
+  display: none;
+}
