@@ -1,0 +1,31 @@
+name: Production
+
+# Moves `production`, the branch the site deploys from, so that the site describes
+# the version on npm. Separate from tag.yml, so a problem here can't fail a release.
+# See RELEASING.md.
+
+on:
+  push:
+    branches: [main]
+  # However that run ended: the script asks npm itself.
+  workflow_run:
+    workflows: [Tag release]
+    types: [completed]
+
+permissions: {}
+
+# A queued run can be dropped, because the newer one looks at the same things.
+concurrency: production
+
+jobs:
+  move:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      # Keeps its credentials, because the script pushes.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          fetch-depth: 0
+      - run: .github/scripts/move-production.sh
