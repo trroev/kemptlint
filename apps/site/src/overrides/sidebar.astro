@@ -1,0 +1,55 @@
+---
+import NavGroup from "../components/nav-group.astro"
+import { sections } from "../lib/conventions.ts"
+import { getCollection } from "astro:content"
+
+const { id: route } = Astro.locals.starlightRoute
+const pages = await getCollection("conventions")
+const published = new Set(pages.map(({ id }) => id))
+---
+
+<div>
+  {
+    sections.map(({ conventions, name }) => (
+      <NavGroup
+        items={conventions.map(({ id, title }) => ({
+          current: route === `conventions/${id}`,
+          href: published.has(id) ? `/conventions/${id}/` : undefined,
+          title,
+        }))}
+        name={name}
+      />
+    ))
+  }
+</div>
+
+<script is:inline>
+  // Runs before the first paint, so that the groups don't jump. Starlight's own
+  // version would close the current page's group again if it was closed before.
+  {
+    const KEY = "kemptlint-sidebar"
+    const groups = [...document.querySelectorAll("[data-nav-group]")]
+    try {
+      const open = JSON.parse(sessionStorage.getItem(KEY)) ?? []
+      for (const group of groups) {
+        group.open ||= open.includes(group.dataset.navGroup)
+      }
+    } catch {
+      // Storage is blocked, so only the current page's group is open.
+    }
+    addEventListener("pagehide", () => {
+      const open = groups.filter((group) => group.open)
+      const names = open.map((group) => group.dataset.navGroup)
+      try {
+        sessionStorage.setItem(KEY, JSON.stringify(names))
+      } catch {
+        // As above.
+      }
+    })
+    const pane = document.getElementById("starlight__sidebar")
+    const current = pane?.querySelector("[aria-current]")
+    if (current && current.offsetTop > pane.clientHeight) {
+      pane.scrollTop = current.offsetTop - pane.clientHeight / 2
+    }
+  }
+</script>

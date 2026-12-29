@@ -1,0 +1,111 @@
+/** What the site uses of Pagefind's own API: https://pagefind.app/docs/api/ */
+type Found = { excerpt: string; meta: { title: string }; url: string }
+
+type Pagefind = {
+  /** `null` when another search has started since. */
+  debouncedSearch: (
+    query: string
+  ) => Promise<{ results: { data: () => Promise<Found> }[] } | null>
+}
+
+/** Starlight writes the index here when the site is built. There's none in `astro dev`. */
+const PAGEFIND = "/pagefind/pagefind.js"
+
+const MOST_RESULTS = 10
+
+export const startSearch = (): void => {
+  const opener = document.querySelector("[data-search-open]")
+  const dialog = document.querySelector<HTMLDialogElement>(
+    "[data-search-dialog]"
+  )
+  const input = dialog?.querySelector("input")
+  const status = dialog?.querySelector("[data-search-status]")
+  const list = dialog?.querySelector("[data-search-results]")
+  const template = document.querySelector<HTMLTemplateElement>(
+    "template[data-search-result]"
+  )
+  if (!(opener && dialog && input && status && list && template)) {
+    return
+  }
+
+  let attempt = 0
+  let engine: Promise<Pagefind> | undefined
+  const load = (): Promise<Pagefind> => {
+    if (!engine) {
+      // A browser remembers a failed import by its address, so each new try needs another one.
+      const retry = attempt === 0 ? "" : `?retry=${attempt}`
+      engine = import(/* @vite-ignore */ `${PAGEFIND}${retry}`)
+      attempt += 1
+    }
+    return engine
+  }
+
+  const show = (message: string, found: Found[]): void => {
+    status.textContent = message
+    list.replaceChildren(
+      ...found.map(({ excerpt, meta, url }) => {
+        const item = document.importNode(template.content, true)
+        const link = item.querySelector("a")
+        const text = item.querySelector("p")
+        if (link && text) {
+          link.href = url
+          link.textContent = meta.title
+          // Pagefind escapes the page's text, and adds only `<mark>`.
+          text.innerHTML = excerpt
+        }
+        return item
+      })
+    )
+  }
+
+  const search = async (query: string): Promise<void> => {
+    try {
+      const pagefind = await load()
+      const answer = await pagefind.debouncedSearch(query)
+      if (!answer) {
+        return
+      }
+      const best = answer.results.slice(0, MOST_RESULTS)
+      const found = await Promise.all(best.map((result) => result.data()))
+      // The reader may have typed on in the meantime.
+      if (input.value.trim() === query) {
+        show(found.length === 0 ? `Nothing matches “${query}”` : "", found)
+      }
+    } catch {
+      engine = undefined
+      show("Search couldn’t load", [])
+    }
+  }
+
+  const open = (): void => {
+    dialog.showModal()
+    input.select()
+    // Gets a head start. If it fails, the first search tries again and says so.
+    load().catch(() => {
+      engine = undefined
+    })
+  }
+
+  opener.addEventListener("click", open)
+  dialog.querySelector("[data-search-close]")?.addEventListener("click", () => {
+    dialog.close()
+  })
+  input.addEventListener("input", async () => {
+    const query = input.value.trim()
+    if (query === "") {
+      show("", [])
+    } else {
+      await search(query)
+    }
+  })
+  addEventListener("keydown", (event) => {
+    if ((event.metaKey || event.ctrlKey) && event.key === "k") {
+      event.preventDefault()
+      if (dialog.open) {
+        dialog.close()
+      } else {
+        open()
+      }
+    }
+  })
+}

@@ -1,0 +1,45 @@
+---
+import styles from "./search.module.css"
+---
+
+<button
+  aria-keyshortcuts="Control+K Meta+K"
+  class={styles.open}
+  data-search-open
+  type="button"
+>
+  Search
+</button>
+
+<dialog
+  aria-label="Search"
+  class={styles.dialog}
+  closedby="any"
+  data-search-dialog
+>
+  <div class={styles.bar}>
+    <input
+      aria-label="Search"
+      autocomplete="off"
+      class={styles.input}
+      placeholder="Search"
+      type="search"
+    />
+    <button class={styles.close} data-search-close type="button">Close</button>
+  </div>
+  <p class={styles.status} data-search-status role="status"></p>
+  <ol class={styles.results} data-search-results></ol>
+</dialog>
+
+<template data-search-result>
+  <li>
+    <a class={styles.link} href="/">Result</a>
+    <p class={styles.excerpt}></p>
+  </li>
+</template>
+
+<script>
+  import { startSearch } from "../lib/search.ts"
+
+  startSearch()
+</script>

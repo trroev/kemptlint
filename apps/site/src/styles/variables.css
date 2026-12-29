@@ -1,0 +1,23 @@
+:root {
+  color-scheme: dark;
+
+  --paper: light-dark(#fafafa, #0c0c0d);
+  --ink: light-dark(#0e0e0f, #ededec);
+  --quiet: light-dark(#636366, #9c9c9e);
+  --line: light-dark(#dcdcde, #2a2a2c);
+  --red: light-dark(#cf2a12, #ff6a55);
+
+  /* The column beside the text that holds numbers and headings. */
+  --margin-column: 9rem;
+  --page-padding: clamp(1.25rem, 3vw, 3rem);
+  --ease: cubic-bezier(0.3, 1, 0.3, 1);
+
+  &[data-theme="light"] {
+    color-scheme: light;
+  }
+
+  /* Without JavaScript nothing sets the theme, so follow the system. */
+  @media (scripting: none) {
+    color-scheme: light dark;
+  }
+}

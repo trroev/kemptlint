@@ -1,0 +1,375 @@
+import type { Page } from "@playwright/test"
+
+import { after, describe, test } from "node:test"
+import { AxeBuilder } from "@axe-core/playwright"
+import { expect } from "@playwright/test"
+
+import { serve } from "../test-support/browser.ts"
+import { publish } from "../test-support/pages.ts"
+
+const NO_ANY = "/conventions/no-any/"
+const NO_TS_IGNORE = "/conventions/no-ts-ignore/"
+const NO_DEFAULT_EXPORT = "/conventions/no-default-export/"
+
+// The spec's background colours.
+const LIGHT = "rgb(250, 250, 250)"
+const DARK = "rgb(12, 12, 13)"
+
+const site = await serve(async (copy) => {
+  await publish(copy, { id: "no-ts-ignore", title: "No `@ts-ignore`" })
+  await publish(copy, {
+    id: "no-default-export",
+    title: "No default exports, except where a framework needs one",
+  })
+})
+
+after(() => site[Symbol.asyncDispose]())
+
+describe("the theme button", () => {
+  test("cycles through auto, light and dark", async () => {
+    await using opened = await site.open({ colorScheme: "dark" })
+    const { page } = opened
+    await page.goto(NO_ANY)
+    const button = page.getByRole("button", { name: "Theme" })
+    const body = page.locator("body")
+    await expect(button).toHaveAccessibleName("Theme: auto")
+    await expect(body).toHaveCSS("background-color", DARK)
+    await button.click()
+    await expect(button).toHaveAccessibleName("Theme: light")
+    await expect(body).toHaveCSS("background-color", LIGHT)
+    await button.press("Enter")
+    await expect(button).toHaveAccessibleName("Theme: dark")
+    await expect(body).toHaveCSS("background-color", DARK)
+    await button.press("Space")
+    await expect(button).toHaveAccessibleName("Theme: auto")
+  })
+
+  test("follows the system on auto", async () => {
+    await using opened = await site.open({ colorScheme: "dark" })
+    const { page } = opened
+    await page.goto(NO_ANY)
+    await page.emulateMedia({ colorScheme: "light" })
+    await expect(page.locator("body")).toHaveCSS("background-color", LIGHT)
+    await page.reload()
+    await expect(page.locator("body")).toHaveCSS("background-color", LIGHT)
+  })
+
+  test("ignores the system on light, also after a reload", async () => {
+    await using opened = await site.open({ colorScheme: "dark" })
+    const { page } = opened
+    await page.goto(NO_ANY)
+    const button = page.getByRole("button", { name: "Theme" })
+    await button.click()
+    await page.reload()
+    await expect(button).toHaveAccessibleName("Theme: light")
+    await expect(page.locator("body")).toHaveCSS("background-color", LIGHT)
+  })
+})
+
+const ruleOn = (page: Page, rule: string) =>
+  page.getByRole("main").getByText(rule, { exact: true })
+
+describe("the Toolchain switcher", () => {
+  test("shows only the chosen Toolchain's Rules", async () => {
+    await using opened = await site.open()
+    const { page } = opened
+    await page.goto(NO_ANY)
+    await expect(page.getByRole("radio", { name: "Biome" })).toBeChecked()
+    await expect(ruleOn(page, "suspicious/noExplicitAny")).toBeVisible()
+    await expect(ruleOn(page, "typescript/no-explicit-any")).toBeHidden()
+    await page.getByRole("radio", { name: "oxlint + oxfmt" }).click()
+    await expect(ruleOn(page, "typescript/no-explicit-any")).toBeVisible()
+    await expect(ruleOn(page, "suspicious/noExplicitAny")).toBeHidden()
+  })
+
+  test("works by keyboard, and keeps the choice on another page", async () => {
+    await using opened = await site.open()
+    const { page } = opened
+    await page.goto(NO_ANY)
+    const eslint = page.getByRole("radio", { name: "ESLint + Prettier" })
+    await page.getByRole("radio", { name: "Biome" }).focus()
+    await page.keyboard.press("ArrowRight")
+    await page.keyboard.press("ArrowRight")
+    await expect(eslint).toBeChecked()
+    await page.goto(NO_TS_IGNORE)
+    await expect(eslint).toBeChecked()
+    await expect(
+      ruleOn(page, "@typescript-eslint/ban-ts-comment")
+    ).toBeVisible()
+    await expect(ruleOn(page, "suspicious/noTsIgnore")).toBeHidden()
+  })
+})
+
+const groupIn = (page: Page, name: string) =>
+  page
+    .getByRole("navigation", { name: "Main" })
+    .getByRole("group")
+    .filter({ has: page.getByText(name, { exact: true }) })
+
+const summaryIn = (page: Page, name: string) =>
+  groupIn(page, name).getByText(name, { exact: true })
+
+describe("the sidebar", () => {
+  test("lists every section, and links to the Conventions that have a page", async () => {
+    await using opened = await site.open()
+    const { page } = opened
+    await page.goto(NO_ANY)
+    const sidebar = page.getByRole("navigation", { name: "Main" })
+    await expect(sidebar.getByRole("group")).toHaveCount(12)
+    const types = groupIn(page, "Types")
+    await expect(types.getByRole("link")).toHaveText([
+      "No any",
+      "No @ts-ignore",
+    ])
+    await expect(types.getByRole("link", { name: "No any" })).toHaveAttribute(
+      "aria-current",
+      "page"
+    )
+    await expect(types.getByText("No enum", { exact: true })).toBeVisible()
+    await types.getByRole("link", { name: "No @ts-ignore" }).click()
+    await expect(page).toHaveURL(NO_TS_IGNORE)
+  })
+
+  test("opens the current page's group, and keeps the others as they were", async () => {
+    await using opened = await site.open()
+    const { page } = opened
+    await page.goto(NO_ANY)
+    await expect(groupIn(page, "Types")).toHaveAttribute("open")
+    await expect(groupIn(page, "Async")).not.toHaveAttribute("open")
+
+    // Open one group and close the current one, by keyboard.
+    await summaryIn(page, "Async").focus()
+    await page.keyboard.press("Enter")
+    await summaryIn(page, "Types").focus()
+    await page.keyboard.press("Space")
+    await expect(groupIn(page, "Async")).toHaveAttribute("open")
+    await expect(groupIn(page, "Types")).not.toHaveAttribute("open")
+
+    await page.goto(NO_DEFAULT_EXPORT)
+    await expect(groupIn(page, "Modules and files")).toHaveAttribute("open")
+    await expect(groupIn(page, "Async")).toHaveAttribute("open")
+    await expect(groupIn(page, "Types")).not.toHaveAttribute("open")
+
+    await page.goto(NO_ANY)
+    await expect(groupIn(page, "Types")).toHaveAttribute("open")
+  })
+})
+
+test("a Convention's number is its place in the list, and nothing links to it", async () => {
+  await using opened = await site.open()
+  const { page } = opened
+  const pages = [
+    { number: "1.1", section: "Types", url: NO_ANY },
+    { number: "1.2", section: "Types", url: NO_TS_IGNORE },
+    { number: "2.1", section: "Modules and files", url: NO_DEFAULT_EXPORT },
+  ]
+  for (const { number, section, url } of pages) {
+    await page.goto(url)
+    const main = page.getByRole("main")
+    await expect(main.getByText(`${number} ${section}`)).toBeVisible()
+    await expect(
+      page.locator(`[href*="${number}"], [id*="${number}"]`)
+    ).toHaveCount(0)
+  }
+})
+
+describe("search", () => {
+  test("loads when it's opened, and finds a page", async () => {
+    await using opened = await site.open()
+    const { page } = opened
+    const loaded: string[] = []
+    page.on("request", (request) => {
+      if (request.url().includes("/pagefind/")) {
+        loaded.push(request.url())
+      }
+    })
+    await page.goto(NO_ANY, { waitUntil: "networkidle" })
+    expect(loaded).toEqual([])
+    await page.getByRole("button", { name: "Search" }).click()
+    const dialog = page.getByRole("dialog", { name: "Search" })
+    await expect(dialog.getByRole("searchbox")).toBeFocused()
+    await page.keyboard.type("ignore")
+    await dialog.getByRole("link", { name: "No @ts-ignore" }).click()
+    await expect(page).toHaveURL(NO_TS_IGNORE)
+    expect(loaded).not.toEqual([])
+  })
+
+  test("says when nothing matches", async () => {
+    await using opened = await site.open()
+    const { page } = opened
+    await page.goto(NO_ANY)
+    await page.getByRole("button", { name: "Search" }).click()
+    await page.keyboard.type("xyzzy")
+    await expect(page.getByRole("status")).toHaveText("Nothing matches “xyzzy”")
+  })
+
+  test("says when it can't load, and tries again", async () => {
+    await using opened = await site.open()
+    const { page } = opened
+    await page.route(/pagefind\.js/, (route) => route.abort())
+    await page.goto(NO_ANY)
+    await page.getByRole("button", { name: "Search" }).click()
+    await page.keyboard.type("any")
+    await expect(page.getByRole("status")).toHaveText("Search couldn’t load")
+    await page.unroute(/pagefind\.js/)
+    await page.keyboard.type(" type")
+    await expect(
+      page.getByRole("dialog").getByRole("link", { name: "No any" })
+    ).toBeVisible()
+  })
+
+  test("opens and closes by keyboard", async () => {
+    await using opened = await site.open()
+    const { page } = opened
+    await page.goto(NO_ANY)
+    const dialog = page.getByRole("dialog", { name: "Search" })
+    await page.keyboard.press("ControlOrMeta+k")
+    await expect(dialog.getByRole("searchbox")).toBeFocused()
+    await page.keyboard.press("Escape")
+    await expect(dialog).toBeHidden()
+    await page.keyboard.press("ControlOrMeta+k")
+    await page.keyboard.press("ControlOrMeta+k")
+    await expect(dialog).toBeHidden()
+  })
+})
+
+describe("without JavaScript", () => {
+  test("shows the Rationale and every Toolchain's Rules, and hides the controls", async () => {
+    await using opened = await site.open({ javaScriptEnabled: false })
+    const { page } = opened
+    await page.goto(NO_ANY)
+    const main = page.getByRole("main")
+    await expect(main.getByText("switches the type checker off")).toBeVisible()
+    for (const [toolchain, rule] of [
+      ["Biome", "suspicious/noExplicitAny"],
+      ["oxlint + oxfmt", "typescript/no-explicit-any"],
+      ["ESLint + Prettier", "@typescript-eslint/no-explicit-any"],
+    ] as const) {
+      await expect(main.getByRole("heading", { name: toolchain })).toBeVisible()
+      await expect(ruleOn(page, rule)).toBeVisible()
+    }
+    await expect(page.getByRole("radio")).toHaveCount(0)
+    await expect(page.getByRole("button")).toHaveCount(0)
+  })
+
+  test("follows the system's theme", async () => {
+    await using opened = await site.open({
+      colorScheme: "light",
+      javaScriptEnabled: false,
+    })
+    const { page } = opened
+    await page.goto(NO_ANY)
+    await expect(page.locator("body")).toHaveCSS("background-color", LIGHT)
+    await page.emulateMedia({ colorScheme: "dark" })
+    await expect(page.locator("body")).toHaveCSS("background-color", DARK)
+  })
+})
+
+test("the header stays in view, and is solid when the system asks for less transparency", async () => {
+  await using opened = await site.open({
+    colorScheme: "light",
+    viewport: { height: 300, width: 1280 },
+  })
+  const { page } = opened
+  await page.goto(NO_ANY)
+  await page.mouse.wheel(0, 200)
+  const header = page.getByRole("banner")
+  await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(0)
+  await expect(header).toBeInViewport({ ratio: 1 })
+  await expect(header).toHaveCSS("backdrop-filter", /blur/)
+  const devtools = await page.context().newCDPSession(page)
+  await devtools.send("Emulation.setEmulatedMedia", {
+    features: [
+      { name: "prefers-color-scheme", value: "light" },
+      { name: "prefers-reduced-transparency", value: "reduce" },
+    ],
+  })
+  await expect(header).toHaveCSS("backdrop-filter", "none")
+  await expect(header).toHaveCSS("background-color", LIGHT)
+})
+
+test("nothing moves when the system asks for less motion", async () => {
+  await using opened = await site.open({ reducedMotion: "reduce" })
+  const { page } = opened
+  await page.goto(NO_ANY)
+  const running = () => page.evaluate(() => document.getAnimations().length)
+  await summaryIn(page, "Async").click()
+  expect(await running()).toBe(0)
+  await page.emulateMedia({ reducedMotion: "no-preference" })
+  await summaryIn(page, "Errors").click()
+  expect(await running()).toBeGreaterThan(0)
+})
+
+test("every font comes from the site, with its licence, and only the first ones seen are preloaded", async () => {
+  await using opened = await site.open()
+  const { page } = opened
+  const hosts = new Set<string>()
+  page.on("request", (request) => hosts.add(new URL(request.url()).host))
+  await page.goto(NO_ANY, { waitUntil: "networkidle" })
+  expect(hosts.size).toBe(1)
+  const loaded = await page.evaluate(() =>
+    [...document.fonts]
+      .filter(({ status }) => status === "loaded")
+      .filter(({ family }) => !family.includes("fallback"))
+      .map(({ family }) => family.replaceAll('"', "").replace(/-\w+$/, ""))
+  )
+  expect(new Set(loaded)).toEqual(
+    new Set(["Libre Caslon Condensed", "Libre Caslon Text", "Commit Mono"])
+  )
+  await expect(page.locator('link[rel="preload"][as="font"]')).toHaveCount(3)
+  for (const font of [
+    "commit-mono",
+    "libre-caslon-condensed",
+    "libre-caslon-text",
+  ]) {
+    const licence = await page.request.get(`/fonts/${font}-LICENSE.txt`)
+    expect(await licence.text()).toMatch(
+      /Copyright[\s\S]*SIL Open Font License/i
+    )
+  }
+})
+
+test("nothing scrolls sideways at 360px wide", async () => {
+  // As a phone, because a desktop scrollbar's space would hide a small overflow.
+  await using opened = await site.open({
+    isMobile: true,
+    viewport: { height: 740, width: 360 },
+  })
+  const { page } = opened
+  const width = () => page.evaluate(() => document.documentElement.scrollWidth)
+  for (const url of [NO_ANY, NO_TS_IGNORE, NO_DEFAULT_EXPORT, "/404.html"]) {
+    await page.goto(url)
+    expect(await width()).toBe(360)
+  }
+})
+
+describe("automated accessibility checks pass", () => {
+  for (const colorScheme of ["light", "dark"] as const) {
+    test(`on a page and with search open, in ${colorScheme}`, async () => {
+      await using opened = await site.open({ colorScheme })
+      const { page } = opened
+      await page.goto(NO_ANY)
+      const check = async () =>
+        (await new AxeBuilder({ page }).analyze()).violations
+      expect(await check()).toEqual([])
+      await page.getByRole("button", { name: "Search" }).click()
+      await page.keyboard.type("any")
+      await expect(page.getByRole("dialog").getByRole("link")).not.toHaveCount(
+        0
+      )
+      expect(await check()).toEqual([])
+    })
+
+    test(`with the menu open on a phone, in ${colorScheme}`, async () => {
+      await using opened = await site.open({
+        colorScheme,
+        viewport: { height: 740, width: 360 },
+      })
+      const { page } = opened
+      await page.goto(NO_ANY)
+      await page.getByRole("button", { name: "Menu" }).click()
+      await expect(summaryIn(page, "Types")).toBeVisible()
+      expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([])
+    })
+  }
+})

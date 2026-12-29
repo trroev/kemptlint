@@ -1,0 +1,129 @@
+.open,
+.close {
+  min-block-size: 2rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-size: 0.9375rem;
+  cursor: pointer;
+
+  &:hover {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.3em;
+  }
+}
+
+/* Search needs the script. */
+:root:not([data-toolchain]) .open {
+  display: none;
+}
+
+.dialog {
+  inline-size: min(40rem, 100% - 2 * var(--page-padding));
+  max-block-size: calc(100dvh - 8rem);
+  margin: 4rem auto auto;
+  padding: 1.5rem;
+  overflow-y: auto;
+  border: 1px solid var(--ink);
+  background: var(--paper);
+  color: var(--ink);
+
+  &::backdrop {
+    background: color-mix(in srgb, var(--paper) 70%, transparent);
+  }
+}
+
+:root:has(.dialog[open]) {
+  overflow: hidden;
+}
+
+.bar {
+  display: flex;
+  gap: 1rem;
+  border-block-end: 1px solid var(--quiet);
+
+  &:has(.input:focus-visible) {
+    border-color: var(--ink);
+    box-shadow: 0 1px var(--ink);
+  }
+}
+
+.input {
+  flex: 1;
+  min-inline-size: 0;
+  min-block-size: 2.75rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-size: 1.125rem;
+
+  &::placeholder {
+    color: var(--quiet);
+    font-style: italic;
+    opacity: 1;
+  }
+
+  /* The line under the bar shows the focus instead. */
+  &:focus-visible {
+    outline: none;
+  }
+
+  /* "Close" is beside it, and Escape clears it too. */
+  &::-webkit-search-cancel-button {
+    display: none;
+  }
+}
+
+.status {
+  margin-block-start: 1rem;
+  color: var(--quiet);
+  font-size: 0.9375rem;
+  overflow-wrap: anywhere;
+
+  &:empty {
+    display: none;
+  }
+}
+
+.results {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    padding-block: 1rem;
+    border-block-end: 1px solid var(--line);
+  }
+
+  li:last-child {
+    border: 0;
+  }
+}
+
+.link {
+  color: inherit;
+  font: 600 1.375rem / 1.2 var(--font-display);
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+  }
+}
+
+.excerpt {
+  margin-block-start: 0.25rem;
+  color: var(--quiet);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+
+  mark {
+    background: none;
+    color: var(--ink);
+    font-weight: 700;
+  }
+}

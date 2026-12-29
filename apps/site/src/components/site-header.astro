@@ -1,0 +1,12 @@
+---
+import Search from "./search.astro"
+import styles from "./site-header.module.css"
+import ThemeButton from "./theme-button.astro"
+---
+
+<div class={styles.bar}>
+  <a class={styles.brand} href="/">kemptlint</a>
+  <Search />
+  <a class={styles.link} href="https://github.com/trroev/kemptlint">GitHub</a>
+  <ThemeButton />
+</div>

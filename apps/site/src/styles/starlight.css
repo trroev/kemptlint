@@ -1,0 +1,72 @@
+/*
+ * Everything that changes Starlight's own markup or variables. Starlight's
+ * styles are in cascade layers, so these win without `!important`.
+ * The README lists the class names used here. Check them on every update.
+ */
+:root {
+  --sl-font: var(--font-text);
+  --sl-font-mono: var(--font-code);
+
+  --sl-color-white: var(--ink);
+  --sl-color-gray-1: var(--ink);
+  --sl-color-gray-2: var(--ink);
+  --sl-color-gray-3: var(--quiet);
+  --sl-color-gray-4: var(--quiet);
+  --sl-color-gray-5: var(--line);
+  --sl-color-gray-6: var(--line);
+  --sl-color-gray-7: var(--paper);
+  --sl-color-black: var(--paper);
+  --sl-color-accent: var(--ink);
+  --sl-color-accent-high: var(--ink);
+  --sl-color-accent-low: var(--line);
+  --sl-color-text-accent: var(--ink);
+  --sl-color-text-invert: var(--paper);
+  --sl-color-bg-nav: var(--paper);
+  --sl-color-bg-sidebar: var(--paper);
+  --sl-color-bg-inline-code: transparent;
+  --sl-color-hairline: transparent;
+  --sl-color-hairline-shade: transparent;
+
+  --sl-nav-height: 4rem;
+  --sl-nav-pad-x: var(--page-padding);
+  --sl-content-pad-x: var(--page-padding);
+  --sl-content-width: 62rem;
+  --sl-sidebar-pad-x: var(--page-padding);
+  --sl-sidebar-width: 20rem;
+}
+
+html {
+  /* Opening search hides the scrollbar, which would move the page. */
+  scrollbar-gutter: stable;
+}
+
+/* The title, then the page. */
+.content-panel {
+  padding-block: 0;
+
+  &:first-of-type {
+    padding-block-start: 3rem;
+  }
+}
+
+.sl-markdown-content code:not(:where(.not-content *)) {
+  padding: 0;
+  font-size: 0.875em;
+}
+
+.sl-menu-button {
+  background: none;
+  box-shadow: none;
+  color: var(--ink);
+}
+
+.page > .header {
+  border-block-end-color: var(--line);
+  background: color-mix(in srgb, var(--paper) 82%, transparent);
+  backdrop-filter: blur(14px) saturate(1.4);
+
+  @media (prefers-reduced-transparency: reduce) {
+    background: var(--paper);
+    backdrop-filter: none;
+  }
+}

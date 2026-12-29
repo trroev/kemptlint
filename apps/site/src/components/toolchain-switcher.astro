@@ -1,0 +1,31 @@
+---
+import { TOOLCHAIN_NAMES } from "../../../../packages/kemptlint/src/generate.ts"
+import { TOOLCHAINS } from "../../../../packages/kemptlint/src/shape.ts"
+import styles from "./toolchain-switcher.module.css"
+import hidden from "./visually-hidden.module.css"
+---
+
+<fieldset class={styles.switcher}>
+  <legend class={hidden.hidden}>Toolchain</legend>
+  {
+    TOOLCHAINS.map((toolchain, index) => (
+      <label class={styles.option}>
+        <input
+          checked={index === 0}
+          class={styles.input}
+          data-toolchain-input
+          name="toolchain"
+          type="radio"
+          value={toolchain}
+        />
+        {TOOLCHAIN_NAMES[toolchain]}
+      </label>
+    ))
+  }
+</fieldset>
+
+<script>
+  import { startToolchainSwitcher } from "../lib/toolchain.ts"
+
+  startToolchainSwitcher()
+</script>
