@@ -22,3 +22,20 @@
     }
   }
 }
+
+.after {
+  margin-block-start: 0.75rem;
+}
+
+.line {
+  margin: 0.75rem 0 0;
+  padding: 0;
+  border: 0;
+  font-style: italic;
+}
+
+.note {
+  margin-block-start: 0.75rem;
+  color: var(--color-text-quiet);
+  font-size: 0.9375rem;
+}

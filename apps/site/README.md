@@ -9,6 +9,8 @@ pnpm --filter site test        # runs the production build on copies of the site
 pnpm --filter site typecheck
 ```
 
+`dev`, `build` and `test` build kemptlint first, because the examples are checked with its built configs.
+
 The tests drive a real browser. Install it once, and again after a Playwright update: `pnpm --filter site exec playwright install chromium`.
 
 Merging to `main` doesn't always put a change live: see [When the site goes live](../../RELEASING.md#when-the-site-goes-live).
@@ -34,11 +36,18 @@ Copy lives in Markdown, so it can be reworded without touching a component. Use 
 
 ## Convention pages
 
-Each Convention has one file in `src/content/conventions`, named after its id in the Canonical rule list (`packages/kemptlint/src/conventions.ts`). It holds the title, exactly as in the list, a description and the Rationale. The Rules are added when the site is built.
+Each Convention has one file in `src/content/conventions`, named after its id in the Canonical rule list (`packages/kemptlint/src/conventions.ts`). It holds the title, exactly as in the list, a description, the Rationale and the `mistake`: the text to underline in the wrong example, which must be in it exactly once. The Rules, notes, Gaps and tool output are added when the site is built.
 
-To publish a page, add its file and remove the id from `src/lib/waiting.ts`. That list only ever shrinks.
+The examples are real files in `src/examples/<id>`:
 
-The build fails when the pages, the waiting list and the Canonical rule list disagree, and says where.
+- **`right.ts` or `right.tsx`** has to pass every Toolchain, also one with a Gap. Leave it out when the Fixture has a corrected version in `packages/fixtures/src/fixed`.
+- **`wrong.ts` or `wrong.tsx`** is only for when the Fixture reads badly. Otherwise the page shows the Fixture. Every Toolchain that covers the Convention has to catch it. It's left out of this repo's own lint and type check.
+
+`astro dev` tests the examples once. Restart it after changing one.
+
+To publish a page, add its file and its right example, and remove the id from `src/lib/waiting.ts`. That list only ever shrinks.
+
+The build fails when the pages, the waiting list and the Canonical rule list disagree, or an example doesn't hold, and says where. [ADR 0010](../../docs/adr/0010-how-the-site-tests-its-examples.md) explains how the examples are run.
 
 ## Starlight
 

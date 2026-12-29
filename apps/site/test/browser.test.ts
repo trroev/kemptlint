@@ -8,20 +8,28 @@ import { serve } from "../test-support/browser.ts"
 import { publish } from "../test-support/pages.ts"
 
 const NO_ANY = "/conventions/no-any/"
+const NO_ENUM = "/conventions/no-enum/"
 const NO_TS_IGNORE = "/conventions/no-ts-ignore/"
 const NO_DEFAULT_EXPORT = "/conventions/no-default-export/"
 
 const LIGHT = "oklch(0.985 0 0)"
 const DARK = "oklch(0.155 0.002 286)"
 
+const LINE_OF_48 = `export const label = "${"x".repeat(25)}"\n`
+const LINE_OF_49 = `export const label = "${"x".repeat(26)}"\n`
+
 const site = await serve(async (copy) => {
   await publish(copy, {
     id: "no-ts-ignore",
+    mistake: "@ts-ignore",
+    right: LINE_OF_49,
     text: "Suppressing an error is a quokka.",
     title: "No `@ts-ignore`",
   })
   await publish(copy, {
     id: "no-default-export",
+    mistake: "export default",
+    right: LINE_OF_48,
     title: "No default exports, except where a framework needs one",
   })
 })
@@ -105,6 +113,83 @@ describe("the Toolchain switcher", () => {
       ruleOn(page, "@typescript-eslint/ban-ts-comment")
     ).toBeVisible()
     await expect(ruleOn(page, "suspicious/noTsIgnore")).toBeHidden()
+  })
+})
+
+test("a Gap shows its reason and Gap line, and no output", async () => {
+  await using opened = await site.open()
+  const { page } = opened
+  await page.goto(NO_ENUM)
+  const main = page.getByRole("main")
+  await expect(main.getByText("$ biome check")).toBeVisible()
+  await expect(main.getByText("Gap", { exact: true })).toBeHidden()
+  await page.getByRole("radio", { name: "oxlint + oxfmt" }).click()
+  await expect(main.getByText("Gap", { exact: true })).toBeVisible()
+  await expect(
+    main.getByText("only a JS plugin can, and those are in alpha")
+  ).toBeVisible()
+  await expect(
+    main.getByText(
+      "Use a union of string literals or an as const object, never"
+    )
+  ).toBeVisible()
+  await expect(main.locator("samp").filter({ visible: true })).toHaveCount(0)
+})
+
+describe("the examples", () => {
+  const figures = (page: Page) => page.getByRole("main").getByRole("figure")
+
+  const tops = async (page: Page) => {
+    await expect(figures(page)).toHaveCount(2)
+    const boxes = await Promise.all([
+      figures(page).first().boundingBox(),
+      figures(page).last().boundingBox(),
+    ])
+    return boxes.map((box) => box?.y)
+  }
+
+  test("are side by side, without scrolling, up to 48 characters a line", async () => {
+    await using opened = await site.open({
+      viewport: { height: 900, width: 1440 },
+    })
+    const { page } = opened
+    await page.goto(NO_DEFAULT_EXPORT)
+    const [wrong, right] = await tops(page)
+    expect(wrong).toBe(right)
+    const overflow = await figures(page)
+      .last()
+      .locator("pre")
+      .evaluate((code) => code.scrollWidth - code.clientWidth)
+    expect(overflow).toBe(0)
+  })
+
+  test("are stacked when a line is longer", async () => {
+    await using opened = await site.open({
+      viewport: { height: 900, width: 1920 },
+    })
+    const { page } = opened
+    await page.goto(NO_TS_IGNORE)
+    const [wrong = 0, right = 0] = await tops(page)
+    expect(right).toBeGreaterThan(wrong)
+  })
+
+  test("mark the mistake with a wavy line, and nothing else with colour", async () => {
+    await using opened = await site.open({ colorScheme: "light" })
+    const { page } = opened
+    await page.goto(NO_ENUM)
+    const wrong = page.getByRole("figure", { name: "Wrong" })
+    const mark = wrong.locator("mark")
+    await expect(mark).toHaveText("enum Color")
+    await expect(mark).toHaveCSS("text-decoration-style", "wavy")
+    await expect(mark).toHaveCSS(
+      "text-decoration-color",
+      "oklch(0.555 0.203 31.3)"
+    )
+    const colour = await wrong
+      .locator("code")
+      .evaluate((code) => getComputedStyle(code).color)
+    await expect(mark).toHaveCSS("color", colour)
+    await expect(mark).toHaveCSS("background-color", "rgba(0, 0, 0, 0)")
   })
 })
 
@@ -519,6 +604,18 @@ describe("without JavaScript", () => {
     await expect(page.getByRole("button")).toHaveCount(0)
   })
 
+  test("shows the examples, every Toolchain's output and the Gap", async () => {
+    await using opened = await site.open({ javaScriptEnabled: false })
+    const { page } = opened
+    await page.goto(NO_ENUM)
+    const main = page.getByRole("main")
+    await expect(main.getByRole("figure", { name: "Wrong" })).toBeVisible()
+    await expect(main.getByRole("figure", { name: "Right" })).toBeVisible()
+    await expect(main.getByText("Gap", { exact: true })).toBeVisible()
+    await expect(main.getByText("$ biome check")).toBeVisible()
+    await expect(main.getByText("$ eslint")).toBeVisible()
+  })
+
   test("opens the menu on a phone", async () => {
     await using opened = await site.open({
       isMobile: true,
@@ -913,7 +1010,13 @@ test("nothing scrolls sideways at 360px wide", async () => {
   })
   const { page } = opened
   const width = () => page.evaluate(() => document.documentElement.scrollWidth)
-  for (const url of [NO_ANY, NO_TS_IGNORE, NO_DEFAULT_EXPORT, "/404.html"]) {
+  for (const url of [
+    NO_ANY,
+    NO_ENUM,
+    NO_TS_IGNORE,
+    NO_DEFAULT_EXPORT,
+    "/404.html",
+  ]) {
     await page.goto(url)
     expect(await width()).toBe(360)
   }
@@ -938,6 +1041,15 @@ describe("automated accessibility checks pass", () => {
       await expect(page.getByRole("dialog").getByRole("link")).not.toHaveCount(
         0
       )
+      expect(await violationsOn(page)).toEqual([])
+    })
+
+    test(`on a page with a Gap, in ${colorScheme}`, async () => {
+      await using opened = await site.open({ colorScheme })
+      const { page } = opened
+      await page.goto(NO_ENUM)
+      expect(await violationsOn(page)).toEqual([])
+      await page.getByRole("radio", { name: "oxlint + oxfmt" }).click()
       expect(await violationsOn(page)).toEqual([])
     })
 

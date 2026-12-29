@@ -4,6 +4,7 @@ import { join } from "node:path"
 import { describe, test } from "node:test"
 
 import { build } from "../test-support/build.ts"
+import { publish } from "../test-support/pages.ts"
 
 const PAGE = "src/content/conventions/no-any.md"
 const WAITING = "src/lib/waiting.ts"
@@ -20,6 +21,15 @@ const wait = (site: string, id: string) =>
     "ConventionId[] = [",
     `ConventionId[] = ["${id}",`
   )
+
+const RIGHT = "src/examples/no-any/right.ts"
+const PASSES = "export const answer = 42\n"
+
+const rewrite = (file: string, text: string) => (site: string) =>
+  writeFile(join(site, file), text)
+
+const pageIn = (dir: string, id: string) =>
+  readFile(join(dir, `conventions/${id}/index.html`), "utf8")
 
 const textOf = (html: string) =>
   html
@@ -49,6 +59,92 @@ test("a convention page shows its title, its Rationale and each Toolchain's Rule
   )
 })
 
+test("a page shows its Fixture and right example, or its own wrong example, with the mistake marked", async () => {
+  await using site = await build((copy) =>
+    publish(copy, {
+      id: "no-semicolons",
+      mistake: ";",
+      title: "No semicolons",
+    })
+  )
+  assert.equal(site.failure, undefined)
+  const any = await pageIn(site.dir, "no-any")
+  assert.match(any, /\(value: <mark[^>]*>any<\/mark>\): string/)
+  assert.match(
+    textOf(any),
+    /Wrong .*Right export const parse = \(value: unknown\)/
+  )
+  const own = await pageIn(site.dir, "no-enum")
+  assert.match(own, /<mark[^>]*>enum Color<\/mark>/)
+  assert.match(textOf(own), /Wrong .*Green = .*Right export type Color/)
+
+  const semicolons = await pageIn(site.dir, "no-semicolons")
+  assert.match(semicolons, /answer = 42<mark[^>]*>;<\/mark>/)
+  const text = textOf(semicolons)
+  assert.match(text, /Right export const answer = 42 Enforcement/)
+  assert.match(text, /Covered by javascript\.formatter\.semicolons/)
+  assert.match(
+    text,
+    /\$ biome check --error-on-warnings src\/no-semicolons\.ts/
+  )
+  assert.match(text, /Covered by semi \$ oxfmt --check src\/no-semicolons\.ts/)
+  assert.match(
+    text,
+    /Covered by semi \$ prettier --check src\/no-semicolons\.ts/
+  )
+})
+
+test("a page shows the list's notes under their Toolchain", async () => {
+  await using site = await build((copy) =>
+    publish(copy, {
+      id: "exhaustive-switch",
+      mistake: "switch (kind)",
+      right: PASSES,
+      title: "A `switch` over a union handles every case",
+    })
+  )
+  assert.equal(site.failure, undefined)
+  const text = textOf(await pageIn(site.dir, "exhaustive-switch"))
+  assert.match(
+    text,
+    /useExhaustiveSwitchCases Relies on a Biome nursery rule, .* \$ biome check/
+  )
+  assert.match(
+    text,
+    /switch-exhaustiveness-check Needs type information, so oxlint runs with oxlint-tsgolint .* \$ oxlint/
+  )
+})
+
+test("tool output is the same in every build, whatever runs it", async () => {
+  const change = (copy: string) =>
+    publish(copy, {
+      id: "no-semicolons",
+      mistake: ";",
+      title: "No semicolons",
+    })
+  await using plain = await build(change, {
+    CLAUDECODE: "",
+    GITHUB_ACTIONS: "",
+  })
+  await using other = await build(change, {
+    CLAUDECODE: "1",
+    GITHUB_ACTIONS: "true",
+  })
+  assert.equal(plain.failure, undefined)
+  assert.equal(other.failure, undefined)
+  for (const id of ["no-any", "no-enum", "no-semicolons"]) {
+    const html = await pageIn(plain.dir, id)
+    assert.equal(await pageIn(other.dir, id), html)
+    const text = textOf(html)
+    assert.match(text, /Checked 1 file\. No fixes applied\./)
+    assert.doesNotMatch(text, /\d ?[mµn]?s\b|threads|kemptlint-examples|\/tmp/)
+  }
+  assert.match(
+    textOf(await pageIn(plain.dir, "no-any")),
+    /╭─\[src\/no-any\.ts:1:30\].*Found 0 warnings and 1 error\./
+  )
+})
+
 const BROKEN: Record<
   string,
   { change: (site: string) => Promise<void>; message: string }
@@ -69,7 +165,7 @@ const BROKEN: Record<
     change: (site) =>
       writeFile(
         join(site, "src/content/conventions/no-such-thing.md"),
-        "---\ntitle: No such thing\ndescription: None\n---\n"
+        "---\ntitle: No such thing\ndescription: None\nmistake: x\n---\n"
       ),
     message: "no-such-thing: this page has no Convention",
   },
@@ -77,6 +173,46 @@ const BROKEN: Record<
     change: (site) => replace(join(site, PAGE), "No `any`", "Never `any`"),
     message:
       'no-any: the page\'s title is "Never `any`", the list\'s "No `any`"',
+  },
+  "a formatter doesn't catch a wrong example": {
+    change: (site) =>
+      publish(site, {
+        id: "no-semicolons",
+        mistake: "42",
+        title: "No semicolons",
+        wrong: PASSES,
+      }),
+    message: "no-semicolons: oxlint + oxfmt doesn't catch the wrong example",
+  },
+  "a linter doesn't catch a wrong example": {
+    change: rewrite("src/examples/no-any/wrong.ts", "export const any = 42\n"),
+    message:
+      "no-any: Biome doesn't catch the wrong example\nno-any: oxlint + oxfmt doesn't catch the wrong example\nno-any: ESLint + Prettier doesn't catch the wrong example",
+  },
+  "a page has no right example": {
+    change: (site) => rm(join(site, RIGHT)),
+    message: "no-any: this page has no right example",
+  },
+  "a page's mistake is in its wrong example twice": {
+    change: (site) => replace(join(site, PAGE), "mistake: any", "mistake: e"),
+    message: 'no-any: the mistake "e" must be in the wrong example once, not',
+  },
+  "a page's mistake isn't in its wrong example": {
+    change: (site) => replace(join(site, PAGE), "mistake: any", "mistake: all"),
+    message:
+      'no-any: the mistake "all" must be in the wrong example once, not 0 times',
+  },
+  "a right example is badly formatted": {
+    change: rewrite(RIGHT, "export const name = 'Ada'\n"),
+    message: "no-any: ESLint + Prettier rejects the right example (format)",
+  },
+  "a right example fails in a Toolchain with a Gap": {
+    change: rewrite(
+      "src/examples/no-enum/right.ts",
+      "export const parse = (value: any): string => String(value)\n"
+    ),
+    message:
+      "no-enum: oxlint + oxfmt rejects the right example (typescript/no-explicit-any)",
   },
   "the waiting list names something that isn't a Convention": {
     change: (site) => wait(site, "no-such-thing"),

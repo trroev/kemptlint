@@ -14,7 +14,19 @@
     {
       "includes": ["apps/site/**/*.astro"],
       "linter": { "rules": { "suspicious": { "noUnknownAttribute": "off" } } }
+    },
+    {
+      "includes": ["apps/site/src/components/scrolling-code.astro"],
+      "linter": { "rules": { "a11y": { "noNoninteractiveTabindex": "off" } } }
     }
   ],
-  "files": { "includes": ["**", "!!**/dist", "!!packages/fixtures", "!!docs"] }
+  "files": {
+    "includes": [
+      "**",
+      "!!**/dist",
+      "!!packages/fixtures",
+      "!!docs",
+      "!!apps/site/src/examples/**/wrong.*"
+    ]
+  }
 }

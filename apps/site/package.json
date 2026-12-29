@@ -6,10 +6,10 @@
     "node": "^24.15.0"
   },
   "scripts": {
-    "dev": "astro dev",
-    "build": "astro build",
+    "dev": "pnpm --filter kemptlint build && astro dev",
+    "build": "pnpm --filter kemptlint build && astro build",
     "preview": "astro preview",
-    "test": "node --test",
+    "test": "pnpm --filter kemptlint build && node --test",
     "typecheck": "astro check"
   },
   "devDependencies": {

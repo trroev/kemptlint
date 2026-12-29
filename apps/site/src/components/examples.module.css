@@ -1,0 +1,34 @@
+.pair {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.5rem 2rem;
+  font: 0.8125rem / 1.8 var(--font-code);
+}
+
+.example {
+  flex: 1 1 calc(var(--longest-line) * 1ch);
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  margin: 0;
+
+  .stacked & {
+    flex-basis: 100%;
+  }
+}
+
+.wrong,
+.right {
+  margin-block-end: 0.5rem;
+  font: italic 0.9375rem / 1.65 var(--font-text);
+}
+
+.wrong {
+  color: var(--color-mistake);
+}
+
+.mistake {
+  background: none;
+  color: inherit;
+  text-decoration: underline wavy var(--color-mistake) 1.5px;
+  text-underline-offset: 0.3em;
+}

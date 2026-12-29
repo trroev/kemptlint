@@ -9,7 +9,8 @@ const SKIPPED = new Set([".astro", ".vite", "dist", "test"])
 type Built = AsyncDisposable & { dir: string; failure: string | undefined }
 
 export const build = async (
-  change?: (site: string) => Promise<void>
+  change?: (site: string) => Promise<void>,
+  env?: Record<string, string>
 ): Promise<Built> => {
   const site = await mkdtemp(join(SITE, "../.site-"))
   await using cleanup = new AsyncDisposableStack()
@@ -22,7 +23,10 @@ export const build = async (
   const failure = await promisify(execFile)(
     join(SITE, "node_modules/.bin/astro"),
     ["build"],
-    { cwd: site, env: { ...process.env, ASTRO_TELEMETRY_DISABLED: "1" } }
+    {
+      cwd: site,
+      env: { ...process.env, ASTRO_TELEMETRY_DISABLED: "1", ...env },
+    }
   ).then(
     () => undefined,
     (error: { stderr: string; stdout: string }) => error.stdout + error.stderr

@@ -44,26 +44,51 @@ export const findConvention = (id: string): NumberedConvention | undefined =>
     .flatMap(({ conventions: inSection }) => inSection)
     .find((convention) => convention.id === id)
 
-const rulesOf = (id: string, entry: Entry): string[] => {
-  if (!("lint" in entry)) {
-    throw new Error(`${id}: a page can only show lint Rules so far`)
-  }
-  return Object.keys(entry.lint)
-}
-
-export const enforcement = (
-  id: string
-): { name: string; rules: string[]; toolchain: Toolchain }[] => {
+export const entryOf = (id: string, toolchain: Toolchain): Entry => {
   const convention = list[id]
   if (!convention) {
     throw new Error(`${id}: not in the Canonical rule list`)
   }
-  return TOOLCHAINS.map((toolchain) => ({
-    name: TOOLCHAIN_NAMES[toolchain],
-    rules: rulesOf(id, convention[toolchain]),
-    toolchain,
-  }))
+  return convention[toolchain]
 }
+
+const settingsIn = (options: object, path: string[] = []): string[] =>
+  Object.entries(options).flatMap(([key, value]) =>
+    typeof value === "object" && value !== null && !Array.isArray(value)
+      ? settingsIn(value, [...path, key])
+      : [[...path, key].join(".")]
+  )
+
+const rulesOf = (
+  entry: Exclude<Entry, { gap: string }>,
+  toolchain: Toolchain
+): string[] => {
+  if ("lint" in entry) {
+    return Object.keys(entry.lint)
+  }
+  return toolchain === "biome"
+    ? settingsIn(entry.format)
+    : Object.keys(entry.format)
+}
+
+export type Enforcement = { name: string; toolchain: Toolchain } & (
+  | { gap: string; line: string }
+  | { notes: string[]; rules: string[] }
+)
+
+export const enforcement = (id: string): Enforcement[] =>
+  TOOLCHAINS.map((toolchain) => {
+    const entry = entryOf(id, toolchain)
+    const name = TOOLCHAIN_NAMES[toolchain]
+    return "gap" in entry
+      ? { gap: entry.gap, line: entry.line.text, name, toolchain }
+      : {
+          name,
+          notes: entry.notes ?? [],
+          rules: rulesOf(entry, toolchain),
+          toolchain,
+        }
+  })
 
 type Page = { data: Pick<Convention, "title">; id: string }
 

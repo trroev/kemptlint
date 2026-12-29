@@ -6,7 +6,6 @@ export const WAITING: readonly ConventionId[] = [
   "type-not-interface",
   "array-syntax",
   "import-type",
-  "no-enum",
   "no-namespace",
   "no-react-fc",
   "exhaustive-switch",
