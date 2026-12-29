@@ -1,4 +1,3 @@
-/** Toolchains that are built. Adding one makes every convention without an entry for it a type error. */
 export const TOOLCHAINS = ["biome", "oxlint", "eslint"] as const
 
 export type Toolchain = (typeof TOOLCHAINS)[number]
@@ -7,11 +6,9 @@ export type Toolchain = (typeof TOOLCHAINS)[number]
 export type RuleOptions =
   true | string | Record<string, unknown> | readonly unknown[]
 
-/** A sentence for the repo's CODING_STANDARDS.md, under one of its headings. */
 export type GapLine = { section: string; text: string }
 
 export type Entry =
-  /** One or several rules, under the tool's own names. */
   | {
       lint: Record<string, RuleOptions>
       notes?: string[]
@@ -20,13 +17,11 @@ export type Entry =
       /** A GritQL file in `src`, without `.grit`, for what the rules miss. Biome only. */
       plugin?: string
     }
-  /** A fragment of the formatter's own config. */
   | { format: Record<string, unknown>; notes?: string[] }
   | { gap: string; line: GapLine }
 
 export type Exemption = { files: string[]; layer?: "next" }
 
-/** The list's headings, in order. Conventions follow the same order. */
 export const SECTIONS = [
   "Types",
   "Modules and files",
@@ -45,10 +40,8 @@ export const SECTIONS = [
 export type Section = (typeof SECTIONS)[number]
 
 export type Convention = {
-  /** Its group in the list. A gap line's `section` is a heading in CODING_STANDARDS.md instead. */
   section: Section
   title: string
-  /** Only these files. Default: every file the tool checks. */
   files?: string[]
   /** Never these files. `layer: "next"` exempts them only in the Next config. */
   exempt?: Exemption[]

@@ -5,7 +5,6 @@ import { describe, test } from "node:test"
 
 import { installOnce, Repo, root, tarball } from "../test-support/repo.ts"
 
-// These repos install the tools themselves, so this only holds the CLI.
 const installed = installOnce([])
 
 const TSCONFIG = {
@@ -55,7 +54,6 @@ describe("init with ESLint + Prettier, installing", { concurrency: 4 }, () => {
           { format: scripts.format, lint: scripts.lint },
           SCRIPTS
         )
-        // The repo's own type check stays on its version.
         const tsc = await repo.run(join(repo.dir, "node_modules/.bin/tsc"), [
           "-v",
         ])
@@ -66,7 +64,6 @@ describe("init with ESLint + Prettier, installing", { concurrency: 4 }, () => {
         const clean = await repo.run(manager, ["run", "lint"])
         assert.equal(clean.code, 0, clean.output)
 
-        // An unused disable comment is only a warning, and must still fail.
         repo.write({
           "bad.ts":
             "// eslint-disable-next-line no-var\nexport const answer = 42\n",
@@ -75,7 +72,6 @@ describe("init with ESLint + Prettier, installing", { concurrency: 4 }, () => {
         assert.notEqual(warned.code, 0)
         assert.match(warned.output, /Unused eslint-disable directive/)
 
-        // Only type information shows this one.
         repo.write({
           "bad.ts":
             "const save = async (): Promise<void> => {\n  await Promise.resolve()\n}\n\nexport const submit = (): void => {\n  save()\n}\n",

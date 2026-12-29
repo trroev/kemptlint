@@ -96,7 +96,6 @@ const chooseToolchain = async (flags: InitFlags): Promise<Toolchain> => {
   )
 }
 
-/** A flag skips its prompt. `--yes`, or no terminal, takes the default. */
 const choose = async (
   flags: InitFlags,
   flag: "next" | "standards" | "tsconfig",
@@ -114,9 +113,7 @@ const choose = async (
 
 type OldSetup = {
   tools: Tool[]
-  /** Config files to delete. */
   files: string[]
-  /** Config inside a package.json, to remove. */
   keys: { file: string; key: string }[]
 }
 
@@ -169,7 +166,6 @@ const planScripts = (
 
 type Replacement = { root: string; old: OldSetup } & Pick<ScriptPlan, "changes">
 
-/** Asks before deleting anything, and only offers what git can bring back. */
 const confirmReplace = async (
   { changes, old, root }: Replacement,
   flags: InitFlags
@@ -215,7 +211,6 @@ const confirmReplace = async (
   }
 }
 
-/** Packages that aren't in the root package.json, or are on an unsupported version. */
 const missingPackages = (
   root: string,
   main: Package,
@@ -226,11 +221,9 @@ const missingPackages = (
     if (version === undefined) {
       return true
     }
-    // A spec such as `catalog:` says nothing about the version.
     return /\d+\.\d+/.test(version) && !isSupported(name, version)
   })
 
-/** Packages of these tools that a package.json lists and the new setup doesn't use. */
 const unusedPackages = (
   { manifest }: Package,
   replaced: Tool[],
@@ -253,7 +246,6 @@ const install = (root: string, command: string[], advice: string): void => {
   }
 }
 
-/** The install specs that give typescript-eslint a TypeScript it can use. */
 const typescriptSpecs = async (
   root: string,
   main: Package,
@@ -278,7 +270,6 @@ const typescriptSpecs = async (
       return plan satisfies never
   }
 
-  // Without an install, the command is only printed.
   if (!flags["typescript-6"] && flags.install !== false) {
     say(
       `This repo has TypeScript ${plan.version}, and typescript-eslint needs TypeScript 6. init can install both: "typescript" becomes TypeScript 6 for ESLint, and tsc stays on 7 through "@typescript/native".`
@@ -315,7 +306,6 @@ const existingConfig = (
   return found.find(({ state }) => state) ?? found[0]
 }
 
-/** Everywhere a package.json still mentions a tool that was replaced. */
 const leftovers = (
   packages: Package[],
   replaced: Tool[],
@@ -375,7 +365,6 @@ export const init = async (cwd: string, flags: InitFlags): Promise<void> => {
   const [main = { dir: "", manifest: {} }] = packages
   const manager = packageManagerOf(root, main.manifest)
 
-  // What's there, and what would change
   const old = findOldSetup(root, packages)
   const [linter, ...otherConfigs] = setup.configs
   const linterConfig = existingConfig(root, linter, old.files)
@@ -395,7 +384,6 @@ export const init = async (cwd: string, flags: InitFlags): Promise<void> => {
     await confirmReplace({ changes: scripts.changes, old, root }, flags)
   }
 
-  // Choices
   const isNextRepo = packages.some(
     ({ manifest }) =>
       manifest.dependencies?.next ?? manifest.devDependencies?.next
@@ -410,7 +398,6 @@ export const init = async (cwd: string, flags: InitFlags): Promise<void> => {
   const typescript = setup.needsTypescript6
     ? await typescriptSpecs(root, main, flags)
     : { specs: [], todo: [] }
-  // On a re-run, only an edit adds anything. The advice was given the first time.
   const canAddTsconfig = existing
     ? tsconfig.kind === "edit"
     : tsconfig.kind !== "present"
@@ -429,7 +416,6 @@ export const init = async (cwd: string, flags: InitFlags): Promise<void> => {
       message: `Copy ${STANDARDS}, for what lint can't check?`,
     }))
 
-  // Install
   const done: string[] = []
   const todo: string[] = [...typescript.todo]
   const missing = missingPackages(root, main, [
@@ -457,7 +443,6 @@ export const init = async (cwd: string, flags: InitFlags): Promise<void> => {
     }
   }
 
-  // Delete and write
   const writeConfig = (config: ConfigFile) => {
     const file = config.file(main.manifest)
     writeFileSync(join(root, file), config.text(root, { domains, hasNext }))
@@ -542,7 +527,6 @@ export const init = async (cwd: string, flags: InitFlags): Promise<void> => {
     )
   }
 
-  // Report
   if (replaced.length > 0) {
     const unused = replaced.filter((tool) => !setup.tools.includes(tool))
     todo.push(

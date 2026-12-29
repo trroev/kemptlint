@@ -1,9 +1,5 @@
 name: Site
 
-# Separate from ci.yml, which the release workflow runs, so a problem with the
-# site can't stop that workflow. The `main` ruleset can still hold back the release
-# PR when this check fails. An admin can merge past it: see RELEASING.md.
-
 on:
   pull_request:
 
@@ -12,7 +8,6 @@ permissions:
 
 jobs:
   check:
-    # The `main` ruleset requires this name: see .github/rulesets/README.md.
     name: Site
     runs-on: ubuntu-latest
     env:
@@ -23,10 +18,8 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          # Astro needs a newer Node than kemptlint's lowest.
           node-version: "24"
           package-manager-cache: false
-      # Also runs `pnpm install`.
       - uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
         with:
           require-lockfile: true

@@ -2,14 +2,12 @@ import type { Package } from "./repo.ts"
 
 import { versionOf } from "./repo.ts"
 
-/** What typescript-eslint needs from the root package.json, and what `init` can do about it. */
 export type TypescriptPlan =
   | { kind: "fine" }
   | { kind: "add"; specs: string[] }
   | { kind: "alias"; version: string; specs: string[] }
   | { kind: "unknown"; spec: string }
 
-/** Microsoft's aliases: linters import TypeScript 6, and `tsc` stays on 7. */
 const ALIASES = [
   "typescript@npm:@typescript/typescript6@^6.0.2",
   "@typescript/native@npm:typescript@^7",

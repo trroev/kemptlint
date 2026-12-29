@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-# Creates the git tag and GitHub release for every version on npm that has no tag.
 set -euo pipefail
 
 package=packages/kemptlint
@@ -15,14 +14,11 @@ elif [ "$status" != 200 ]; then
   exit 1
 fi
 
-# 0.0.0-stage is the placeholder npm makes for a package's first staged version.
 for version in $(jq -r '.versions | keys[] | select(. != "0.0.0-stage")' "$body"); do
   tag="v$version"
   if git rev-parse -q --verify "refs/tags/$tag" >/dev/null; then
     continue
   fi
-  # The push that set this version is the one that was staged. A later bump also
-  # matches, so take the oldest.
   commit=$(git log --first-parent --format=%H -S"\"version\": \"$version\"" -- "$package/package.json" | tail -n 1)
   if [ -z "$commit" ]; then
     echo "No commit on main sets version $version." >&2

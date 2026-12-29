@@ -18,10 +18,8 @@ const NO_REPORTS = {
 const flatten = (nested: Nested): Linter.Config[] =>
   Array.isArray(nested) ? nested.flatMap(flatten) : [nested]
 
-/** The same entry with only the import order left on. */
 const onlySorting = (entry: Linter.Config): Linter.Config => ({
   ...entry,
-  // A key stays if it was there, because an entry with only `ignores` ignores files everywhere.
   ...(entry.linterOptions && {
     linterOptions: { ...entry.linterOptions, ...NO_REPORTS },
   }),
@@ -42,15 +40,10 @@ const own: { default: Nested | Promise<Nested> } = await import(
   pathToFileURL(path).href
 )
 
-/**
- * The published `kemptlint/eslint/imports`, for `format`. It's the repo's own config,
- * so its ignores, plugins and import groups count, minus everything but import order.
- */
 const config: Linter.Config[] = [
   ...flatten(await own.default).map(onlySorting),
   {
     files: CODE,
-    // Sorting needs no type information, so files outside a tsconfig work too.
     languageOptions: {
       parserOptions: { project: false, projectService: false },
     },

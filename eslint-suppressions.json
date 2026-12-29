@@ -1,0 +1,187 @@
+{
+  ".github/workflows/site.yml": {
+    "local/no-comments": {
+      "count": 1
+    }
+  },
+  "apps/site/astro.config.ts": {
+    "local/no-comments": {
+      "count": 1
+    }
+  },
+  "apps/site/src/components/convention-title.module.css": {
+    "local/no-comments": {
+      "count": 1
+    }
+  },
+  "apps/site/src/components/enforcement.module.css": {
+    "local/no-comments": {
+      "count": 1
+    }
+  },
+  "apps/site/src/components/inline-code.astro": {
+    "local/no-comments": {
+      "count": 1
+    }
+  },
+  "apps/site/src/components/margin-row.module.css": {
+    "local/no-comments": {
+      "count": 3
+    }
+  },
+  "apps/site/src/components/nav-group.astro": {
+    "local/no-comments": {
+      "count": 1
+    }
+  },
+  "apps/site/src/components/nav-group.module.css": {
+    "local/no-comments": {
+      "count": 3
+    }
+  },
+  "apps/site/src/components/search.module.css": {
+    "local/no-comments": {
+      "count": 5
+    }
+  },
+  "apps/site/src/components/site-header.module.css": {
+    "local/no-comments": {
+      "count": 2
+    }
+  },
+  "apps/site/src/components/theme-button.module.css": {
+    "local/no-comments": {
+      "count": 2
+    }
+  },
+  "apps/site/src/components/toolchain-switcher.astro": {
+    "local/no-comments": {
+      "count": 1
+    }
+  },
+  "apps/site/src/components/toolchain-switcher.module.css": {
+    "local/no-comments": {
+      "count": 4
+    }
+  },
+  "apps/site/src/components/visually-hidden.module.css": {
+    "local/no-comments": {
+      "count": 1
+    }
+  },
+  "apps/site/src/lib/conventions.ts": {
+    "local/no-comments": {
+      "count": 2
+    }
+  },
+  "apps/site/src/lib/search.ts": {
+    "local/no-comments": {
+      "count": 14
+    }
+  },
+  "apps/site/src/lib/theme.ts": {
+    "local/no-comments": {
+      "count": 3
+    }
+  },
+  "apps/site/src/lib/toolchain.ts": {
+    "local/no-comments": {
+      "count": 5
+    }
+  },
+  "apps/site/src/overrides/head.astro": {
+    "local/no-comments": {
+      "count": 3
+    }
+  },
+  "apps/site/src/overrides/sidebar.astro": {
+    "local/no-comments": {
+      "count": 13
+    }
+  },
+  "apps/site/src/overrides/sidebar.module.css": {
+    "local/no-comments": {
+      "count": 1
+    }
+  },
+  "apps/site/src/styles/starlight.css": {
+    "local/no-comments": {
+      "count": 3
+    }
+  },
+  "apps/site/src/styles/variables.css": {
+    "local/no-comments": {
+      "count": 4
+    }
+  },
+  "apps/site/test-support/browser.ts": {
+    "local/no-comments": {
+      "count": 5
+    }
+  },
+  "apps/site/test-support/pages.ts": {
+    "local/no-comments": {
+      "count": 1
+    }
+  },
+  "apps/site/test-support/release.ts": {
+    "local/no-comments": {
+      "count": 1
+    }
+  },
+  "apps/site/test/browser.test.ts": {
+    "local/no-comments": {
+      "count": 22
+    }
+  },
+  "packages/kemptlint/src/init/configs.ts": {
+    "local/no-comments": {
+      "count": 4
+    }
+  },
+  "packages/kemptlint/src/init/init.ts": {
+    "local/no-comments": {
+      "count": 4
+    }
+  },
+  "packages/kemptlint/src/init/json-file.ts": {
+    "local/no-comments": {
+      "count": 3
+    }
+  },
+  "packages/kemptlint/src/init/repo.ts": {
+    "local/no-comments": {
+      "count": 2
+    }
+  },
+  "packages/kemptlint/src/init/toolchains.ts": {
+    "local/no-comments": {
+      "count": 2
+    }
+  },
+  "packages/kemptlint/src/init/tools.ts": {
+    "local/no-comments": {
+      "count": 1
+    }
+  },
+  "packages/kemptlint/src/init/tsconfig.ts": {
+    "local/no-comments": {
+      "count": 1
+    }
+  },
+  "packages/kemptlint/src/shape.ts": {
+    "local/no-comments": {
+      "count": 4
+    }
+  },
+  "packages/kemptlint/test-support/repo.ts": {
+    "local/no-comments": {
+      "count": 2
+    }
+  },
+  "packages/kemptlint/test/tsconfig.test.ts": {
+    "local/no-comments": {
+      "count": 5
+    }
+  }
+}

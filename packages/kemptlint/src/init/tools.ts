@@ -3,11 +3,8 @@ import { basename } from "node:path"
 export type Tool = "biome" | "eslint" | "oxfmt" | "oxlint" | "prettier"
 
 type ToolTraits = {
-  /** Matches the file name of a config or ignore file. */
   config: RegExp
-  /** Keys in package.json that hold its config. */
   manifestKeys: string[]
-  /** Commands that run it. */
   commands: string[]
   /** Matches the packages only it needs. */
   packages: RegExp
@@ -67,7 +64,6 @@ export const toolOfManifestKey = (key: string): Tool | undefined =>
 export const isPackageOf = (name: string, tools: Tool[]): boolean =>
   tools.some((tool) => TOOLS[tool].packages.test(name))
 
-/** Whether the text mentions one of these tools' commands anywhere. */
 export const mentions = (text: string, tools: Tool[]): boolean =>
   tools
     .flatMap((tool) => TOOLS[tool].commands)
@@ -75,7 +71,6 @@ export const mentions = (text: string, tools: Tool[]): boolean =>
       new RegExp(`(^|[^\\w@/-])${command}($|[^\\w-])`).test(text)
     )
 
-/** Whether a script runs these tools and nothing else, so replacing it loses nothing. */
 export const runsOnly = (script: string, tools: Tool[]): boolean => {
   const commands = new Set(tools.flatMap((tool) => TOOLS[tool].commands))
   return script.split(/&&|\|\||[;|&]/).every((part) => {

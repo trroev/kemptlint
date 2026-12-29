@@ -18,7 +18,6 @@ type Tsconfig = {
   compilerOptions?: CompilerOptions
 }
 
-/** What `init` can do with the repo's tsconfig. */
 export type TsconfigPlan =
   | { kind: "present" }
   | { kind: "edit"; file: string; overrides: string[] }
@@ -43,9 +42,7 @@ const STRICT_FAMILY = [
 const listOf = (value: string | string[] | undefined): string[] =>
   typeof value === "string" ? [value] : (value ?? [])
 
-const read = (path: string): Tsconfig =>
-  // An empty tsconfig is valid, and parses to undefined.
-  readJsonc(path) ?? {}
+const read = (path: string): Tsconfig => readJsonc(path) ?? {}
 
 const resolveExtends = (from: string, target: string): string | undefined => {
   if (/^\.{0,2}\//.test(target)) {
@@ -63,7 +60,6 @@ const resolveExtends = (from: string, target: string): string | undefined => {
   return undefined
 }
 
-/** An option's value after `extends`, where the file's own options win, then the last base. */
 const effective = (
   file: string,
   option: string,
@@ -82,7 +78,6 @@ const effective = (
     .find((value) => value !== undefined)
 }
 
-/** `verbatimModuleSyntax` rejects ordinary `export` in files compiled to CommonJS. */
 const isCommonJs = (
   file: string,
   packages: Package[],
@@ -91,7 +86,6 @@ const isCommonJs = (
   const module = effective(file, "module")
   if (typeof module === "string") {
     if (/^node/i.test(module)) {
-      // Node's modes follow the `type` of the package each file is in.
       const [root, ...members] = packages
       return (members.length > 0 ? members : [root]).some(
         (member) => member?.manifest.type !== "module"
@@ -99,7 +93,6 @@ const isCommonJs = (
     }
     return /^commonjs$/i.test(module)
   }
-  // Without `module`, TypeScript 5 emits CommonJS for its default target.
   return (
     typescript !== undefined &&
     isOlderThan(typescript, [6, 0]) &&
@@ -166,7 +159,6 @@ export const planTsconfig = (
 const MODULE_FIX = 'use "esnext" with a bundler, or "nodenext"'
 const REMOVE_FIX = "remove it"
 
-/** Options TypeScript 7 rejects: the values it rejects, and what to do instead. */
 const REMOVED_OPTIONS: Record<string, { rejects: RegExp; fix: string }> = {
   allowSyntheticDefaultImports: { fix: REMOVE_FIX, rejects: /^false$/ },
   alwaysStrict: { fix: REMOVE_FIX, rejects: /^false$/ },
@@ -185,7 +177,6 @@ const REMOVED_OPTIONS: Record<string, { rejects: RegExp; fix: string }> = {
   target: { fix: 'use "es2015" or newer', rejects: /^es[35]$/i },
 }
 
-/** Options in the repo's own tsconfigs that stop type-aware linting, each with its fix. */
 export const removedOptions = (root: string, files: string[]): string[] =>
   tsconfigsIn(files).flatMap((file) => {
     const options = read(join(root, file)).compilerOptions ?? {}
@@ -203,7 +194,6 @@ export const removedOptions = (root: string, files: string[]): string[] =>
 const tsconfigsIn = (files: string[]): string[] =>
   files.filter((file) => /^tsconfig(\..+)?\.json$/.test(basename(file)))
 
-/** typescript-eslint fails on a TypeScript file that no tsconfig includes. */
 export const missingTsconfig = (files: string[]): string[] =>
   tsconfigsIn(files).length > 0
     ? []
@@ -211,7 +201,6 @@ export const missingTsconfig = (files: string[]): string[] =>
         "Lint fails on TypeScript files until a tsconfig.json includes them, and there is none.",
       ]
 
-/** `es2026` in the repo's own tsconfigs. TypeScript 6 doesn't know it, so no file can be linted. */
 export const newOptions = (root: string, files: string[]): string[] =>
   tsconfigsIn(files).flatMap((file) => {
     const { lib, target } = read(join(root, file)).compilerOptions ?? {}

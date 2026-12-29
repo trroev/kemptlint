@@ -15,7 +15,6 @@ import {
   version,
 } from "../test-support/repo.ts"
 
-/** Every toolchain that's small enough to copy. */
 const installed = installOnce(
   specsOf(["@biomejs/biome", "oxlint", "oxlint-tsgolint", "oxfmt"])
 )
@@ -67,7 +66,6 @@ describe("init", { concurrency: 4 }, () => {
   ] as const) {
     test(`sets up an empty repo with ${manager}, installing Biome`, async () => {
       const repo = new Repo({}, { isInstalled: false })
-      // kemptlint isn't on npm yet, so it's installed from the tarball first.
       execFileSync(
         manager,
         manager === "npm"
@@ -86,17 +84,14 @@ describe("init", { concurrency: 4 }, () => {
         repo.json("package.json").devDependencies["@biomejs/biome"],
         /^~2\.6\.\d+$/
       )
-      // pnpm 12 also adds a placeholder `test` script when it creates package.json.
       const { format, lint } = repo.json("package.json").scripts
       assert.deepEqual({ format, lint }, SCRIPTS)
       assert.deepEqual(repo.json("biome.json").extends, ["kemptlint/biome"])
 
-      // The steps `init` prints: format, then lint. pnpm creates package.json with tabs.
       await repo.run(manager, ["run", "format"])
       const clean = await repo.run(manager, ["run", "lint"])
       assert.equal(clean.code, 0, clean.output)
 
-      // An unused import is only a warning in Biome, and must still fail.
       repo.write({
         "bad.ts":
           'import { join } from "node:path"\n\nexport const answer = 42\n',
@@ -364,8 +359,8 @@ describe("init", { concurrency: 4 }, () => {
         format: "turbo run format",
         "lint:fix": "eslint . --fix",
       })
-      assert.match(output, /eslint \..*biome check --error-on-warnings/) // old script and new
-      assert.match(output, /biome check --write --linter-enabled=false/) // the format command to add
+      assert.match(output, /eslint \..*biome check --error-on-warnings/)
+      assert.match(output, /biome check --write --linter-enabled=false/)
       assert.match(output, /lint:fix/)
       assert.match(output, /packages\/a\/package\.json.*eslint src/)
       assert.match(output, /pnpm remove -w eslint prettier/)
@@ -501,7 +496,6 @@ describe("init", { concurrency: 4 }, () => {
 
     for (const manager of ["npm", "pnpm"]) {
       test(`sets up an empty repo with ${manager}, installing the tools`, async () => {
-        // Nothing ignores node_modules here but the config.
         const repo = new Repo({ ".gitignore": "" }, { isInstalled: false })
         execFileSync(
           manager,
@@ -513,7 +507,6 @@ describe("init", { concurrency: 4 }, () => {
         const { devDependencies, scripts } = repo.json("package.json")
         assert.match(devDependencies.oxlint, /^~1\.99\.\d+$/)
         assert.match(devDependencies["oxlint-tsgolint"], /^~7\.1\.\d+$/)
-        // npm saves a 0.x `~` as `^`, which means the same there.
         assert.match(devDependencies.oxfmt, /^[~^]0\.84\.\d+$/)
         assert.deepEqual(
           { format: scripts.format, lint: scripts.lint },
@@ -524,7 +517,6 @@ describe("init", { concurrency: 4 }, () => {
         const clean = await repo.run(manager, ["run", "lint"])
         assert.equal(clean.code, 0, clean.output)
 
-        // An unused import is only a warning in oxlint, and must still fail.
         repo.write({
           "bad.ts":
             'import { join } from "node:path"\n\nexport const answer = 42\n',
@@ -533,7 +525,6 @@ describe("init", { concurrency: 4 }, () => {
         assert.notEqual(warned.code, 0)
         assert.match(warned.output, /no-unused-vars/)
 
-        // Only type information shows this one.
         repo.write({
           "bad.ts":
             "const save = async (): Promise<void> => {\n  await Promise.resolve()\n}\n\nexport const submit = (): void => {\n  save()\n}\n",
@@ -587,7 +578,6 @@ export default {
         assert.equal(repo.read(`oxfmt.config.${extension}`), OXFMT_CONFIG)
         const lint = await repo.run("npm", ["run", "lint"])
         assert.equal(lint.code, 0, lint.output)
-        // Node warns when it has to guess that a config is a module.
         assert.doesNotMatch(format.output + lint.output, /MODULE_TYPELESS/)
       }
     })

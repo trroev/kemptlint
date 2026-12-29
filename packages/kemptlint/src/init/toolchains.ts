@@ -17,18 +17,13 @@ export type ToolchainSetup = {
   label: string
   /** The tools it runs, so their configs are its own and not another setup's. */
   tools: Tool[]
-  /** Peer dependencies `init` installs. */
   packages: string[]
-  /** The ones only the Next config needs. */
   nextPackages: string[]
   scripts: { lint: string; format: string }
   /** The configs that point at kemptlint. The linter's comes first. */
   configs: [linter: ConfigFile, ...others: ConfigFile[]]
-  /** Library rule groups to turn on, given what the packages list. */
   domainsFor: (packages: Package[]) => string[]
-  /** Whatever in the repo's own tsconfigs makes lint fail, each with its fix. */
   tsconfigProblems: (root: string, files: string[]) => string[]
-  /** Whether lint needs TypeScript 6 at the root. */
   needsTypescript6: boolean
 }
 
@@ -41,7 +36,6 @@ export const SETUPS: Record<Toolchain, ToolchainSetup> = {
     nextPackages: [],
     packages: ["@biomejs/biome"],
     scripts: {
-      // `biome lint` would skip formatting and import order.
       format: "biome check --write --linter-enabled=false",
       lint: "biome check --error-on-warnings",
     },
@@ -71,7 +65,6 @@ export const SETUPS: Record<Toolchain, ToolchainSetup> = {
       "typescript-eslint",
     ],
     scripts: {
-      // Prettier doesn't sort imports, so ESLint does that first, and nothing else.
       format:
         "eslint --fix --config node_modules/kemptlint/dist/eslint/imports.js . && prettier --write .",
       lint: "eslint --max-warnings=0 . && prettier --check .",

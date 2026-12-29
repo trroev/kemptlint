@@ -34,7 +34,6 @@ type Diagnostic = {
   location: { path: string | { file: string } }
 }
 
-/** Runs Biome once. Returns the rules reported per file, relative to its `src`. */
 const checkIn = (cwd: string, binary: string, args = ["src"]) => {
   const { stdout, stderr } = spawnSync(
     binary,
@@ -61,7 +60,6 @@ const checkIn = (cwd: string, binary: string, args = ["src"]) => {
 const check = (binary: string, ...args: string[]) =>
   checkIn(fixturesDir, binary, [...args, "src"])
 
-/** One violation of a baseline rule from each group Biome keeps for a library. */
 const GROUPS = {
   "next.tsx": {
     rule: "performance/noImgElement",
@@ -79,7 +77,6 @@ const GROUPS = {
   },
 }
 
-/** Which groups run in a repo whose versions Biome can't read. */
 const groupsInCatalogRepo = (binary: string, config: object): string[] => {
   const repo = mkdtempSync(join(tmpdir(), "kemptlint-catalog-"))
   try {
@@ -107,7 +104,6 @@ const groupsInCatalogRepo = (binary: string, config: object): string[] => {
   }
 }
 
-/** A repo with these files in `src`, and kemptlint installed as a copy, as a package manager does. */
 const arrayRepo = (sources: Record<string, string>, config = {}): string => {
   const repo = mkdtempSync(join(tmpdir(), "kemptlint-arrays-"))
   for (const path of ["dist", "package.json"]) {
@@ -139,7 +135,6 @@ const ROOT_LIBRARY_RULES = [
   "suspicious/noUndeclaredEnvVars",
 ]
 
-/** Which library rules an app reports after `init`, in a monorepo that lists the libraries only at the root. */
 const reportedInApp = (binary: string): Record<string, string[]> => {
   const repo = mkdtempSync(join(tmpdir(), "kemptlint-monorepo-"))
   const write = (path: string, content: string | object) => {
@@ -197,7 +192,6 @@ const reportedInApp = (binary: string): Record<string, string[]> => {
   }
 }
 
-/** What an entry should report, as Biome names it. */
 const rulesOf = (id: string): string[] => {
   const entry = (conventions as RuleList)[id]?.biome
   assert.ok(entry, id)
@@ -211,7 +205,6 @@ const rulesOf = (id: string): string[] => {
 }
 const claimed = new Set(list.flatMap(([id]) => rulesOf(id)))
 
-/** The version of a dev dependency that's installed here. */
 const versionOf = (name: string): string =>
   JSON.parse(
     readFileSync(
@@ -230,7 +223,6 @@ test("the tested versions are the lowest supported one and one inside the range"
   )
 })
 
-/** Biome at both ends of the peer range. */
 for (const name of ["biome-lowest", "@biomejs/biome"]) {
   const manifest = require.resolve(`${name}/package.json`)
   const binary = join(
@@ -253,7 +245,6 @@ for (const name of ["biome-lowest", "@biomejs/biome"]) {
 
       test(`${"gap" in entry ? "gap" : "covers"}: ${title}`, () => {
         assert.notEqual(own.length, 0, `no fixture for ${id}`)
-        // Baseline rules may fire too. Another convention's rule may not.
         assert.deepEqual(
           [...fromList].sort(),
           rulesOf(id).sort(),
@@ -399,7 +390,6 @@ for (const name of ["biome-lowest", "@biomejs/biome"]) {
         "title: One line",
         "title: Several lines\ndescription: More text",
         "title: A list\ntags:\n  - first\n  - second\ndate: 2026-01-01",
-        // A changeset.
         '"some-package": patch',
       ]) {
         const source = `---\n${frontMatter}\n---\n\nText.\n`

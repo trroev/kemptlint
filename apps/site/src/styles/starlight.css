@@ -54,6 +54,10 @@ html {
   font-size: 0.875em;
 }
 
+#starlight__sidebar {
+  overflow-anchor: none;
+}
+
 .sl-menu-button {
   background: none;
   box-shadow: none;

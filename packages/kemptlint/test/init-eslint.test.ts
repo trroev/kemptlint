@@ -204,7 +204,6 @@ export default [
     assert.equal(repo.has(".prettierrc"), false)
     assert.deepEqual(repo.json("package.json").scripts, SCRIPTS)
     assert.doesNotMatch(output, /No longer needed/)
-    // Everything is covered, so the standards have no gap lines.
     assert.doesNotMatch(repo.read("CODING_STANDARDS.md"), /Booleans read/)
     repo.commit()
 

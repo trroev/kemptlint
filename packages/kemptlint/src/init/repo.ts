@@ -23,7 +23,6 @@ const readManifest = (dir: string): Manifest | undefined => {
   return existsSync(path) ? JSON.parse(readFileSync(path, "utf8")) : undefined
 }
 
-/** The `packages` list of a pnpm-workspace.yaml, in block or inline form. */
 const pnpmPatterns = (dir: string): string[] => {
   const path = join(dir, "pnpm-workspace.yaml")
   if (!existsSync(path)) {
@@ -48,7 +47,6 @@ const pnpmPatterns = (dir: string): string[] => {
   )
 }
 
-/** The packages a workspace root lists, without the root. */
 const workspacePackages = (root: string): Package[] => {
   const { workspaces = [] } = readManifest(root) ?? {}
   const patterns = [
@@ -93,7 +91,6 @@ export const rootAbove = (cwd: string): string | undefined => {
   return undefined
 }
 
-/** The root package first, then the workspace's packages. */
 export const packagesOf = (root: string): Package[] => [
   { dir: "", manifest: readManifest(root) ?? {} },
   ...workspacePackages(root),
@@ -108,7 +105,6 @@ const git = (root: string, ...args: string[]): string | undefined => {
       stdio: ["ignore", "pipe", "ignore"],
     })
   } catch {
-    // Not a git repo, or no git.
     return undefined
   }
 }
@@ -122,7 +118,6 @@ const walk = (root: string, dir = ""): string[] =>
     return [path]
   })
 
-/** Files a config could be in: what git doesn't ignore, plus every package's own folder. */
 export const filesOf = (root: string, packages: Package[]): string[] => {
   const known = git(root, "ls-files", "-z", "-co", "--exclude-standard")
   if (known === undefined) {
@@ -131,19 +126,17 @@ export const filesOf = (root: string, packages: Package[]): string[] => {
   const besideManifests = packages.flatMap(({ dir }) =>
     readdirSync(join(root, dir)).map((name) => join(dir, name))
   )
-  return (
-    [...new Set([...known.split("\0").filter(Boolean), ...besideManifests])]
-      // Without a .gitignore, git lists node_modules too.
-      .filter(
-        (path) =>
-          !path.split("/").includes("node_modules") &&
-          existsSync(join(root, path))
-      )
-      .sort()
-  )
+  return [
+    ...new Set([...known.split("\0").filter(Boolean), ...besideManifests]),
+  ]
+    .filter(
+      (path) =>
+        !path.split("/").includes("node_modules") &&
+        existsSync(join(root, path))
+    )
+    .sort()
 }
 
-/** The files git has no committed, unmodified copy of. */
 export const notRestorable = (root: string, files: string[]): string[] =>
   files.filter((file) => {
     const tracked = git(root, "ls-files", "--error-unmatch", "--", file)
@@ -151,7 +144,6 @@ export const notRestorable = (root: string, files: string[]): string[] =>
     return tracked === undefined || status !== ""
   })
 
-/** The installed version of a package, or the one a package.json asks for. */
 export const versionOf = (
   root: string,
   { dir, manifest }: Package,

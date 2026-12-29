@@ -1,4 +1,3 @@
-// Read from source, because the list isn't one of the package's public exports.
 import type {
   Convention,
   Entry,
@@ -54,7 +53,6 @@ const rulesOf = (id: string, entry: Entry): string[] => {
   return Object.keys(entry.lint)
 }
 
-/** Each Toolchain, and its Rules for one Convention. */
 export const enforcement = (
   id: string
 ): { name: string; rules: string[]; toolchain: Toolchain }[] => {
@@ -71,7 +69,6 @@ export const enforcement = (
 
 type Page = { data: Pick<Convention, "title">; id: string }
 
-/** Fails the build when the pages and the Canonical rule list disagree. */
 export const checkPages = (
   pages: readonly Page[],
   waiting: readonly string[]

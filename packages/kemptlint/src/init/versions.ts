@@ -7,7 +7,6 @@ const versionParts = (version: string): Version => {
   return [Number(major ?? 0), Number(minor ?? 0), Number(patch ?? 0)]
 }
 
-/** Both ends of a peer range such as `>=2.6.10 <2.7.0`. */
 const peerRange = (name: string): { lowest: Version; below: Version } => {
   const [lowest = "", below = ""] = (
     ownPackage.peerDependencies[name] ?? ""
@@ -15,7 +14,6 @@ const peerRange = (name: string): { lowest: Version; below: Version } => {
   return { below: versionParts(below), lowest: versionParts(lowest) }
 }
 
-/** `~2.6.10` or `^10.4.0`: the peer range, in the form package managers save unchanged. */
 export const installSpec = (name: string): string => {
   if (name === "kemptlint") {
     return `^${ownPackage.version}`
@@ -29,7 +27,6 @@ const isBelow = (a: Version, b: Version): boolean => {
   return index !== -1 && (a[index] ?? 0) < (b[index] ?? 0)
 }
 
-/** Whether a version is in the supported range. */
 export const isSupported = (name: string, version: string): boolean => {
   if (name === "kemptlint") {
     return true

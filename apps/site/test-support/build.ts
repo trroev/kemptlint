@@ -8,11 +8,9 @@ const SKIPPED = new Set([".astro", ".vite", "dist", "test"])
 
 type Built = AsyncDisposable & { dir: string; failure: string | undefined }
 
-/** Runs the production build on a copy of the site, after `change` has edited the copy. */
 export const build = async (
   change?: (site: string) => Promise<void>
 ): Promise<Built> => {
-  // Beside the site, so that relative paths and pnpm's links still resolve.
   const site = await mkdtemp(join(SITE, "../.site-"))
   await using cleanup = new AsyncDisposableStack()
   cleanup.defer(() => rm(site, { force: true, recursive: true }))
@@ -29,7 +27,6 @@ export const build = async (
     () => undefined,
     (error: { stderr: string; stdout: string }) => error.stdout + error.stderr
   )
-  // From here on, the caller deletes the copy.
   const copy = cleanup.move()
   return {
     [Symbol.asyncDispose]: () => copy.disposeAsync(),

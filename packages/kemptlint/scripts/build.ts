@@ -38,7 +38,6 @@ const oxlint = oxlintConfigs(conventions)
 for (const [name, config, type, from, exact = type] of [
   ["oxlint", oxlint.base, "OxlintConfig", "oxlint"],
   ["oxlint-next", oxlint.next, "OxlintConfig", "oxlint"],
-  // `sortImports` may be a boolean in general, but here a repo can extend its groups.
   ["oxfmt", oxlint.format, "OxfmtConfig", "oxfmt", OXFMT_TYPE],
   ["prettier", eslintParts(conventions).format, "Config", "prettier"],
 ] as const) {
@@ -57,7 +56,6 @@ execFileSync("pnpm", ["exec", "tsc", "-p", "tsconfig.build.json"], {
   stdio: "inherit",
 })
 
-// Written by hand, because the inferred types would name every plugin's own.
 for (const name of ["base", "next", "imports"]) {
   writeFileSync(
     join(dist, "eslint", `${name}.d.ts`),

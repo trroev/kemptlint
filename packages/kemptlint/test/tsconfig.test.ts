@@ -4,7 +4,6 @@ import { join } from "node:path"
 import { describe, test } from "node:test"
 
 const fixtures = join(import.meta.dirname, "../../fixtures")
-/** Type-checks the fixtures in a repo whose only strictness comes from `kemptlint/tsconfig`. */
 const typeCheck = (compiler: string): string => {
   const tsc = join(
     import.meta.dirname,
@@ -27,7 +26,6 @@ const VIOLATIONS = {
   "no-implicit-override": "TS4114", // a method that overrides without saying so
 }
 
-// 5.8 is the oldest version `init` accepts, and the only one here where `strict` is off by default.
 for (const compiler of ["typescript-lowest", "typescript"]) {
   describe(`kemptlint/tsconfig with ${compiler}`, () => {
     const output = typeCheck(compiler)

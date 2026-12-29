@@ -1,5 +1,4 @@
 #!/usr/bin/env node
-/** Runs before anything else is loaded, so an old Node gets a message and not a crash. */
 const MINIMUM_NODE = [22, 18] as const
 
 const [major = 0, minor = 0] = process.versions.node.split(".").map(Number)

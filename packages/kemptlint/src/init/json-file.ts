@@ -9,8 +9,6 @@ import {
   parseTree,
 } from "jsonc-parser"
 
-/** Reads JSON that may hold comments and trailing commas. */
-// Typed by the caller, like JSON.parse.
 // biome-ignore lint/suspicious/noExplicitAny: matches JSON.parse and jsonc-parser
 export const readJsonc = (path: string): any =>
   parse(readFileSync(path, "utf8"), [], { allowTrailingComma: true })
@@ -21,7 +19,6 @@ export type JsonEdit = { path: JSONPath; value: unknown }
 const inline = (values: string[]): string =>
   `[${values.map((value) => JSON.stringify(value)).join(", ")}]`
 
-/** Adds a base to the end of a tsconfig's `extends`, on one line as formatters want it. */
 export const appendExtends = (path: string, base: string): void => {
   const text = readFileSync(path, "utf8")
   const root = parseTree(text, [], { allowTrailingComma: true })
@@ -38,7 +35,6 @@ export const appendExtends = (path: string, base: string): void => {
     offset: current.offset,
   }
   if (last) {
-    // Matches how the list is written, one line or several.
     const lead = /\s*$/.exec(text.slice(current.offset + 1, last.offset))?.[0]
     const isMultiline = lead?.includes("\n")
     edit = {

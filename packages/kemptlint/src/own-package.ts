@@ -6,7 +6,6 @@ type OwnPackage = {
   peerDependencies: Record<string, string>
 }
 
-/** The kemptlint package's folder, from both `src` and `dist`. */
 export const packageDir: string = join(import.meta.dirname, "..")
 
 export const ownPackage: OwnPackage = JSON.parse(

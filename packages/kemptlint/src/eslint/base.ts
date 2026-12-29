@@ -27,13 +27,11 @@ const pick = (isWanted: (rule: string) => boolean): Linter.RulesRecord =>
 
 const hooks = reactHooks.configs.flat.recommended
 
-/** `@eslint-react` has its own copy of these, and `react-hooks` keeps them. */
 const duplicates = Object.keys(hooks.rules)
   .map((rule) => rule.replace("react-hooks/", "@eslint-react/"))
   .filter((rule) => rule in (react.configs.recommended.rules ?? {}))
 
 const conventionsConfig: Linter.Config[] = [
-  // The baseline. Warnings fail the run too, through `--max-warnings=0`.
   js.configs.recommended,
   ...tseslint.configs.recommendedTypeChecked,
   react.configs.recommended,
@@ -62,13 +60,11 @@ const conventionsConfig: Linter.Config[] = [
   },
 ]
 
-/** Entries say nothing about files, and mustn't reach `package.json`. */
 const inCode = (entry: Linter.Config): Linter.Config => ({
   files: CODE,
   ...entry,
 })
 
-/** The published `kemptlint/eslint`. */
 const config: Linter.Config[] = [
   ...conventionsConfig.map(inCode),
   {
@@ -84,7 +80,6 @@ const config: Linter.Config[] = [
   ...overrides,
   {
     files: ["**/package.json"],
-    // Only its own parser gives the rule the tree it reads.
     languageOptions: packageJson.configs.recommended.languageOptions,
     name: "kemptlint/package-json",
     plugins: { "package-json": packageJson },
