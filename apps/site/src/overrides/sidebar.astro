@@ -41,15 +41,8 @@ const published = new Set(pages.map(({ id }) => id))
         return {}
       }
     }
-    const restore = () => {
-      const { open = [], scroll = 0 } = load()
-      for (const group of groups) {
-        group.open =
-          open.includes(group.dataset.navGroup) ||
-          group.querySelector("[aria-current]") !== null
-      }
-      // Sections open at once here: while they grow, the pane can't scroll as far.
-      pane.dataset.restoring = ""
+    // Scrolls the pane, but never so that the current page's link is out of view.
+    const place = (scroll) => {
       pane.scrollTop = scroll
       const current = pane.querySelector("[aria-current]")
       if (current) {
@@ -60,9 +53,26 @@ const published = new Set(pages.map(({ id }) => id))
           pane.scrollTop = top - clientHeight / 2
         }
       }
+    }
+    const restore = () => {
+      const { open = [], scroll = 0 } = load()
+      for (const group of groups) {
+        group.open =
+          open.includes(group.dataset.navGroup) ||
+          group.querySelector("[aria-current]") !== null
+      }
+      // Sections open at once here: while they grow, the pane can't scroll as far.
+      pane.dataset.restoring = ""
+      place(scroll)
       delete pane.dataset.restoring
     }
     restore()
+    // On phones the pane is a closed menu until now, and can't scroll while closed.
+    pane.addEventListener("toggle", (event) => {
+      if (event.newState === "open") {
+        place(load().scroll ?? 0)
+      }
+    })
     // Back can show a page as it was left, before a change on another page.
     addEventListener("pageshow", (event) => {
       if (event.persisted) {
@@ -73,7 +83,9 @@ const published = new Set(pages.map(({ id }) => id))
       const open = groups.filter((group) => group.open)
       const names = open.map((group) => group.dataset.navGroup)
       try {
-        const state = { open: names, scroll: pane.scrollTop }
+        const visible = pane.clientHeight > 0
+        const scroll = visible ? pane.scrollTop : load().scroll
+        const state = { open: names, scroll }
         sessionStorage.setItem(KEY, JSON.stringify(state))
       } catch {
         // As above.
@@ -85,6 +97,12 @@ const published = new Set(pages.map(({ id }) => id))
     pane.addEventListener("scrollend", save)
     // Those come a moment late, so a quick reader could leave before them. This
     // alone isn't enough: on Back, the kept page can read the state before it's saved.
-    addEventListener("pagehide", save)
+    addEventListener("pagehide", () => {
+      save()
+      // Otherwise Back can show this page with the menu still over it.
+      if (pane.matches(":popover-open")) {
+        pane.hidePopover()
+      }
+    })
   }
 </script>

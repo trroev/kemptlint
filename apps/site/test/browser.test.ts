@@ -169,6 +169,25 @@ describe("after going back", () => {
     expect(await pane.evaluate((element) => element.scrollTop)).toBe(left)
   })
 
+  test("the menu on a phone is closed", async () => {
+    await using opened = await site.open({
+      isMobile: true,
+      viewport: { height: 740, width: 360 },
+    })
+    const { page } = opened
+    await page.goto(NO_ANY)
+    await page.evaluate(() => {
+      document.documentElement.dataset.left = ""
+    })
+    await page.getByRole("button", { name: "Menu" }).click()
+    await page.getByRole("link", { name: "No @ts-ignore" }).click()
+    await expect(page).toHaveURL(NO_TS_IGNORE)
+    await goBack(page)
+    await expect(summaryIn(page, "Types")).toBeHidden()
+    // The page behind an open menu can't be used.
+    await page.getByRole("radio", { name: "ESLint + Prettier" }).click()
+  })
+
   test("search is closed", async () => {
     await using opened = await site.open()
     const { page } = opened
@@ -536,6 +555,42 @@ describe("the sidebar's scroll position", () => {
     })
     await page.goto(NO_TS_IGNORE)
     expect(await scrollOf(page)).toBe(60)
+  })
+
+  test("shows the current page when the menu opens on a phone", async () => {
+    await using opened = await site.open({
+      isMobile: true,
+      viewport: { height: 400, width: 360 },
+    })
+    const { page } = opened
+    await page.goto(NO_ANY)
+    await page.goto(NO_DEFAULT_EXPORT)
+    await page.getByRole("button", { name: "Menu" }).click()
+    await expect(
+      paneOf(page).getByRole("link", { name: "No default exports" })
+    ).toBeInViewport({ ratio: 1 })
+  })
+
+  test("is kept while the menu is closed on a phone", async () => {
+    await using opened = await site.open({
+      isMobile: true,
+      viewport: { height: 400, width: 360 },
+    })
+    const { page } = opened
+    await page.goto(NO_ANY)
+    const menu = page.getByRole("button", { name: "Menu" })
+    await menu.click()
+    await paneOf(page).evaluate(async (pane) => {
+      const { promise: ended, resolve: end } = Promise.withResolvers<void>()
+      pane.addEventListener("scrollend", () => end(), { once: true })
+      pane.scrollTop = 30
+      await ended
+    })
+    await menu.click()
+    await expect(summaryIn(page, "Types")).toBeHidden()
+    await page.goto(NO_TS_IGNORE)
+    await menu.click()
+    await expect.poll(() => scrollOf(page)).toBe(30)
   })
 
   test("moves when the current page would be cut off", async () => {
