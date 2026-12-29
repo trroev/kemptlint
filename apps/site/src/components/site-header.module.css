@@ -12,6 +12,11 @@
 
 .link {
   font-size: 0.9375rem;
+
+  /* On phones there's no room, so it's in the menu: see `src/overrides/sidebar.astro`. */
+  @media (width < 50rem) {
+    display: none;
+  }
 }
 
 .brand,

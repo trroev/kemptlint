@@ -1,6 +1,8 @@
 ---
 import NavGroup from "../components/nav-group.astro"
 import { sections } from "../lib/conventions.ts"
+import { REPOSITORY } from "../lib/links.ts"
+import styles from "./sidebar.module.css"
 import { getCollection } from "astro:content"
 
 const { id: route } = Astro.locals.starlightRoute
@@ -21,6 +23,7 @@ const published = new Set(pages.map(({ id }) => id))
       />
     ))
   }
+  <a class={styles.repository} href={REPOSITORY}>GitHub</a>
 </div>
 
 <script is:inline>

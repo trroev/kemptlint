@@ -111,6 +111,10 @@ export const startSearch = (): void => {
       await search(query)
     }
   })
+  // Otherwise Back can show this page with the dialog still over it.
+  addEventListener("pagehide", () => {
+    dialog.close()
+  })
   addEventListener("keydown", (event) => {
     if ((event.metaKey || event.ctrlKey) && event.key === "k") {
       event.preventDefault()

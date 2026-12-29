@@ -140,6 +140,22 @@ describe("after going back", () => {
     await expect(groupIn(page, "Async")).toHaveAttribute("open")
   })
 
+  test("search is closed", async () => {
+    await using opened = await site.open()
+    const { page } = opened
+    await page.goto(NO_ANY)
+    await page.evaluate(() => {
+      document.documentElement.dataset.left = ""
+    })
+    await page.getByRole("button", { name: "Search" }).click()
+    const dialog = page.getByRole("dialog", { name: "Search" })
+    await page.keyboard.type("ignore")
+    await dialog.getByRole("link", { name: "No @ts-ignore" }).click()
+    await expect(page).toHaveURL(NO_TS_IGNORE)
+    await goBack(page)
+    await expect(dialog).toBeHidden()
+  })
+
   test("a page loaded again shows the newest Toolchain", async () => {
     await using opened = await site.open()
     const { page } = opened
@@ -447,6 +463,26 @@ test("every font comes from the site, with its licence, and only the first ones 
   }
 })
 
+test("every control in the header can be used at 320px wide", async () => {
+  await using opened = await site.open({
+    colorScheme: "dark",
+    isMobile: true,
+    viewport: { height: 740, width: 320 },
+  })
+  const { page } = opened
+  await page.goto(NO_ANY)
+  const theme = page.getByRole("button", { name: "Theme" })
+  await theme.click()
+  await expect(theme).toHaveAccessibleName("Theme: light")
+  await page.getByRole("button", { name: "Search" }).click()
+  await page.getByRole("button", { name: "Close" }).click()
+  await page.getByRole("button", { name: "Menu" }).click()
+  await expect(page.getByRole("link", { name: "GitHub" })).toBeVisible()
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
+    320
+  )
+})
+
 test("nothing scrolls sideways at 360px wide", async () => {
   // As a phone, because a desktop scrollbar's space would hide a small overflow.
   await using opened = await site.open({
@@ -461,33 +497,40 @@ test("nothing scrolls sideways at 360px wide", async () => {
   }
 })
 
+const violationsOn = async (page: Page) => {
+  // Part of WCAG 2.2 AA, but off unless it's asked for.
+  const axe = new AxeBuilder({ page }).options({
+    rules: { "target-size": { enabled: true } },
+  })
+  return (await axe.analyze()).violations
+}
+
 describe("automated accessibility checks pass", () => {
   for (const colorScheme of ["light", "dark"] as const) {
     test(`on a page and with search open, in ${colorScheme}`, async () => {
       await using opened = await site.open({ colorScheme })
       const { page } = opened
       await page.goto(NO_ANY)
-      const check = async () =>
-        (await new AxeBuilder({ page }).analyze()).violations
-      expect(await check()).toEqual([])
+      expect(await violationsOn(page)).toEqual([])
       await page.getByRole("button", { name: "Search" }).click()
       await page.keyboard.type("any")
       await expect(page.getByRole("dialog").getByRole("link")).not.toHaveCount(
         0
       )
-      expect(await check()).toEqual([])
+      expect(await violationsOn(page)).toEqual([])
     })
 
-    test(`with the menu open on a phone, in ${colorScheme}`, async () => {
+    test(`on a phone, and with its menu open, in ${colorScheme}`, async () => {
       await using opened = await site.open({
         colorScheme,
         viewport: { height: 740, width: 360 },
       })
       const { page } = opened
       await page.goto(NO_ANY)
+      expect(await violationsOn(page)).toEqual([])
       await page.getByRole("button", { name: "Menu" }).click()
       await expect(summaryIn(page, "Types")).toBeVisible()
-      expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([])
+      expect(await violationsOn(page)).toEqual([])
     })
   }
 })
