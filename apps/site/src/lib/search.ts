@@ -1,17 +1,34 @@
 /** What the site uses of Pagefind's own API: https://pagefind.app/docs/api/ */
 type Found = { excerpt: string; meta: { title: string }; url: string }
 
+type Answer = { results: { data: () => Promise<Found> }[] }
+
 type Pagefind = {
   /** `null` when another search has started since. */
-  debouncedSearch: (
-    query: string
-  ) => Promise<{ results: { data: () => Promise<Found> }[] } | null>
+  debouncedSearch: (query: string) => Promise<Answer | null>
+  search: (query: string) => Promise<Answer>
 }
 
 /** Starlight writes the index here when the site is built. There's none in `astro dev`. */
 const PAGEFIND = "/pagefind/pagefind.js"
 
+/** A small file that Pagefind always writes. */
+const PAGEFIND_ENTRY = "/pagefind/pagefind-entry.json"
+
 const MOST_RESULTS = 10
+
+/**
+ * When part of its index fails to load, Pagefind finds nothing and doesn't say
+ * why. It loads that part again on the next search, so an empty answer counts
+ * only the second time, and only while the site can be reached.
+ */
+const searchAgain = async (
+  pagefind: Pagefind,
+  query: string
+): Promise<Answer> => {
+  await fetch(PAGEFIND_ENTRY, { cache: "no-store" })
+  return pagefind.search(query)
+}
 
 /** Said by screen readers too, so there's a message for every outcome. */
 const describe = (total: number, query: string): string => {
@@ -72,10 +89,12 @@ export const startSearch = (): void => {
   const search = async (query: string): Promise<void> => {
     try {
       const pagefind = await load()
-      const answer = await pagefind.debouncedSearch(query)
-      if (!answer) {
+      const first = await pagefind.debouncedSearch(query)
+      if (!first) {
         return
       }
+      const answer =
+        first.results.length > 0 ? first : await searchAgain(pagefind, query)
       const best = answer.results.slice(0, MOST_RESULTS)
       const found = await Promise.all(best.map((result) => result.data()))
       // The reader may have typed on in the meantime.

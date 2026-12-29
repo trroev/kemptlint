@@ -24,7 +24,7 @@ export const startToolchainSwitcher = (): void => {
     ...document.querySelectorAll<HTMLInputElement>("[data-toolchain-input]"),
   ]
 
-  const show = (toolchain: string | null | undefined): void => {
+  const show = (toolchain: string | null): void => {
     for (const input of inputs) {
       if (input.value === toolchain) {
         input.checked = true
@@ -45,5 +45,4 @@ export const startToolchainSwitcher = (): void => {
       show(load())
     }
   })
-  show(root.dataset.toolchain)
 }

@@ -58,6 +58,11 @@ html {
   background: none;
   box-shadow: none;
   color: var(--color-text);
+
+  /* It needs JavaScript to open the menu. */
+  :root:not([data-toolchain]) & {
+    display: none;
+  }
 }
 
 .page > .header {

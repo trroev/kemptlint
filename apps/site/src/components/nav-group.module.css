@@ -91,6 +91,11 @@ a.item {
     text-underline-offset: 0.25em;
   }
 
+  /* Inside the link, because the section clips whatever is outside it. */
+  &:focus-visible {
+    outline-offset: -2px;
+  }
+
   &[aria-current] {
     border-color: var(--color-border-strong);
 

@@ -20,9 +20,14 @@
 .link {
   font-size: 0.9375rem;
 
-  /* On phones there's no room, so it's in the menu: see `src/overrides/sidebar.astro`. */
+  /*
+   * On phones there's no room, so it's in the menu: see `src/overrides/sidebar.astro`.
+   * There's no menu on a page without a sidebar, or without JavaScript.
+   */
   @media (width < 50rem) {
-    display: none;
+    :root[data-toolchain][data-has-sidebar] & {
+      display: none;
+    }
   }
 }
 

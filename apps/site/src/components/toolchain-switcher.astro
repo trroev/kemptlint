@@ -26,6 +26,17 @@ import hidden from "./visually-hidden.module.css"
   }
 </fieldset>
 
+<script is:inline>
+  // Runs before the first paint, so that the switcher never marks another Toolchain.
+  {
+    const { toolchain } = document.documentElement.dataset
+    const switcher = document.currentScript.previousElementSibling
+    for (const input of switcher.querySelectorAll("input")) {
+      input.checked = input.value === toolchain
+    }
+  }
+</script>
+
 <script>
   import { startToolchainSwitcher } from "../lib/toolchain.ts"
 

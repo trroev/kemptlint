@@ -305,6 +305,34 @@ describe("search", () => {
     await expect(page.getByRole("status")).toHaveText("1 result")
   })
 
+  test("finds pages when part of the index fails to load at first", async () => {
+    await using opened = await site.open()
+    const { page } = opened
+    // Pagefind itself tries twice for each search.
+    await page.route(/\.pf_index/, (route) => route.abort(), { times: 2 })
+    await page.goto(NO_ANY)
+    await page.getByRole("button", { name: "Search" }).click()
+    await page.getByRole("searchbox").fill("ignore")
+    await expect(
+      page
+        .getByRole("dialog", { name: "Search" })
+        .getByRole("link", { name: "No @ts-ignore" })
+    ).toBeVisible()
+  })
+
+  test("doesn't say that nothing matches when the connection is lost", async () => {
+    await using opened = await site.open()
+    const { page } = opened
+    await page.route(/\.pf_index/, async (route) => {
+      await page.route(/\/pagefind\//, (other) => other.abort())
+      await route.abort()
+    })
+    await page.goto(NO_ANY)
+    await page.getByRole("button", { name: "Search" }).click()
+    await page.keyboard.type("ignore")
+    await expect(page.getByRole("status")).toHaveText("Search couldn’t load")
+  })
+
   test("ignores a failure that comes after the box is cleared", async () => {
     await using opened = await site.open()
     const { page } = opened
@@ -358,6 +386,19 @@ describe("without JavaScript", () => {
     await expect(page.getByRole("button")).toHaveCount(0)
   })
 
+  test("shows no control that can't work on a phone", async () => {
+    await using opened = await site.open({
+      isMobile: true,
+      javaScriptEnabled: false,
+      viewport: { height: 740, width: 320 },
+    })
+    const { page } = opened
+    await page.goto(NO_ANY)
+    await expect(page.getByRole("button")).toHaveCount(0)
+    // It's in the menu otherwise.
+    await expect(page.getByRole("link", { name: "GitHub" })).toBeVisible()
+  })
+
   test("follows the system's theme", async () => {
     await using opened = await site.open({
       colorScheme: "light",
@@ -392,6 +433,83 @@ test("the header stays in view, and is solid when the system asks for less trans
   })
   await expect(header).toHaveCSS("backdrop-filter", "none")
   await expect(header).toHaveCSS("background-color", LIGHT)
+})
+
+test("the switcher marks the saved Toolchain before the page's scripts load", async () => {
+  await using opened = await site.open()
+  const { page } = opened
+  await page.addInitScript(() => {
+    localStorage.setItem("kemptlint-toolchain", "eslint")
+    // The page is parsed, but its deferred scripts haven't run.
+    document.addEventListener(
+      "readystatechange",
+      () => {
+        const chosen = document.querySelector("input[type=radio]:checked")
+        document.documentElement.dataset.early =
+          chosen?.getAttribute("value") ?? ""
+      },
+      { once: true }
+    )
+  })
+  await page.goto(NO_ANY)
+  await expect(page.locator("html")).toHaveAttribute("data-early", "eslint")
+})
+
+test("a row's heading lines up with its content", async () => {
+  await using opened = await site.open()
+  const { page } = opened
+  await page.goto(NO_ANY)
+  const heading = await page
+    .getByRole("heading", { name: "Enforcement" })
+    .boundingBox()
+  const content = await page
+    .getByRole("group", { name: "Toolchain" })
+    .boundingBox()
+  expect(content?.y).toBe(heading?.y)
+})
+
+describe("the sidebar's scroll position", () => {
+  const open = () => site.open({ viewport: { height: 500, width: 1200 } })
+  const paneOf = (page: Page) => page.locator("#starlight__sidebar")
+  const scrollOf = (page: Page) =>
+    paneOf(page).evaluate((pane) => pane.scrollTop)
+
+  test("stays the same on the next page", async () => {
+    await using opened = await open()
+    const { page } = opened
+    await page.goto(NO_ANY)
+    await paneOf(page).evaluate((pane) => {
+      pane.scrollTop = 60
+    })
+    await page.goto(NO_TS_IGNORE)
+    expect(await scrollOf(page)).toBe(60)
+  })
+
+  test("moves when the current page would be cut off", async () => {
+    await using opened = await open()
+    const { page } = opened
+    await page.goto(NO_ANY)
+    const link = paneOf(page).getByRole("link", { name: "No any" })
+    const bottom = await link.evaluate(
+      (element) => element.getBoundingClientRect().bottom
+    )
+    // The last few pixels of the link don't fit.
+    await page.setViewportSize({ height: Math.floor(bottom) - 5, width: 1200 })
+    await page.evaluate(() => sessionStorage.clear())
+    await page.goto(NO_ANY)
+    await expect(link).toBeInViewport({ ratio: 1 })
+  })
+})
+
+test("the focus ring on a sidebar link is drawn where it can't be cut off", async () => {
+  await using opened = await site.open()
+  const { page } = opened
+  await page.goto(NO_ANY)
+  await summaryIn(page, "Types").focus()
+  await page.keyboard.press("Tab")
+  const link = page.getByRole("link", { name: "No any" })
+  await expect(link).toBeFocused()
+  await expect(link).toHaveCSS("outline-offset", "-2px")
 })
 
 test("prints in light colours, whatever the theme", async () => {
