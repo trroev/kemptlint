@@ -48,7 +48,19 @@ const published = new Set(pages.map(({ id }) => id))
           open.includes(group.dataset.navGroup) ||
           group.querySelector("[aria-current]") !== null
       }
+      // Sections open at once here: while they grow, the pane can't scroll as far.
+      pane.dataset.restoring = ""
       pane.scrollTop = scroll
+      const current = pane.querySelector("[aria-current]")
+      if (current) {
+        const top = current.offsetTop
+        const bottom = top + current.offsetHeight
+        const { clientHeight, scrollTop } = pane
+        if (top < scrollTop || bottom > scrollTop + clientHeight) {
+          pane.scrollTop = top - clientHeight / 2
+        }
+      }
+      delete pane.dataset.restoring
     }
     restore()
     // Back can show a page as it was left, before a change on another page.
@@ -70,16 +82,9 @@ const published = new Set(pages.map(({ id }) => id))
     for (const group of groups) {
       group.addEventListener("toggle", save)
     }
-    // `toggle` comes a moment late, so a quick reader could leave before it.
+    pane.addEventListener("scrollend", save)
+    // Those come a moment late, so a quick reader could leave before them. This
+    // alone isn't enough: on Back, the kept page can read the state before it's saved.
     addEventListener("pagehide", save)
-    const current = pane.querySelector("[aria-current]")
-    if (current) {
-      const top = current.offsetTop
-      const bottom = top + current.offsetHeight
-      const { clientHeight, scrollTop } = pane
-      if (top < scrollTop || bottom > scrollTop + clientHeight) {
-        pane.scrollTop = top - clientHeight / 2
-      }
-    }
   }
 </script>

@@ -3,32 +3,19 @@ type Found = { excerpt: string; meta: { title: string }; url: string }
 
 type Answer = { results: { data: () => Promise<Found> }[] }
 
-type Pagefind = {
+type Engine = {
   /** `null` when another search has started since. */
   debouncedSearch: (query: string) => Promise<Answer | null>
+  destroy: () => Promise<void>
   search: (query: string) => Promise<Answer>
 }
+
+type Pagefind = Engine & { createInstance: () => Engine }
 
 /** Starlight writes the index here when the site is built. There's none in `astro dev`. */
 const PAGEFIND = "/pagefind/pagefind.js"
 
-/** A small file that Pagefind always writes. */
-const PAGEFIND_ENTRY = "/pagefind/pagefind-entry.json"
-
 const MOST_RESULTS = 10
-
-/**
- * When part of its index fails to load, Pagefind finds nothing and doesn't say
- * why. It loads that part again on the next search, so an empty answer counts
- * only the second time, and only while the site can be reached.
- */
-const searchAgain = async (
-  pagefind: Pagefind,
-  query: string
-): Promise<Answer> => {
-  await fetch(PAGEFIND_ENTRY, { cache: "no-store" })
-  return pagefind.search(query)
-}
 
 /** Said by screen readers too, so there's a message for every outcome. */
 const describe = (total: number, query: string): string => {
@@ -58,6 +45,8 @@ export const startSearch = (): void => {
 
   let attempt = 0
   let engine: Promise<Pagefind> | undefined
+  /** Takes over from `engine` when a new version of the site has replaced its index. */
+  let renewed: Engine | undefined
   const load = (): Promise<Pagefind> => {
     if (!engine) {
       // A browser remembers a failed import by its address, so each new try needs another one.
@@ -86,10 +75,29 @@ export const startSearch = (): void => {
     )
   }
 
+  /**
+   * When part of its index fails to load, Pagefind finds nothing and doesn't
+   * say why. A new instance reads the index from the start, and fails if the
+   * site can't be reached, so only its empty answer counts.
+   */
+  const searchAgain = async (
+    pagefind: Pagefind,
+    query: string
+  ): Promise<Answer> => {
+    const instance = pagefind.createInstance()
+    const answer = await instance.search(query)
+    if (answer.results.length > 0) {
+      renewed = instance
+    } else {
+      await instance.destroy()
+    }
+    return answer
+  }
+
   const search = async (query: string): Promise<void> => {
     try {
       const pagefind = await load()
-      const first = await pagefind.debouncedSearch(query)
+      const first = await (renewed ?? pagefind).debouncedSearch(query)
       if (!first) {
         return
       }
@@ -103,6 +111,7 @@ export const startSearch = (): void => {
       }
     } catch {
       engine = undefined
+      renewed = undefined
       if (input.value.trim() === query) {
         show("Search couldn’t load", [])
       }

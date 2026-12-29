@@ -14,6 +14,11 @@
         content-visibility 0.22s allow-discrete;
     }
 
+    /* See `src/overrides/sidebar.astro`. */
+    [data-restoring] &::details-content {
+      transition: none;
+    }
+
     &[open]::details-content {
       block-size: auto;
       opacity: 1;

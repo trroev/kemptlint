@@ -22,10 +22,10 @@
 
   /*
    * On phones there's no room, so it's in the menu: see `src/overrides/sidebar.astro`.
-   * There's no menu on a page without a sidebar, or without JavaScript.
+   * There's no menu on a page without a sidebar.
    */
   @media (width < 50rem) {
-    :root[data-toolchain][data-has-sidebar] & {
+    :root[data-has-sidebar] & {
       display: none;
     }
   }

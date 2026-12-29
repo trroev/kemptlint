@@ -57,7 +57,7 @@ The design also relies on parts of Starlight that can change in any version. On 
   - the `starlight-theme` key in `localStorage` and the `data-theme` attribute, which Starlight's `ThemeProvider` sets before the first paint. A missing key means auto.
   - the route's `id`, such as `conventions/no-any`
   - the `data-has-sidebar` attribute, for whether a page has a menu on phones
-- **Internal modules:** none is imported. Search calls [Pagefind's API](https://pagefind.app/docs/api/) at `/pagefind/pagefind.js`, where Starlight writes the index. It also fetches `pagefind-entry.json` from there, to tell a lost connection from a search that finds nothing.
+- **Internal modules:** none is imported. Search calls [Pagefind's API](https://pagefind.app/docs/api/) at `/pagefind/pagefind.js`, where Starlight writes the index.
 - **Cascade layers:** Starlight's styles are in layers and ours aren't, so ours win. If that changes, the design breaks in many places at once.
 
 ## Styles

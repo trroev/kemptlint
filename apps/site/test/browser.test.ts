@@ -140,6 +140,35 @@ describe("after going back", () => {
     await expect(groupIn(page, "Async")).toHaveAttribute("open")
   })
 
+  test("the sidebar is where the reader left it", async () => {
+    await using opened = await site.open({
+      viewport: { height: 400, width: 1200 },
+    })
+    const { page } = opened
+    const pane = page.locator("#starlight__sidebar")
+    const link = pane.getByRole("link", { name: "No default exports" })
+    await page.goto(NO_DEFAULT_EXPORT)
+    await page.evaluate(() => {
+      document.documentElement.dataset.left = ""
+    })
+    // Its section is above the link, and was closed on the first page.
+    await page.goto(NO_ANY)
+    const top = await link.evaluate(
+      (element: HTMLElement) => element.offsetTop - 100
+    )
+    const left = await pane.evaluate(async (element, to) => {
+      const { promise: ended, resolve: end } = Promise.withResolvers<void>()
+      element.addEventListener("scrollend", () => end(), { once: true })
+      element.scrollTop = to
+      await ended
+      return element.scrollTop
+    }, top)
+    expect(left).toBeGreaterThan(0)
+    await goBack(page)
+    await expect(link).toBeInViewport({ ratio: 1 })
+    expect(await pane.evaluate((element) => element.scrollTop)).toBe(left)
+  })
+
   test("search is closed", async () => {
     await using opened = await site.open()
     const { page } = opened
@@ -320,6 +349,28 @@ describe("search", () => {
     ).toBeVisible()
   })
 
+  test("finds pages when a new version of the site has replaced the index", async () => {
+    await using opened = await site.open()
+    const { page } = opened
+    // The page asks for the old index, until it reads the entry file again.
+    let entries = 0
+    await page.route(/pagefind-entry\.json/, async (route) => {
+      entries += 1
+      await route.continue()
+    })
+    await page.route(/\.pf_index/, (route) =>
+      entries > 1 ? route.continue() : route.fulfill({ status: 404 })
+    )
+    await page.goto(NO_ANY)
+    await page.getByRole("button", { name: "Search" }).click()
+    await page.getByRole("searchbox").fill("ignore")
+    await expect(
+      page
+        .getByRole("dialog", { name: "Search" })
+        .getByRole("link", { name: "No @ts-ignore" })
+    ).toBeVisible()
+  })
+
   test("doesn't say that nothing matches when the connection is lost", async () => {
     await using opened = await site.open()
     const { page } = opened
@@ -386,7 +437,7 @@ describe("without JavaScript", () => {
     await expect(page.getByRole("button")).toHaveCount(0)
   })
 
-  test("shows no control that can't work on a phone", async () => {
+  test("opens the menu on a phone", async () => {
     await using opened = await site.open({
       isMobile: true,
       javaScriptEnabled: false,
@@ -394,8 +445,10 @@ describe("without JavaScript", () => {
     })
     const { page } = opened
     await page.goto(NO_ANY)
-    await expect(page.getByRole("button")).toHaveCount(0)
-    // It's in the menu otherwise.
+    await page.getByRole("button", { name: "Menu" }).click()
+    await expect(
+      page.getByRole("link", { name: "No @ts-ignore" })
+    ).toBeVisible()
     await expect(page.getByRole("link", { name: "GitHub" })).toBeVisible()
   })
 
