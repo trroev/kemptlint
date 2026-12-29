@@ -333,7 +333,7 @@ describe("search", () => {
     await page.route(/pagefind\.js/, (route) => route.abort())
     await page.goto(NO_ANY)
     await page.getByRole("button", { name: "Search" }).click()
-    await page.keyboard.type("any")
+    await page.getByRole("searchbox").fill("any")
     await expect(page.getByRole("status")).toHaveText("Search couldn’t load")
     await page.unroute(/pagefind\.js/)
     await page.keyboard.type(" type")
@@ -530,12 +530,12 @@ test("the switcher marks the saved Toolchain before the page's scripts load", as
 test("a Toolchain chosen before the page's scripts run is shown and saved", async () => {
   await using opened = await site.open()
   const { page } = opened
-  await page.addInitScript(() => {
+  await page.addInitScript((first) => {
     // The page is parsed, but its deferred scripts haven't run.
     document.addEventListener(
       "readystatechange",
       () => {
-        if (!localStorage.getItem("kemptlint-toolchain")) {
+        if (location.pathname === first) {
           document
             .querySelector<HTMLInputElement>("input[value=eslint]")
             ?.click()
@@ -543,7 +543,7 @@ test("a Toolchain chosen before the page's scripts run is shown and saved", asyn
       },
       { once: true }
     )
-  })
+  }, NO_ANY)
   await page.goto(NO_ANY)
   const rule = ruleOn(page, "@typescript-eslint/no-explicit-any")
   await expect(rule).toBeVisible()
@@ -638,9 +638,14 @@ describe("the sidebar's scroll position", () => {
     await scrollTo(page, 90)
     await menu.click()
     await expect(summaryIn(page, "Types")).toBeHidden()
+    // The page's own listener was added first, so it has run by the end of this.
+    await paneOf(page).evaluate((pane) => {
+      pane.addEventListener("toggle", () => {
+        document.documentElement.dataset.opened = String(pane.scrollTop)
+      })
+    })
     await menu.click()
-    await expect(summaryIn(page, "Types")).toBeAttached()
-    await expect.poll(() => scrollOf(page)).toBe(90)
+    await expect(page.locator("html")).toHaveAttribute("data-opened", "90")
   })
 
   test("moves when the current page would be cut off", async () => {
