@@ -53,7 +53,8 @@ The design also relies on parts of Starlight that can change in any version. On 
   - `Sidebar` replaces the list, the way it's remembered, and the menu's footer on phones.
 - **Internal class names**, in `src/styles/starlight.css`: `.page > .header`, `.content-panel`, `.sl-markdown-content`, `.sl-menu-button` and `.not-content`. The last is also on our own components, to keep Starlight's Markdown styles off them. All the `--sl-*` variables are set there too.
 - **Internal names in our components:**
-  - the `starlight__sidebar` id, for the sidebar's scroll position
+  - the `starlight__sidebar` id, for the sidebar's scroll position. On phones it's a popover, which our script places when it opens and closes when the reader leaves.
+  - the `_top` id on the title, which the skip link and the table of contents point to
   - the `starlight-theme` key in `localStorage` and the `data-theme` attribute, which Starlight's `ThemeProvider` sets before the first paint. A missing key means auto.
   - the route's `id`, such as `conventions/no-any`
   - the `data-has-sidebar` attribute, for whether a page has a menu on phones

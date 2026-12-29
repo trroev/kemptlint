@@ -39,6 +39,12 @@ export const startToolchainSwitcher = (): void => {
       save(input.value)
     })
   }
+  // A quick reader can choose one before this script runs.
+  const early = inputs.find(({ checked }) => checked)
+  if (early && early.value !== root.dataset.toolchain) {
+    show(early.value)
+    save(early.value)
+  }
   // Back can show a page as it was left, before a choice on another page.
   addEventListener("pageshow", ({ persisted }) => {
     if (persisted) {

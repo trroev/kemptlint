@@ -41,11 +41,11 @@ const published = new Set(pages.map(({ id }) => id))
         return {}
       }
     }
-    // Scrolls the pane, but never so that the current page's link is out of view.
+    // Scrolls the pane, but keeps the current page's link in view if its section is open.
     const place = (scroll) => {
       pane.scrollTop = scroll
       const current = pane.querySelector("[aria-current]")
-      if (current) {
+      if (current?.closest("details").open) {
         const top = current.offsetTop
         const bottom = top + current.offsetHeight
         const { clientHeight, scrollTop } = pane

@@ -527,6 +527,32 @@ test("the switcher marks the saved Toolchain before the page's scripts load", as
   await expect(page.locator("html")).toHaveAttribute("data-early", "eslint")
 })
 
+test("a Toolchain chosen before the page's scripts run is shown and saved", async () => {
+  await using opened = await site.open()
+  const { page } = opened
+  await page.addInitScript(() => {
+    // The page is parsed, but its deferred scripts haven't run.
+    document.addEventListener(
+      "readystatechange",
+      () => {
+        if (!localStorage.getItem("kemptlint-toolchain")) {
+          document
+            .querySelector<HTMLInputElement>("input[value=eslint]")
+            ?.click()
+        }
+      },
+      { once: true }
+    )
+  })
+  await page.goto(NO_ANY)
+  const rule = ruleOn(page, "@typescript-eslint/no-explicit-any")
+  await expect(rule).toBeVisible()
+  await page.goto(NO_TS_IGNORE)
+  await expect(
+    page.getByRole("radio", { name: "ESLint + Prettier" })
+  ).toBeChecked()
+})
+
 test("a row's heading lines up with its content", async () => {
   await using opened = await site.open()
   const { page } = opened
@@ -571,6 +597,14 @@ describe("the sidebar's scroll position", () => {
     ).toBeInViewport({ ratio: 1 })
   })
 
+  const scrollTo = (page: Page, to: number) =>
+    paneOf(page).evaluate(async (pane, top) => {
+      const { promise: ended, resolve: end } = Promise.withResolvers<void>()
+      pane.addEventListener("scrollend", () => end(), { once: true })
+      pane.scrollTop = top
+      await ended
+    }, to)
+
   test("is kept while the menu is closed on a phone", async () => {
     await using opened = await site.open({
       isMobile: true,
@@ -580,17 +614,33 @@ describe("the sidebar's scroll position", () => {
     await page.goto(NO_ANY)
     const menu = page.getByRole("button", { name: "Menu" })
     await menu.click()
-    await paneOf(page).evaluate(async (pane) => {
-      const { promise: ended, resolve: end } = Promise.withResolvers<void>()
-      pane.addEventListener("scrollend", () => end(), { once: true })
-      pane.scrollTop = 30
-      await ended
-    })
+    await scrollTo(page, 30)
     await menu.click()
     await expect(summaryIn(page, "Types")).toBeHidden()
     await page.goto(NO_TS_IGNORE)
     await menu.click()
     await expect.poll(() => scrollOf(page)).toBe(30)
+  })
+
+  test("is kept when the current page's section is closed", async () => {
+    await using opened = await site.open({
+      isMobile: true,
+      viewport: { height: 400, width: 360 },
+    })
+    const { page } = opened
+    await page.goto(NO_ANY)
+    const menu = page.getByRole("button", { name: "Menu" })
+    await menu.click()
+    await summaryIn(page, "Types").click()
+    await expect
+      .poll(() => page.evaluate(() => document.getAnimations().length))
+      .toBe(0)
+    await scrollTo(page, 90)
+    await menu.click()
+    await expect(summaryIn(page, "Types")).toBeHidden()
+    await menu.click()
+    await expect(summaryIn(page, "Types")).toBeAttached()
+    await expect.poll(() => scrollOf(page)).toBe(90)
   })
 
   test("moves when the current page would be cut off", async () => {
