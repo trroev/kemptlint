@@ -60,6 +60,42 @@ describe("production", { concurrency: true }, () => {
     assert.equal(await repo.production(), "1.0.0")
   })
 
+  test("moves to the head of main when the only changeset is for a private package", async () => {
+    await using repo = await releaseRepo()
+    await repo.changeset("a site change", "site")
+    assert.equal(await repo.moveProduction(), "passed")
+    assert.equal(await repo.production(), "a site change")
+  })
+
+  test("asks npm again when its answer is older than the newest tag", async () => {
+    await using repo = await releaseRepo()
+    await repo.moveProduction()
+    await repo.release("1.1.0")
+    await repo.tag("1.1.0")
+    repo.npmIs({ latest: "1.0.0" }, { latest: "1.1.0" })
+    assert.equal(await repo.moveProduction(), "passed")
+    assert.equal(await repo.production(), "1.1.0")
+  })
+
+  test("stays, and the run fails, when npm's answer stays older than the newest tag", async () => {
+    await using repo = await releaseRepo()
+    await repo.moveProduction()
+    await repo.release("1.1.0")
+    await repo.tag("1.1.0")
+    repo.npmIs({ latest: "1.0.0" })
+    assert.equal(await repo.moveProduction(), "failed")
+    assert.equal(await repo.production(), "1.0.0")
+  })
+
+  test("accepts an older latest version when npm has the newest tag", async () => {
+    await using repo = await releaseRepo()
+    await repo.release("1.1.0")
+    await repo.tag("1.1.0")
+    repo.npmIs({ latest: "1.0.0", versions: ["1.0.0", "1.1.0"] })
+    assert.equal(await repo.moveProduction(), "passed")
+    assert.equal(await repo.production(), "1.0.0")
+  })
+
   for (const state of ["unreachable", "failing"] as const) {
     test(`stays, and the run fails, when npm is ${state}`, async () => {
       await using repo = await releaseRepo()

@@ -26,7 +26,7 @@
 
 The site deploys from the `production` branch, so that it describes the version people can install. Only the Production workflow moves that branch, and only forwards. It runs on every push to `main`, and again after every run of the tag workflow.
 
-- **No release pending:** `main` has no changesets and its version is the one on npm. `production` moves to the head of `main`, so a docs fix goes live as soon as it merges.
+- **No release pending:** `main` has no changesets for `kemptlint` and its version is the one on npm. `production` moves to the head of `main`, so a docs fix goes live as soon as it merges.
 - **A release is pending:** `production` goes no further than the last release. Everything merged since waits, docs fixes included, until the new version is approved and tagged.
 - **Newer changesets are already on `main` when a version is approved:** `production` moves to that release, and the rest waits for the next one.
 
@@ -35,6 +35,7 @@ If you reject a staged version, the site waits for the one that replaces it.
 If the workflow fails:
 
 - **npm didn't answer:** select **Re-run failed jobs**, or leave it. The next push to `main` or the daily tag run tries again.
+- **"is tagged, but npm's answer doesn't have it":** npm served an old answer for over 5 minutes. Select **Re-run failed jobs**.
 - **"refusing to allow a GitHub App to create or update workflow":** a workflow can't push a release whose workflow files differ from those on `main` now. Push it yourself:
 
   ```sh

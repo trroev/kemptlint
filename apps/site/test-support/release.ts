@@ -13,7 +13,8 @@ const SCRIPT = join(
 )
 const MANIFEST = "packages/kemptlint/package.json"
 
-type NpmState = "failing" | "unreachable" | { latest: string }
+type NpmState =
+  "failing" | "unreachable" | { latest: string; versions?: string[] }
 
 const exec = promisify(execFile)
 
@@ -34,14 +35,24 @@ export const releaseRepo = async () => {
   const root = await mkdtemp(join(tmpdir(), "kemptlint-production-"))
   setup.defer(() => rm(root, { force: true, recursive: true }))
 
-  let npmState: NpmState = { latest: "1.0.0" }
+  let npmStates: NpmState[] = [{ latest: "1.0.0" }]
   const npm = createServer((request, response) => {
+    const npmState = npmStates.length > 1 ? npmStates.shift() : npmStates[0]
+    assert.ok(npmState)
     if (npmState === "unreachable") {
       request.socket.destroy()
     } else if (npmState === "failing" || request.url !== "/kemptlint") {
       response.writeHead(503).end("{}")
     } else {
-      response.end(JSON.stringify({ "dist-tags": npmState }))
+      const { latest, versions = ["1.0.0", latest] } = npmState
+      response.end(
+        JSON.stringify({
+          "dist-tags": { latest },
+          versions: Object.fromEntries(
+            versions.map((version) => [version, {}])
+          ),
+        })
+      )
     }
   })
   // A test that fails must not hang on this.
@@ -94,9 +105,12 @@ export const releaseRepo = async () => {
   const dispose = setup.move()
   return {
     [Symbol.asyncDispose]: () => dispose.disposeAsync(),
-    /** Merges a change that brings a changeset. */
-    changeset: async (subject: string) => {
-      await writeFile(join(repo, `.changeset/${subject}.md`), "")
+    /** Merges a change that brings a changeset for a package. */
+    changeset: async (subject: string, name = "kemptlint") => {
+      await writeFile(
+        join(repo, `.changeset/${subject}.md`),
+        `---\n"${name}": minor\n---\n\n${subject}\n`
+      )
       await commit(subject)
     },
     commit,
@@ -107,14 +121,19 @@ export const releaseRepo = async () => {
       await exec("git", ["clone", remote, checkout], { env: ENV })
       return exec(SCRIPT, [], {
         cwd: checkout,
-        env: { ...ENV, REGISTRY: `http://127.0.0.1:${address.port}` },
+        env: {
+          ...ENV,
+          REGISTRY: `http://127.0.0.1:${address.port}`,
+          RETRY_SECONDS: "0",
+        },
       }).then(
         () => "passed",
         () => "failed"
       )
     },
-    npmIs: (state: NpmState) => {
-      npmState = state
+    /** What npm answers, one state per request. The last one repeats. */
+    npmIs: (...states: NpmState[]) => {
+      npmStates = states
     },
     /** The subject of the commit that `production` is at. */
     production: async () => {
