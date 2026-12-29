@@ -11,6 +11,18 @@ pnpm --filter site typecheck
 
 Merging to `main` doesn't always put a change live: see [When the site goes live](../../RELEASING.md#when-the-site-goes-live).
 
+## Hosting
+
+Vercel builds the site from this repo. Every PR from a branch of this repo gets a preview. Production deploys when the Production workflow pushes the `production` branch.
+
+These settings live only on Vercel, in the `kemptlint` project:
+
+- **Production branch:** `production`, under Settings > Environments > Production > Branch Tracking.
+- **Root directory:** `apps/site`, with files outside it included, because the site reads the Canonical rule list from source.
+- **Previews:** only visible when signed in to Vercel.
+
+Node and pnpm follow the repo: `engines.node` in this folder's `package.json`, and `packageManager` in the root one.
+
 ## Copy
 
 Copy lives in Markdown, so it can be reworded without touching a component. Use MDX only where the copy needs a component or a calculated value, such as the count of Conventions.
