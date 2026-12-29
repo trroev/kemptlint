@@ -21,9 +21,32 @@ export type Package = { dir: string; manifest: Manifest }
 
 const NEVER_SEARCHED = new Set([".git", "node_modules"])
 
+const cantRead = (what: string, error: unknown): InitError => {
+  const reason = error instanceof Error ? error.message : String(error)
+  return new InitError(
+    `Can't read ${what}: ${reason}\nFix it, then run init again. Nothing was changed.`,
+    { cause: error }
+  )
+}
+
+const isManifest = (value: unknown): value is Manifest =>
+  typeof value === "object" && value !== null && !Array.isArray(value)
+
 const readManifest = (dir: string): Manifest | undefined => {
   const path = join(dir, "package.json")
-  return existsSync(path) ? JSON.parse(readFileSync(path, "utf8")) : undefined
+  if (!existsSync(path)) {
+    return undefined
+  }
+  try {
+    const text = readFileSync(path, "utf8").replace(/^\uFEFF/, "")
+    const manifest: unknown = JSON.parse(text)
+    if (!isManifest(manifest)) {
+      throw new TypeError("it must be a JSON object.")
+    }
+    return manifest
+  } catch (error) {
+    throw cantRead(path, error)
+  }
 }
 
 const isPatternList = (value: unknown): value is string[] =>
@@ -56,11 +79,7 @@ const pnpmPatterns = (dir: string): string[] => {
     }
     return patterns
   } catch (error) {
-    const reason = error instanceof Error ? error.message : String(error)
-    throw new InitError(
-      `Can't read the packages in ${path}: ${reason}\nFix it, then run init again. Nothing was changed.`,
-      { cause: error }
-    )
+    throw cantRead(`the packages in ${path}`, error)
   }
 }
 
