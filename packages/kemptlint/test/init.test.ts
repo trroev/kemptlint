@@ -384,6 +384,7 @@ describe("init", { concurrency: 4 }, () => {
       ["a pattern that isn't in a list", "packages: packages/*\n", /list/],
       ["a pattern that isn't text", "packages:\n  - 1\n", /list/],
       ["an empty pattern", "packages:\n  -\n", /list/],
+      ["an empty pattern in quotes", "packages:\n  - ''\n", /list/],
     ] as const) {
       test(`stops before writing anything with ${form}`, async () => {
         const { code, output, repo } = await initWith(yaml)
