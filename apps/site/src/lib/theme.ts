@@ -2,7 +2,6 @@ const THEMES = ["auto", "light", "dark"] as const
 
 type Theme = (typeof THEMES)[number]
 
-/** Starlight reads this key before the first paint. For auto, it has to be missing. */
 const KEY = "starlight-theme"
 
 const load = (): Theme => {
@@ -21,9 +20,7 @@ const save = (theme: Theme): void => {
     } else {
       localStorage.setItem(KEY, theme)
     }
-  } catch {
-    // Storage is blocked, so the choice lasts until the next page.
-  }
+  } catch {}
 }
 
 export const startThemeButton = (): void => {
@@ -48,7 +45,6 @@ export const startThemeButton = (): void => {
     show()
   })
   systemLight.addEventListener("change", show)
-  // Back can show a page as it was left, before a choice on another page.
   addEventListener("pageshow", ({ persisted }) => {
     if (persisted) {
       theme = load()

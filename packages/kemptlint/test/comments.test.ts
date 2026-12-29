@@ -30,6 +30,7 @@ describe("the comment ban in this repo", () => {
     [".github/a.yml", "# Line.\n- uses: a/b@c # v1.0.0\n", [1]],
     ["a.css", "/* Line. */\n#id {\n  color: red;\n}\n", [1]],
     ["a.astro", "---\n// Line.\n---\n<a href='https://a.b'>#</a>\n", [2]],
+    ["b.astro", "<p>\n  {/* Hidden. */}\n  <!-- Sent. -->\n</p>\n", [2, 3]],
   ] as const) {
     test(`${filePath}: ${JSON.stringify(source)}`, async () => {
       assert.deepEqual(await linesWithComments(filePath, source), lines)

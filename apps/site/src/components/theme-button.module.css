@@ -10,7 +10,6 @@
   color: inherit;
   cursor: pointer;
 
-  /* The script in the head didn't run, so the button can't work. */
   :root:not([data-toolchain]) & {
     display: none;
   }
@@ -24,7 +23,6 @@
   }
 }
 
-/* An empty circle is light, a full one dark, and half of each is auto. */
 .half,
 .full {
   fill: currentColor;

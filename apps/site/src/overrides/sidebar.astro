@@ -27,8 +27,6 @@ const published = new Set(pages.map(({ id }) => id))
 </div>
 
 <script is:inline>
-  // Runs before the first paint, so that the groups don't jump. Starlight's own
-  // version would close the current page's group again if it was closed before.
   {
     const KEY = "kemptlint-sidebar"
     const groups = [...document.querySelectorAll("[data-nav-group]")]
@@ -37,12 +35,9 @@ const published = new Set(pages.map(({ id }) => id))
       try {
         return JSON.parse(sessionStorage.getItem(KEY)) ?? {}
       } catch {
-        // Storage is blocked, so only the current page's group is open.
         return {}
       }
     }
-    // Leaves the pane where the reader left it. On another page than then, it
-    // also brings the current page's link into view, if its section is open.
     const place = () => {
       const { page, scroll = 0 } = load()
       pane.scrollTop = scroll
@@ -63,19 +58,16 @@ const published = new Set(pages.map(({ id }) => id))
           open.includes(group.dataset.navGroup) ||
           group.querySelector("[aria-current]") !== null
       }
-      // Sections open at once here: while they grow, the pane can't scroll as far.
       pane.dataset.restoring = ""
       place()
       delete pane.dataset.restoring
     }
     restore()
-    // On phones the pane is a closed menu until now, and can't scroll while closed.
     pane.addEventListener("toggle", (event) => {
       if (event.newState === "open") {
         place()
       }
     })
-    // Back can show a page as it was left, before a change on another page.
     addEventListener("pageshow", (event) => {
       if (event.persisted) {
         restore()
@@ -85,7 +77,6 @@ const published = new Set(pages.map(({ id }) => id))
       const open = groups.filter((group) => group.open)
       const names = open.map((group) => group.dataset.navGroup)
       try {
-        // A closed menu has no position of its own, so the last one stays.
         const seen =
           pane.clientHeight > 0
             ? { page: location.pathname, scroll: pane.scrollTop }
@@ -93,7 +84,6 @@ const published = new Set(pages.map(({ id }) => id))
         const state = { ...load(), open: names, ...seen }
         sessionStorage.setItem(KEY, JSON.stringify(state))
       } catch {
-        // As above.
       }
     }
     for (const group of groups) {
@@ -105,11 +95,8 @@ const published = new Set(pages.map(({ id }) => id))
         save()
       }
     })
-    // Those come a moment late, so a quick reader could leave before them. This
-    // alone isn't enough: on Back, the kept page can read the state before it's saved.
     addEventListener("pagehide", () => {
       save()
-      // Otherwise Back can show this page with the menu still over it.
       if (pane.matches(":popover-open")) {
         pane.hidePopover()
       }

@@ -2,7 +2,6 @@ import starlight from "@astrojs/starlight"
 import { defineConfig, fontProviders } from "astro/config"
 
 export default defineConfig({
-  // Latin subsets. Their licences are in `public/fonts`.
   fonts: [
     {
       cssVariable: "--font-display",

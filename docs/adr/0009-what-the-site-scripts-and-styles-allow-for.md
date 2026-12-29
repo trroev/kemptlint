@@ -1,0 +1,56 @@
+# What the site's scripts and styles allow for
+
+The site has to work without JavaScript, on paper, in forced colours, with storage blocked and after Back, and it must never flash or jump while loading. Much of `apps/site/src` looks redundant until you know which of these it is for. The parts of Starlight it relies on are listed in [the site's README](../../apps/site/README.md#starlight).
+
+## Before the first paint
+
+- **Inline scripts restore the reader's choices.** The one in `overrides/head.astro` sets the Toolchain and theme, the switcher's marks the right Toolchain, and the sidebar's opens the right groups. A bundled script runs after the first paint, so each choice would flash.
+- **The sidebar's script replaces Starlight's**, which would close the current page's group again if it was closed before.
+- **`data-restoring` turns the groups' transition off** while the sidebar is restored. While a section grows, the pane can't scroll as far.
+- **A reader can choose a Toolchain before the bundled script runs**, so it looks for a choice already made.
+- **The sidebar has `overflow-anchor: none`.** Until the code font loads, rows with code can have another height, and when it arrives the browser's scroll anchoring would move the pane a few pixels from where the reader left it.
+- **`scrollbar-gutter: stable`** is set because opening search hides the scrollbar, which would move the page.
+
+## Back
+
+Back can show a page exactly as it was left, from the browser's cache, without running its scripts again.
+
+- The theme, Toolchain and sidebar are read from storage again on `pageshow`, because another page may have changed them.
+- The search dialog and the phone menu close on `pagehide`. Otherwise they would still cover the page.
+- The Toolchain inputs have `autocomplete="off"`, so that the browser doesn't restore an older choice.
+- The sidebar is saved on `toggle` and `scrollend`, and again on `pagehide`. The events come a moment late, so a quick reader could leave before them. `pagehide` alone isn't enough, because the page Back returns to can read the state before it's saved.
+
+## The sidebar's position
+
+- The pane stays where the reader left it. On another page than then, it also brings the current page's link into view, if its section is open.
+- On phones the pane is a closed menu. It can't scroll while closed and has no position of its own, so it's placed when it opens, and the last position is kept.
+
+## When something is missing
+
+- **JavaScript:** `data-toolchain` is missing from the root element. Every Toolchain is then shown, each with its name, and the switcher, search and theme button are hidden. The theme follows the system.
+- **Storage:** reading or writing it can throw. Choices then last until the next page, and only the current page's group is open. The empty `catch` blocks are deliberate.
+- **A wide window:** beside the sidebar, less than 64rem leaves too little for the text, so headings move out of the margin. On phones the header has no room for the GitHub link, so it's in the menu, except on a page without a sidebar, which has no menu.
+
+## Paper and forced colours
+
+- Paper is light, whatever the theme. The switcher is hidden, so each panel shows its Toolchain's name.
+- Forced colours show borders that are otherwise transparent, so those are set to `Canvas`.
+- The search field shows focus with the line under the bar, not an outline. Forced colours give that line the same colour with and without focus, so the outline comes back there.
+- Links in the sidebar have their focus outline inside, because the section clips whatever is outside it.
+
+## Search
+
+- Starlight writes Pagefind's index to `/pagefind` when the site is built, so there is none in `astro dev`.
+- **A search with no results is tried again on a new instance.** When part of its index fails to load, Pagefind finds nothing and doesn't say why, and after a new version of the site the results it finds can be gone. A new instance reads everything from the start and fails if the site can't be reached, so only its answer counts. If it finds something, it takes over.
+- A browser remembers a failed import by its address, so each new try gets another one (`?retry=1`).
+- Opening search loads Pagefind early. If that fails, the first search tries again and says so.
+- Excerpts are set as HTML, because Pagefind escapes the page's text and adds only `<mark>`.
+- Screen readers announce only what changes in a region that was already there. So the status line stays on the page while it's empty, and every outcome has a message.
+- The browser's own clear button is hidden, because "Close" is beside it and Escape clears the field too.
+- With Caps Lock on, the shortcut's key is `K`. A held key repeats, and would open and close search over and over, so repeats are ignored, but still stop the browser's own action.
+
+## Layout
+
+- Starlight's styles are in cascade layers, so ours win without `!important`. It puts a margin above every block that follows another, which margin rows reset.
+- A Convention's number, such as 1.7, is its place in the list. It changes when a Convention is added, so nothing links to it.
+- The `starlight-theme` key is Starlight's own. For auto, it has to be missing.

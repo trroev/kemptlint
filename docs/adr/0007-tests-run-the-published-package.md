@@ -23,3 +23,12 @@ Mocked tools would hide the problems kemptlint exists to solve, so tests install
 
 - They build a copy of the site beside the original, so that relative paths and pnpm's links still resolve.
 - The release tests use a scratch git repo that ignores the machine's own git settings, such as signing. Their fake npm server is unreferenced, so a failed test can't hang on it.
+- The browser tests use full Chromium with the back/forward cache on, because readers have it and Back then shows a page as it was left. Playwright turns it off, and its default headless browser doesn't have it. The browser doesn't keep a page that opened another one, which is how a test gets one that is loaded again.
+- A server or browser that has started is closed when a later step fails, because one left open would hang the run.
+- The page behind an open menu can't be used, so choosing a Toolchain after Back proves that the menu has closed.
+- Pagefind tries twice for each search, so a test that breaks its index has to fail both.
+- After a new version of the site, the page asks for the old index until it reads the entry file again. The test stands in for that.
+- A listener added by a test runs after the page's own, so what it reads is what the page has settled on.
+- `scrollend` is stopped in one test, because some browsers don't have that event.
+- Overflow is tested as a phone, because a desktop scrollbar's space would hide a small one.
+- axe's `target-size` is part of WCAG 2.2 AA, but off unless it's asked for.

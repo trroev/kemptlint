@@ -9,12 +9,10 @@
   border: 0;
   border-block-end: 1px solid var(--color-border);
 
-  /* Without the script, every Toolchain is shown instead. */
   :root:not([data-toolchain]) & {
     display: none;
   }
 
-  /* On paper, the panel shows its Toolchain's name instead. */
   @media print {
     display: none;
   }
@@ -42,7 +40,6 @@
     border-color: var(--color-border-strong);
   }
 
-  /* Forced colours would show the transparent borders too. */
   @media (forced-colors: active) {
     border-color: Canvas;
 
@@ -63,7 +60,6 @@
   }
 }
 
-/* Covers its label, so it still takes focus and clicks. */
 .input {
   position: absolute;
   inset: 0;

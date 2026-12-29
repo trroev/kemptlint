@@ -11,14 +11,12 @@ const NO_ANY = "/conventions/no-any/"
 const NO_TS_IGNORE = "/conventions/no-ts-ignore/"
 const NO_DEFAULT_EXPORT = "/conventions/no-default-export/"
 
-// The spec's background colours.
 const LIGHT = "oklch(0.985 0 0)"
 const DARK = "oklch(0.155 0.002 286)"
 
 const site = await serve(async (copy) => {
   await publish(copy, {
     id: "no-ts-ignore",
-    // A word that no real page has.
     text: "Suppressing an error is a quokka.",
     title: "No `@ts-ignore`",
   })
@@ -71,7 +69,6 @@ describe("the theme button", () => {
   })
 })
 
-/** Goes back to a page the browser kept as it was, without loading it again. */
 const goBack = async (page: Page) => {
   await page.goBack({ waitUntil: "commit" })
   await expect(page.locator("html[data-left]")).toBeAttached()
@@ -117,7 +114,6 @@ describe("after going back", () => {
     const { page } = opened
     await page.goto(NO_ANY)
     await summaryIn(page, "Types").click()
-    // Only a page that wasn't loaded again still has this.
     await page.evaluate(() => {
       document.documentElement.dataset.left = ""
     })
@@ -127,7 +123,6 @@ describe("after going back", () => {
     await theme.click()
     await theme.click()
     await summaryIn(page, "Async").click()
-    // Until the section has finished opening.
     await expect
       .poll(() => page.evaluate(() => document.getAnimations().length))
       .toBe(0)
@@ -156,7 +151,6 @@ describe("after going back", () => {
     await page.evaluate(() => {
       document.documentElement.dataset.left = ""
     })
-    // Its section is above the link, and was closed on the first page.
     await page.goto(NO_ANY)
     const top = await link.evaluate(
       (element: HTMLElement) => element.offsetTop - 100
@@ -189,7 +183,6 @@ describe("after going back", () => {
     await expect(page).toHaveURL(NO_TS_IGNORE)
     await goBack(page)
     await expect(summaryIn(page, "Types")).toBeHidden()
-    // The page behind an open menu can't be used.
     await page.getByRole("radio", { name: "ESLint + Prettier" }).click()
   })
 
@@ -213,7 +206,6 @@ describe("after going back", () => {
     await using opened = await site.open()
     const { page } = opened
     await page.goto(NO_ANY)
-    // A page that opened another one isn't kept by the browser.
     await page.evaluate(() => {
       open("about:blank")
     })
@@ -271,7 +263,6 @@ describe("the sidebar", () => {
     await expect(groupIn(page, "Types")).toHaveAttribute("open")
     await expect(groupIn(page, "Async")).not.toHaveAttribute("open")
 
-    // Open one group and close the current one, by keyboard.
     await summaryIn(page, "Async").focus()
     await page.keyboard.press("Enter")
     await summaryIn(page, "Types").focus()
@@ -357,7 +348,6 @@ describe("search", () => {
     const { page } = opened
     await page.goto(NO_ANY)
     await page.getByRole("button", { name: "Search" }).click()
-    // Screen readers announce a change only in a region that was already there.
     await expect(page.getByRole("status")).toBeAttached()
     await page.keyboard.type("quokka")
     await expect(page.getByRole("status")).toHaveText("1 result")
@@ -384,7 +374,6 @@ describe("search", () => {
   test("finds pages when part of the index fails to load at first", async () => {
     await using opened = await site.open()
     const { page } = opened
-    // Pagefind itself tries twice for each search.
     await page.route(/\.pf_index/, (route) => route.abort(), { times: 2 })
     await page.goto(NO_ANY)
     await page.getByRole("button", { name: "Search" }).click()
@@ -399,7 +388,6 @@ describe("search", () => {
   test("finds pages when a new version of the site has replaced the index", async () => {
     await using opened = await site.open()
     const { page } = opened
-    // The page asks for the old index, until it reads the entry file again.
     let entries = 0
     await page.route(/pagefind-entry\.json/, async (route) => {
       entries += 1
@@ -484,7 +472,6 @@ describe("the search shortcut", () => {
     const { page } = opened
     await page.goto(NO_ANY)
     await press(page, { key: "k" })
-    // The browser's own action is stopped each time.
     expect(await press(page, { key: "k", repeat: true })).toBe(true)
     await expect(page.getByRole("dialog", { name: "Search" })).toBeVisible()
   })
@@ -588,7 +575,6 @@ test("the switcher marks the saved Toolchain before the page's scripts load", as
   const { page } = opened
   await page.addInitScript(() => {
     localStorage.setItem("kemptlint-toolchain", "eslint")
-    // The page is parsed, but its deferred scripts haven't run.
     document.addEventListener(
       "readystatechange",
       () => {
@@ -607,7 +593,6 @@ test("a Toolchain chosen before the page's scripts run is shown and saved", asyn
   await using opened = await site.open()
   const { page } = opened
   await page.addInitScript((first) => {
-    // The page is parsed, but its deferred scripts haven't run.
     document.addEventListener(
       "readystatechange",
       () => {
@@ -714,7 +699,6 @@ describe("the sidebar's scroll position", () => {
     await scrollTo(page, 90)
     await menu.click()
     await expect(summaryIn(page, "Types")).toBeHidden()
-    // The page's own listener was added first, so it has run by the end of this.
     await paneOf(page).evaluate((pane) => {
       pane.addEventListener("toggle", () => {
         document.documentElement.dataset.opened = String(pane.scrollTop)
@@ -732,7 +716,6 @@ describe("the sidebar's scroll position", () => {
     const bottom = await link.evaluate(
       (element) => element.getBoundingClientRect().bottom
     )
-    // The last few pixels of the link don't fit.
     await page.setViewportSize({ height: Math.floor(bottom) - 5, width: 1200 })
     await paneOf(page).evaluate((pane) => {
       pane.scrollTop = 0
@@ -747,7 +730,6 @@ describe("the sidebar's scroll position", () => {
     await page.goto(NO_ANY)
     await scrollTo(page, 200)
     await page.reload()
-    // The current page's link is above this.
     expect(await scrollOf(page)).toBe(200)
   })
 
@@ -757,7 +739,6 @@ describe("the sidebar's scroll position", () => {
       viewport: { height: 400, width: 360 },
     })
     const { page } = opened
-    // Some browsers don't have this event at all.
     await page.addInitScript(() => {
       addEventListener(
         "scrollend",
@@ -853,7 +834,6 @@ test("nothing moves when the system asks for less motion", async () => {
   await using opened = await site.open({ reducedMotion: "reduce" })
   const { page } = opened
   await page.goto(NO_ANY)
-  // Slow enough that an animation is still running when it's looked for.
   const devtools = await page.context().newCDPSession(page)
   await devtools.send("Animation.enable")
   await devtools.send("Animation.setPlaybackRate", { playbackRate: 0.01 })
@@ -927,7 +907,6 @@ test("the text is at least as wide on a small tablet as on a phone", async () =>
 })
 
 test("nothing scrolls sideways at 360px wide", async () => {
-  // As a phone, because a desktop scrollbar's space would hide a small overflow.
   await using opened = await site.open({
     isMobile: true,
     viewport: { height: 740, width: 360 },
@@ -941,7 +920,6 @@ test("nothing scrolls sideways at 360px wide", async () => {
 })
 
 const violationsOn = async (page: Page) => {
-  // Part of WCAG 2.2 AA, but off unless it's asked for.
   const axe = new AxeBuilder({ page }).options({
     rules: { "target-size": { enabled: true } },
   })
