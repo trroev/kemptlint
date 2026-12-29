@@ -36,3 +36,4 @@ A release is staged on npm, approved by a person, then tagged, and the site foll
 - `waiting.ts` only ever shrinks: an id is removed in the PR that adds its page, and never added.
 - `prerenderConflictBehavior: "error"` also fails the build when two content files share an id, such as a `.md` and a `.mdx`.
 - Backticks are stripped from page titles and descriptions, because `<title>` and `<meta>` show Markdown as typed.
+- The sidebar has `overflow-anchor: none`. Until the code font loads, rows with code can have another height, and when it arrives the browser's scroll anchoring would move the pane a few pixels from where the reader left it.
