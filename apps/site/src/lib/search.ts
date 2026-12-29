@@ -144,8 +144,17 @@ export const startSearch = (): void => {
     dialog.close()
   })
   addEventListener("keydown", (event) => {
-    if ((event.metaKey || event.ctrlKey) && event.key === "k") {
+    // With Caps Lock on, the key is "K".
+    const pressed =
+      (event.metaKey || event.ctrlKey) &&
+      !event.shiftKey &&
+      event.key.toLowerCase() === "k"
+    if (pressed) {
       event.preventDefault()
+      // A held key repeats, and would open and close it over and over.
+      if (event.repeat) {
+        return
+      }
       if (dialog.open) {
         dialog.close()
       } else {

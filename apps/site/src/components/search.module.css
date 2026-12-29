@@ -69,6 +69,11 @@
   /* The line under the bar shows the focus instead. */
   &:focus-visible {
     outline: none;
+
+    /* Forced colours give that line the same colour with and without focus. */
+    @media (forced-colors: active) {
+      outline: 2px solid Highlight;
+    }
   }
 
   /* "Close" is beside it, and Escape clears it too. */

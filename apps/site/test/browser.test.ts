@@ -437,6 +437,54 @@ describe("search", () => {
   })
 })
 
+describe("the search shortcut", () => {
+  type Press = { key: string; repeat?: boolean; shiftKey?: boolean }
+  const press = (page: Page, init: Press) =>
+    page.evaluate((options) => {
+      const event = new KeyboardEvent("keydown", {
+        bubbles: true,
+        cancelable: true,
+        ctrlKey: true,
+        ...options,
+      })
+      document.body.dispatchEvent(event)
+      return event.defaultPrevented
+    }, init)
+
+  test("opens search once while it's held down", async () => {
+    await using opened = await site.open()
+    const { page } = opened
+    await page.goto(NO_ANY)
+    await press(page, { key: "k" })
+    // The browser's own action is stopped each time.
+    expect(await press(page, { key: "k", repeat: true })).toBe(true)
+    await expect(page.getByRole("dialog", { name: "Search" })).toBeVisible()
+  })
+
+  test("works with Caps Lock on, and leaves Shift to the browser", async () => {
+    await using opened = await site.open()
+    const { page } = opened
+    await page.goto(NO_ANY)
+    const dialog = page.getByRole("dialog", { name: "Search" })
+    expect(await press(page, { key: "K", shiftKey: true })).toBe(false)
+    await expect(dialog).toBeHidden()
+    expect(await press(page, { key: "K" })).toBe(true)
+    await expect(dialog).toBeVisible()
+  })
+})
+
+test("the search box shows that it has focus in forced colours", async () => {
+  await using opened = await site.open({ forcedColors: "active" })
+  const { page } = opened
+  await page.goto(NO_ANY)
+  await page.getByRole("button", { name: "Search" }).click()
+  const box = page.getByRole("searchbox")
+  await expect(box).toBeFocused()
+  await expect(box).toHaveCSS("outline-style", "solid")
+  await page.keyboard.press("Tab")
+  await expect(box).toHaveCSS("outline-style", "none")
+})
+
 describe("without JavaScript", () => {
   test("shows the Rationale and every Toolchain's Rules, and hides the controls", async () => {
     await using opened = await site.open({ javaScriptEnabled: false })
