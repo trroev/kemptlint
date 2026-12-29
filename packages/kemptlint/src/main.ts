@@ -2,7 +2,8 @@ import type { InitFlags } from "./init/init.ts"
 
 import { parseArgs } from "node:util"
 
-import { InitError, init } from "./init/init.ts"
+import { init } from "./init/init.ts"
+import { InitError } from "./init/init-error.ts"
 import { ownPackage } from "./own-package.ts"
 import { TOOLCHAINS } from "./shape.ts"
 

@@ -12,6 +12,7 @@ import { join } from "node:path"
 import { confirm, isCancel, select } from "@clack/prompts"
 
 import { TOOLCHAINS } from "../shape.ts"
+import { InitError } from "./init-error.ts"
 import { appendExtends, editJson } from "./json-file.ts"
 import { packageManagerOf } from "./package-manager.ts"
 import {
@@ -44,9 +45,6 @@ export type InitFlags = {
   yes?: boolean
   "typescript-6"?: boolean
 }
-
-/** A reason to stop that the user can act on, shown without a stack trace. */
-export class InitError extends Error {}
 
 const STANDARDS = "CODING_STANDARDS.md"
 

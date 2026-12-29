@@ -21,7 +21,7 @@
   },
   "packages/kemptlint/src/init/init.ts": {
     "local/no-comments": {
-      "count": 4
+      "count": 3
     }
   },
   "packages/kemptlint/src/init/json-file.ts": {

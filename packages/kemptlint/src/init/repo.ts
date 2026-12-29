@@ -1,6 +1,9 @@
 import { execFileSync } from "node:child_process"
 import { existsSync, globSync, readdirSync, readFileSync } from "node:fs"
 import { dirname, join, relative } from "node:path"
+import { parseDocument } from "yaml"
+
+import { InitError } from "./init-error.ts"
 
 export type Manifest = {
   type?: string
@@ -23,28 +26,42 @@ const readManifest = (dir: string): Manifest | undefined => {
   return existsSync(path) ? JSON.parse(readFileSync(path, "utf8")) : undefined
 }
 
+const isPatternList = (value: unknown): value is string[] =>
+  Array.isArray(value) &&
+  value.every((item) => typeof item === "string" && item !== "")
+
+const parseSettings = (text: string) => {
+  const document = parseDocument(text, { merge: true })
+  const [problem] = [...document.errors, ...document.warnings]
+  if (problem) {
+    throw problem
+  }
+  const settings = document.toJS({ maxAliasCount: -1 }) ?? {}
+  if (typeof settings !== "object" || Array.isArray(settings)) {
+    throw new TypeError("it must be a map of settings, such as `packages`.")
+  }
+  return settings
+}
+
 const pnpmPatterns = (dir: string): string[] => {
   const path = join(dir, "pnpm-workspace.yaml")
   if (!existsSync(path)) {
     return []
   }
-  const unquote = (text: string) =>
-    text
-      .replace(/\s+#.*$/, "")
-      .trim()
-      .replace(/^(['"])(.*)\1$/, "$2")
-  const yaml = readFileSync(path, "utf8")
-  const [, inline] = /^packages:[ \t]*\[([^\]]*)\]/m.exec(yaml) ?? []
-  if (inline !== undefined) {
-    return inline.split(",").map(unquote).filter(Boolean)
+  try {
+    const patterns: unknown =
+      parseSettings(readFileSync(path, "utf8")).packages ?? []
+    if (!isPatternList(patterns)) {
+      throw new TypeError("`packages` must be a list of patterns.")
+    }
+    return patterns
+  } catch (error) {
+    const reason = error instanceof Error ? error.message : String(error)
+    throw new InitError(
+      `Can't read the packages in ${path}: ${reason}\nFix it, then run init again. Nothing was changed.`,
+      { cause: error }
+    )
   }
-  const [, block = ""] =
-    /^packages:[ \t]*(?:#.*)?\r?\n((?:[ \t]*(?:-.*|#.*)?(?:\r?\n|$))*)/m.exec(
-      yaml
-    ) ?? []
-  return [...block.matchAll(/^[ \t]*-[ \t]+(.+)$/gm)].map(([, item = ""]) =>
-    unquote(item)
-  )
 }
 
 const workspacePackages = (root: string): Package[] => {

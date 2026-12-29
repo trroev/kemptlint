@@ -7,6 +7,7 @@
 - It asks before deleting config, and refuses if git has no committed, unmodified copy.
 - A `lint` or `format` script is overwritten only if it runs the replaced tools and nothing else, so nothing is lost. Otherwise it stays, and `init` prints what to add.
 - Config is searched for in what git doesn't ignore, plus each package's own folder. `node_modules` is filtered out again, because git lists it in a repo with no `.gitignore`. Without git, it walks the folders.
+- It stops if `pnpm-workspace.yaml` isn't valid YAML, isn't a map, or has a `packages` that isn't a list of patterns, because carrying on would silently miss packages. The `yaml` package's warnings count as errors, because it only warns about an unquoted `!packages/a`, which pnpm rejects. The package's limit on aliases is off, because it guards against untrusted files and this one is the user's own.
 
 ## Versions
 
@@ -28,3 +29,4 @@
 - `cli.ts` checks the Node version before it loads anything else, so an old Node gets a message and not a crash.
 - `parseArgs` throws a `TypeError` for a bad flag. Only that error is shown as usage help.
 - `own-package.ts` finds the package folder as `..`, which holds from both `src` and `dist`.
+- An `InitError` is a reason to stop that the user can act on, so it's shown without a stack trace.
