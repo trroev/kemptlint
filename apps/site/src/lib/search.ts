@@ -1,4 +1,3 @@
-/** What the site uses of Pagefind's own API: https://pagefind.app/docs/api/ */
 type Found = { excerpt: string; meta: { title: string }; url: string }
 
 type Answer = { results: { data: () => Promise<Found> }[] }
@@ -12,12 +11,10 @@ type Engine = {
 
 type Pagefind = Engine & { createInstance: () => Engine }
 
-/** Starlight writes the index here when the site is built. There's none in `astro dev`. */
 const PAGEFIND = "/pagefind/pagefind.js"
 
 const MOST_RESULTS = 10
 
-/** Said by screen readers too, so there's a message for every outcome. */
 const describe = (total: number, query: string): string => {
   if (total === 0) {
     return `Nothing matches “${query}”`
@@ -45,11 +42,9 @@ export const startSearch = (): void => {
 
   let attempt = 0
   let engine: Promise<Pagefind> | undefined
-  /** Takes over from `engine` when a new version of the site has replaced its index. */
   let renewed: Engine | undefined
   const load = (): Promise<Pagefind> => {
     if (!engine) {
-      // A browser remembers a failed import by its address, so each new try needs another one.
       const retry = attempt === 0 ? "" : `?retry=${attempt}`
       engine = import(/* @vite-ignore */ `${PAGEFIND}${retry}`)
       attempt += 1
@@ -67,7 +62,6 @@ export const startSearch = (): void => {
         if (link && text) {
           link.href = url
           link.textContent = meta.title
-          // Pagefind escapes the page's text, and adds only `<mark>`.
           text.innerHTML = excerpt
         }
         return item
@@ -75,12 +69,6 @@ export const startSearch = (): void => {
     )
   }
 
-  /**
-   * When part of its index fails to load, Pagefind finds nothing and doesn't
-   * say why. After a new version of the site, the results it finds can be gone.
-   * A new instance reads everything from the start, and fails if the site can't
-   * be reached, so only its answer counts then.
-   */
   const searchAgain = async (
     pagefind: Pagefind,
     query: string
@@ -110,7 +98,6 @@ export const startSearch = (): void => {
         answer = await searchAgain(pagefind, query)
         found = await read(answer)
       }
-      // The reader may have typed on in the meantime.
       if (input.value.trim() === query) {
         show(describe(answer.results.length, query), found)
       }
@@ -126,7 +113,6 @@ export const startSearch = (): void => {
   const open = (): void => {
     dialog.showModal()
     input.select()
-    // Gets a head start. If it fails, the first search tries again and says so.
     load().catch(() => {
       engine = undefined
     })
@@ -144,19 +130,16 @@ export const startSearch = (): void => {
       await search(query)
     }
   })
-  // Otherwise Back can show this page with the dialog still over it.
   addEventListener("pagehide", () => {
     dialog.close()
   })
   addEventListener("keydown", (event) => {
-    // With Caps Lock on, the key is "K".
     const pressed =
       (event.metaKey || event.ctrlKey) &&
       !event.shiftKey &&
       event.key.toLowerCase() === "k"
     if (pressed) {
       event.preventDefault()
-      // A held key repeats, and would open and close it over and over.
       if (event.repeat) {
         return
       }

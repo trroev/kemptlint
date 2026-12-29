@@ -19,13 +19,11 @@ const list: RuleList = conventions
 
 type NumberedConvention = {
   id: string
-  /** Its place in the list, such as 1.7. It changes when a Convention is added, so never link to it. */
   number: string
   section: Section
   title: string
 }
 
-/** The Canonical rule list by section, in order. */
 export const sections: {
   conventions: NumberedConvention[]
   name: Section

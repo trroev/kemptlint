@@ -10,7 +10,7 @@
     "build": "pnpm --filter kemptlint build",
     "lint": "pnpm --filter kemptlint exec biome check --error-on-warnings ../.. && pnpm comments",
     "comments": "packages/kemptlint/node_modules/.bin/eslint --config packages/kemptlint/comments.config.js --max-warnings=0 .",
-    "comments:prune": "pnpm comments --prune-suppressions",
+    "comments:prune": "pnpm comments --prune-suppressions && pnpm format",
     "format": "pnpm --filter kemptlint exec biome check --write --linter-enabled=false ../..",
     "test": "pnpm --filter kemptlint test",
     "typecheck": "pnpm --filter kemptlint typecheck",

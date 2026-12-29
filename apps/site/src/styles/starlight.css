@@ -1,8 +1,3 @@
-/*
- * Everything that changes Starlight's own markup or variables. Starlight's
- * styles are in cascade layers, so these win without `!important`.
- * The README lists the class names used here. Check them on every update.
- */
 :root {
   --sl-font: var(--font-text);
   --sl-font-mono: var(--font-code);
@@ -36,11 +31,9 @@
 }
 
 html {
-  /* Opening search hides the scrollbar, which would move the page. */
   scrollbar-gutter: stable;
 }
 
-/* The title, then the page. */
 .content-panel {
   padding-block: 0;
 

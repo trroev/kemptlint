@@ -4,7 +4,6 @@
   gap: 1.25rem;
   block-size: 100%;
 
-  /* Controls do nothing on paper. */
   @media print {
     > :not(.brand) {
       display: none;
@@ -20,10 +19,6 @@
 .link {
   font-size: 0.9375rem;
 
-  /*
-   * On phones there's no room, so it's in the menu: see `src/overrides/sidebar.astro`.
-   * There's no menu on a page without a sidebar.
-   */
   @media (width < 50rem) {
     :root[data-has-sidebar] & {
       display: none;

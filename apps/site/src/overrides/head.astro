@@ -10,8 +10,6 @@ import { Font } from "astro:assets"
 <Font cssVariable="--font-text" preload={[{ style: "normal", weight: 400 }]} />
 <Font cssVariable="--font-code" />
 <script is:inline define:vars={{ TOOLCHAINS }}>
-  // Before the first paint, so that a remembered choice doesn't flash. Without
-  // JavaScript `data-toolchain` is missing, and the styles show every Toolchain.
   const root = document.documentElement
   root.dataset.toolchain = TOOLCHAINS[0]
   try {
@@ -21,6 +19,5 @@ import { Font } from "astro:assets"
     }
     root.dataset.themeChoice = localStorage.getItem("starlight-theme") || "auto"
   } catch {
-    // Storage is blocked. The defaults stay.
   }
 </script>

@@ -15,7 +15,6 @@
   }
 }
 
-/* Search needs the script. */
 :root:not([data-toolchain]) .open {
   display: none;
 }
@@ -66,23 +65,19 @@
     opacity: 1;
   }
 
-  /* The line under the bar shows the focus instead. */
   &:focus-visible {
     outline: none;
 
-    /* Forced colours give that line the same colour with and without focus. */
     @media (forced-colors: active) {
       outline: 2px solid Highlight;
     }
   }
 
-  /* "Close" is beside it, and Escape clears it too. */
   &::-webkit-search-cancel-button {
     display: none;
   }
 }
 
-/* Stays on the page while it's empty: screen readers announce only what changes in it. */
 .status {
   color: var(--color-text-quiet);
   font-size: 0.9375rem;

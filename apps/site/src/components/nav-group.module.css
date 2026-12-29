@@ -14,7 +14,6 @@
         content-visibility 0.22s allow-discrete;
     }
 
-    /* See `src/overrides/sidebar.astro`. */
     [data-restoring] &::details-content {
       transition: none;
     }
@@ -80,7 +79,6 @@
   overflow-wrap: anywhere;
 }
 
-/* Forced colours would show the transparent borders too. */
 @media (forced-colors: active) {
   .item {
     border-color: Canvas;
@@ -96,7 +94,6 @@ a.item {
     text-underline-offset: 0.25em;
   }
 
-  /* Inside the link, because the section clips whatever is outside it. */
   &:focus-visible {
     outline-offset: -2px;
   }

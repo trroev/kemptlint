@@ -19,7 +19,7 @@ A release is staged on npm, approved by a person, then tagged, and the site foll
 
 ## Site (`site.yml`, `production.yml`, `move-production.sh`)
 
-- **The site's checks are separate from `ci.yml`**, which the release workflow runs, so a problem with the site can't stop a release. They use a newer Node, because Astro needs one.
+- **The site's checks are separate from `ci.yml`**, which the release workflow runs, so a problem with the site can't stop a release. They use a newer Node, because Astro needs one. Chromium is installed with Playwright's command, because its own action isn't on the repo's list of allowed ones.
 - **Moving `production` is separate from tagging**, so a problem there can't fail a release. It runs however the tag workflow ended, because the script asks npm itself. A queued run can be dropped, because the newer one looks at the same things.
 - **An npm answer without the newest tag is retried.** npm's CDN can serve one up to 5 minutes old, and a version is only tagged once npm has it.
 - **Only changesets that name `kemptlint` count as pending.** One for a private package is never used up, so it would hold the site back for good.
@@ -36,4 +36,3 @@ A release is staged on npm, approved by a person, then tagged, and the site foll
 - `waiting.ts` only ever shrinks: an id is removed in the PR that adds its page, and never added.
 - `prerenderConflictBehavior: "error"` also fails the build when two content files share an id, such as a `.md` and a `.mdx`.
 - Backticks are stripped from page titles and descriptions, because `<title>` and `<meta>` show Markdown as typed.
-- The sidebar has `overflow-anchor: none`. Until the code font loads, rows with code can have another height, and when it arrives the browser's scroll anchoring would move the pane a few pixels from where the reader left it.

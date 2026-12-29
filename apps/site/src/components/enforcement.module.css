@@ -13,7 +13,6 @@
   }
 }
 
-/* The switcher already names the Toolchain. It isn't there on paper or without the script. */
 .name {
   font: 700 1rem / 1.65 var(--font-text);
 

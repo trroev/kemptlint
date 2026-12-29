@@ -10,7 +10,6 @@ import hidden from "./visually-hidden.module.css"
   {
     TOOLCHAINS.map((toolchain, index) => (
       <label class={styles.option}>
-        {/* `autocomplete` stops the browser restoring an older choice on Back. */}
         <input
           autocomplete="off"
           checked={index === 0}
@@ -27,7 +26,6 @@ import hidden from "./visually-hidden.module.css"
 </fieldset>
 
 <script is:inline>
-  // Runs before the first paint, so that the switcher never marks another Toolchain.
   {
     const { toolchain } = document.documentElement.dataset
     const switcher = document.currentScript.previousElementSibling

@@ -65,7 +65,7 @@ export default defineConfig([
   },
   {
     files: ["**/*.{css,astro,grit}"],
-    languageOptions: { parser: wholeLineComments(/^\s*(\/\/|\/\*)/) },
+    languageOptions: { parser: wholeLineComments(/^\s*(\/\/|\{?\/\*|<!--)/) },
   },
   {
     files: ["**/*.{sh,yml,yaml}"],

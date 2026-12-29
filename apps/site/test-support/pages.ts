@@ -1,7 +1,6 @@
 import { readFile, writeFile } from "node:fs/promises"
 import { join } from "node:path"
 
-/** Publishes a page for a Convention that's still waiting for one. */
 export const publish = async (
   site: string,
   {

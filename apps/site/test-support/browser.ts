@@ -9,15 +9,12 @@ import { build } from "./build.ts"
 type Opened = AsyncDisposable & { page: Page }
 
 type Served = AsyncDisposable & {
-  /** A page in a browser context of its own, so nothing is remembered from another test. */
   open: (options?: BrowserContextOptions) => Promise<Opened>
 }
 
-/** Serves a production build to a browser. `change` edits the site first. */
 export const serve = async (
   change?: (site: string) => Promise<void>
 ): Promise<Served> => {
-  // Closes whatever has started when a later step fails. A server left open would hang the run.
   await using started = new AsyncDisposableStack()
   const site = started.use(await build(change))
   if (site.failure !== undefined) {
@@ -30,8 +27,6 @@ export const serve = async (
   })
   started.defer(() => server.stop())
   const browser = await chromium.launch({
-    // Readers have the back/forward cache: Back shows the page as they left it.
-    // Playwright turns it off, and its default headless browser doesn't have it.
     channel: "chromium",
     ignoreDefaultArgs: ["--disable-back-forward-cache"],
   })
