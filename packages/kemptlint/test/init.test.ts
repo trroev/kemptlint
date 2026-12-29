@@ -349,6 +349,7 @@ describe("init", { concurrency: 4 }, () => {
       "an alias": "all: &all\n  - packages/*\npackages: *all\n",
       "a merge key": "all: &all\n  packages:\n    - packages/*\n<<: *all\n",
       "a quoted key": '"packages":\n  - packages/*\n',
+      "an alias used 100 times": `packages:\n  - packages/*\nall:\n  - &all 1.0.0\n${"  - *all\n".repeat(100)}`,
     })) {
       test(`finds the packages with ${form}`, async () => {
         const { code, output, repo } = await initWith(yaml)

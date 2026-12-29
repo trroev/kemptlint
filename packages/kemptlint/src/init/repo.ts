@@ -36,7 +36,7 @@ const parseSettings = (text: string) => {
   if (problem) {
     throw problem
   }
-  const settings = document.toJS() ?? {}
+  const settings = document.toJS({ maxAliasCount: -1 }) ?? {}
   if (typeof settings !== "object" || Array.isArray(settings)) {
     throw new TypeError("it must be a map of settings, such as `packages`.")
   }
