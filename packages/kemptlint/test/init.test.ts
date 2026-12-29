@@ -397,6 +397,70 @@ describe("init", { concurrency: 4 }, () => {
     }
   })
 
+  describe("package.json", () => {
+    const BYTE_ORDER_MARK = "\uFEFF"
+    const initWith = async (files: Files) => {
+      const repo = new Repo(
+        {
+          "package.json": manifest({ workspaces: ["packages/*"] }),
+          "packages/e2e/package.json": { name: "e2e" },
+          ...files,
+        },
+        { isInstalled: false }
+      )
+      return { repo, ...(await repo.init(...BIOME, "--no-install")) }
+    }
+
+    for (const [place, path, named] of [
+      ["the root", "package.json", /repo-\d+\/package\.json: /],
+      [
+        "a workspace package",
+        "packages/e2e/package.json",
+        /repo-\d+\/packages\/e2e\/package\.json: /,
+      ],
+    ] as const) {
+      for (const [form, text, reason] of [
+        ["a trailing comma", '{ "name": "e2e", }\n', /JSON at position/],
+        ["nothing in it", "", /end of JSON/],
+        ["a list", "[]\n", /must be a JSON object/],
+        ["null", "null\n", /must be a JSON object/],
+      ] as const) {
+        test(`stops before writing anything with ${form} in ${place}`, async () => {
+          const { code, output, repo } = await initWith({ [path]: text })
+          assert.equal(code, 1)
+          assert.match(output, named)
+          assert.match(output, reason)
+          assert.doesNotMatch(output, /^\s+at /m)
+          assert.deepEqual(repo.changed(), [])
+        })
+      }
+    }
+
+    test("is read with a byte order mark in the root, which stays when it's edited", async () => {
+      const { code, output, repo } = await initWith({
+        "package.json": `${BYTE_ORDER_MARK}${JSON.stringify(manifest())}\n`,
+      })
+      assert.equal(code, 0, output)
+      const [mark, ...rest] = repo.read("package.json")
+      assert.equal(mark, BYTE_ORDER_MARK)
+      assert.deepEqual(
+        JSON.parse(rest.join("")),
+        manifest({ scripts: SCRIPTS })
+      )
+    })
+
+    test("is read with a byte order mark in a workspace package", async () => {
+      const e2e = { devDependencies: { "@playwright/test": "^1.50.0" } }
+      const { code, output, repo } = await initWith({
+        "packages/e2e/package.json": `${BYTE_ORDER_MARK}${JSON.stringify(e2e)}\n`,
+      })
+      assert.equal(code, 0, output)
+      assert.deepEqual(repo.json("biome.json").linter?.domains, {
+        playwright: "recommended",
+      })
+    })
+  })
+
   describe("replacing an existing setup", () => {
     const existing = {
       "package.json": manifest({
