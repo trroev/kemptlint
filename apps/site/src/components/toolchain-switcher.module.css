@@ -13,6 +13,11 @@
   :root:not([data-toolchain]) & {
     display: none;
   }
+
+  /* On paper, the panel shows its Toolchain's name instead. */
+  @media print {
+    display: none;
+  }
 }
 
 .option {

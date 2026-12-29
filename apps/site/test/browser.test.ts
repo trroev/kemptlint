@@ -402,6 +402,32 @@ test("prints in light colours, whatever the theme", async () => {
   await expect(page.locator("body")).toHaveCSS("background-color", LIGHT)
 })
 
+test("prints the chosen Toolchain's name, and no controls", async () => {
+  await using opened = await site.open()
+  const { page } = opened
+  await page.goto(NO_ANY)
+  const name = page.getByRole("heading", { name: "Biome" })
+  const controls = [
+    page.getByRole("button", { name: "Search" }),
+    page.getByRole("link", { name: "GitHub" }),
+    page.getByRole("button", { name: "Theme" }),
+    page.getByRole("radio", { name: "Biome" }),
+  ]
+  await expect(name).toBeHidden()
+  for (const control of controls) {
+    await expect(control).toBeVisible()
+  }
+
+  await page.emulateMedia({ media: "print" })
+  await expect(page.getByRole("link", { name: "kemptlint" })).toBeVisible()
+  await expect(name).toBeVisible()
+  await expect(ruleOn(page, "suspicious/noExplicitAny")).toBeVisible()
+  await expect(ruleOn(page, "@typescript-eslint/no-explicit-any")).toBeHidden()
+  for (const control of controls) {
+    await expect(control).toBeHidden()
+  }
+})
+
 test("the chosen Toolchain and the current page stand out in forced colours", async () => {
   await using opened = await site.open({ forcedColors: "active" })
   const { page } = opened
