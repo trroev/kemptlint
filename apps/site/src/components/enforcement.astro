@@ -1,34 +1,29 @@
 ---
 import { enforcement } from "../lib/conventions.ts"
 import styles from "./enforcement.module.css"
+import ToolchainSwitcher from "./toolchain-switcher.astro"
 
 type Props = { id: string }
 
 const { id } = Astro.props
 ---
 
-<h2>Rules</h2>
-<table class={styles.table}>
-  <thead>
-    <tr>
-      <th scope="col">Toolchain</th>
-      <th scope="col">Rule</th>
-    </tr>
-  </thead>
-  <tbody>
-    {
-      enforcement(id).map(({ rules, toolchain }) => (
-        <tr>
-          <th scope="row">{toolchain}</th>
-          <td>
-            {rules.map((rule) => (
-              <div>
-                <code>{rule}</code>
-              </div>
-            ))}
-          </td>
-        </tr>
-      ))
-    }
-  </tbody>
-</table>
+<div class="not-content">
+  <ToolchainSwitcher />
+  {
+    enforcement(id).map(({ name, rules, toolchain }) => (
+      <div class={styles.panel} data-toolchain-panel={toolchain}>
+        <h3 class={styles.name}>{name}</h3>
+        <p>
+          <strong>Covered</strong> by{" "}
+          {rules.map((rule, index) => (
+            <Fragment>
+              {index > 0 && ", "}
+              <code>{rule}</code>
+            </Fragment>
+          ))}
+        </p>
+      </div>
+    ))
+  }
+</div>

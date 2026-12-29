@@ -1,0 +1,72 @@
+/*
+ * Everything that changes Starlight's own markup or variables. Starlight's
+ * styles are in cascade layers, so these win without `!important`.
+ * The README lists the class names used here. Check them on every update.
+ */
+:root {
+  --sl-font: var(--font-text);
+  --sl-font-mono: var(--font-code);
+
+  --sl-color-white: var(--color-text);
+  --sl-color-gray-1: var(--color-text);
+  --sl-color-gray-2: var(--color-text);
+  --sl-color-gray-3: var(--color-text-quiet);
+  --sl-color-gray-4: var(--color-text-quiet);
+  --sl-color-gray-5: var(--color-border);
+  --sl-color-gray-6: var(--color-border);
+  --sl-color-gray-7: var(--color-background);
+  --sl-color-black: var(--color-background);
+  --sl-color-accent: var(--color-text);
+  --sl-color-accent-high: var(--color-text);
+  --sl-color-accent-low: var(--color-border);
+  --sl-color-text-accent: var(--color-text);
+  --sl-color-text-invert: var(--color-background);
+  --sl-color-bg-nav: var(--color-background);
+  --sl-color-bg-sidebar: var(--color-background);
+  --sl-color-bg-inline-code: transparent;
+  --sl-color-hairline: transparent;
+  --sl-color-hairline-shade: transparent;
+
+  --sl-nav-height: 4rem;
+  --sl-nav-pad-x: var(--page-padding);
+  --sl-content-pad-x: var(--page-padding);
+  --sl-content-width: 62rem;
+  --sl-sidebar-pad-x: var(--page-padding);
+  --sl-sidebar-width: 20rem;
+}
+
+html {
+  /* Opening search hides the scrollbar, which would move the page. */
+  scrollbar-gutter: stable;
+}
+
+/* The title, then the page. */
+.content-panel {
+  padding-block: 0;
+
+  &:first-of-type {
+    padding-block-start: 3rem;
+  }
+}
+
+.sl-markdown-content code:not(:where(.not-content *)) {
+  padding: 0;
+  font-size: 0.875em;
+}
+
+.sl-menu-button {
+  background: none;
+  box-shadow: none;
+  color: var(--color-text);
+}
+
+.page > .header {
+  border-block-end-color: var(--color-border);
+  background: color-mix(in oklch, var(--color-background) 82%, transparent);
+  backdrop-filter: blur(14px) saturate(1.4);
+
+  @media (prefers-reduced-transparency: reduce) {
+    background: var(--color-background);
+    backdrop-filter: none;
+  }
+}

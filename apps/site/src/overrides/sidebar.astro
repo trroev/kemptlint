@@ -1,0 +1,118 @@
+---
+import NavGroup from "../components/nav-group.astro"
+import { sections } from "../lib/conventions.ts"
+import { REPOSITORY } from "../lib/links.ts"
+import styles from "./sidebar.module.css"
+import { getCollection } from "astro:content"
+
+const { id: route } = Astro.locals.starlightRoute
+const pages = await getCollection("conventions")
+const published = new Set(pages.map(({ id }) => id))
+---
+
+<div>
+  {
+    sections.map(({ conventions, name }) => (
+      <NavGroup
+        items={conventions.map(({ id, title }) => ({
+          current: route === `conventions/${id}`,
+          href: published.has(id) ? `/conventions/${id}/` : undefined,
+          title,
+        }))}
+        name={name}
+      />
+    ))
+  }
+  <a class={styles.repository} href={REPOSITORY}>GitHub</a>
+</div>
+
+<script is:inline>
+  // Runs before the first paint, so that the groups don't jump. Starlight's own
+  // version would close the current page's group again if it was closed before.
+  {
+    const KEY = "kemptlint-sidebar"
+    const groups = [...document.querySelectorAll("[data-nav-group]")]
+    const pane = document.getElementById("starlight__sidebar")
+    const load = () => {
+      try {
+        return JSON.parse(sessionStorage.getItem(KEY)) ?? {}
+      } catch {
+        // Storage is blocked, so only the current page's group is open.
+        return {}
+      }
+    }
+    // Leaves the pane where the reader left it. On another page than then, it
+    // also brings the current page's link into view, if its section is open.
+    const place = () => {
+      const { page, scroll = 0 } = load()
+      pane.scrollTop = scroll
+      const current = pane.querySelector("[aria-current]")
+      if (page !== location.pathname && current?.closest("details").open) {
+        const top = current.offsetTop
+        const bottom = top + current.offsetHeight
+        const { clientHeight, scrollTop } = pane
+        if (top < scrollTop || bottom > scrollTop + clientHeight) {
+          pane.scrollTop = top - clientHeight / 2
+        }
+      }
+    }
+    const restore = () => {
+      const { open = [] } = load()
+      for (const group of groups) {
+        group.open =
+          open.includes(group.dataset.navGroup) ||
+          group.querySelector("[aria-current]") !== null
+      }
+      // Sections open at once here: while they grow, the pane can't scroll as far.
+      pane.dataset.restoring = ""
+      place()
+      delete pane.dataset.restoring
+    }
+    restore()
+    // On phones the pane is a closed menu until now, and can't scroll while closed.
+    pane.addEventListener("toggle", (event) => {
+      if (event.newState === "open") {
+        place()
+      }
+    })
+    // Back can show a page as it was left, before a change on another page.
+    addEventListener("pageshow", (event) => {
+      if (event.persisted) {
+        restore()
+      }
+    })
+    const save = () => {
+      const open = groups.filter((group) => group.open)
+      const names = open.map((group) => group.dataset.navGroup)
+      try {
+        // A closed menu has no position of its own, so the last one stays.
+        const seen =
+          pane.clientHeight > 0
+            ? { page: location.pathname, scroll: pane.scrollTop }
+            : {}
+        const state = { ...load(), open: names, ...seen }
+        sessionStorage.setItem(KEY, JSON.stringify(state))
+      } catch {
+        // As above.
+      }
+    }
+    for (const group of groups) {
+      group.addEventListener("toggle", save)
+    }
+    pane.addEventListener("scrollend", save)
+    pane.addEventListener("beforetoggle", (event) => {
+      if (event.newState === "closed") {
+        save()
+      }
+    })
+    // Those come a moment late, so a quick reader could leave before them. This
+    // alone isn't enough: on Back, the kept page can read the state before it's saved.
+    addEventListener("pagehide", () => {
+      save()
+      // Otherwise Back can show this page with the menu still over it.
+      if (pane.matches(":popover-open")) {
+        pane.hidePopover()
+      }
+    })
+  }
+</script>

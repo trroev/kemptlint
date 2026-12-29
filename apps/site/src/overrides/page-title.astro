@@ -1,0 +1,21 @@
+---
+import Default from "@astrojs/starlight/components/PageTitle.astro"
+
+import ConventionTitle from "../components/convention-title.astro"
+import { findConvention } from "../lib/conventions.ts"
+
+const [folder, id = ""] = Astro.locals.starlightRoute.id.split("/")
+const convention = folder === "conventions" ? findConvention(id) : undefined
+---
+
+{
+  convention ? (
+    <ConventionTitle
+      number={convention.number}
+      section={convention.section}
+      title={convention.title}
+    />
+  ) : (
+    <Default />
+  )
+}

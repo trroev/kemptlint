@@ -1,0 +1,44 @@
+---
+import InlineCode from "./inline-code.astro"
+import styles from "./nav-group.module.css"
+
+type Props = {
+  /** An item without `href` has no page yet. */
+  items: { current: boolean; href: string | undefined; title: string }[]
+  name: string
+}
+
+const { items, name } = Astro.props
+---
+
+<details
+  class={styles.group}
+  data-nav-group={name}
+  open={items.some(({ current }) => current)}
+>
+  <summary class={styles.summary}>
+    {name}
+    <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 4l4 4-4 4"></path></svg>
+  </summary>
+  <ul class={styles.list}>
+    {
+      items.map(({ current, href, title }) => (
+        <li>
+          {href === undefined ? (
+            <span class={styles.item}>
+              <InlineCode text={title} />
+            </span>
+          ) : (
+            <a
+              aria-current={current ? "page" : undefined}
+              class={styles.item}
+              href={href}
+            >
+              <InlineCode text={title} />
+            </a>
+          )}
+        </li>
+      ))
+    }
+  </ul>
+</details>

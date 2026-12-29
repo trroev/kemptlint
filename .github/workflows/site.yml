@@ -32,4 +32,6 @@ jobs:
           require-lockfile: true
       - run: pnpm --filter site typecheck
       - run: pnpm --filter site build
+      # Playwright's own action isn't on the repo's list of allowed ones.
+      - run: pnpm --filter site exec playwright install --with-deps chromium
       - run: pnpm --filter site test

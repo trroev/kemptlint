@@ -1,0 +1,5 @@
+.rationale {
+  max-inline-size: 34em;
+  font-size: clamp(1.0625rem, 1.3vw, 1.1875rem);
+  line-height: 1.5;
+}

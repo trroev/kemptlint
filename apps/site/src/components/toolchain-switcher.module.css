@@ -1,0 +1,73 @@
+.switcher {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  inline-size: fit-content;
+  max-inline-size: 100%;
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-block-end: 1px solid var(--color-border);
+
+  /* Without the script, every Toolchain is shown instead. */
+  :root:not([data-toolchain]) & {
+    display: none;
+  }
+
+  /* On paper, the panel shows its Toolchain's name instead. */
+  @media print {
+    display: none;
+  }
+}
+
+.option {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-block-size: 2.75rem;
+  margin-block-end: -1px;
+  padding-inline: 0.75rem;
+  border-block-end: 2px solid transparent;
+  color: var(--color-text-quiet);
+  line-height: 1.3;
+  text-align: center;
+  cursor: pointer;
+
+  &:hover,
+  &:has(:checked) {
+    color: var(--color-text);
+  }
+
+  &:has(:checked) {
+    border-color: var(--color-border-strong);
+  }
+
+  /* Forced colours would show the transparent borders too. */
+  @media (forced-colors: active) {
+    border-color: Canvas;
+
+    &:has(:checked) {
+      border-color: Highlight;
+    }
+  }
+
+  &:has(:focus-visible) {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    transition:
+      color 0.15s,
+      border-color 0.15s;
+  }
+}
+
+/* Covers its label, so it still takes focus and clicks. */
+.input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}

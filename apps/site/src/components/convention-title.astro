@@ -1,0 +1,16 @@
+---
+import styles from "./convention-title.module.css"
+import InlineCode from "./inline-code.astro"
+
+type Props = { number: string; section: string; title: string }
+
+const { number, section, title } = Astro.props
+---
+
+<div class={styles.title}>
+  <p class={styles.place} data-pagefind-ignore>
+    <span class={styles.number}>{number}</span>{" "}
+    {section}
+  </p>
+  <h1 class={styles.heading} id="_top"><InlineCode text={title} /></h1>
+</div>
