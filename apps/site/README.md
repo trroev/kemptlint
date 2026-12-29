@@ -13,13 +13,12 @@ Merging to `main` doesn't always put a change live: see [When the site goes live
 
 ## Hosting
 
-Vercel builds the site from this repo. A PR that touches it gets a preview. Production deploys when the Production workflow pushes the `production` branch.
+Vercel builds the site from this repo. Every PR from a branch of this repo gets a preview. Production deploys when the Production workflow pushes the `production` branch.
 
 These settings live only on Vercel, in the `kemptlint` project:
 
 - **Production branch:** `production`, under Settings > Environments > Production > Branch Tracking.
 - **Root directory:** `apps/site`, with files outside it included, because the site reads the Canonical rule list from source.
-- **Skipped deployments:** on, so Vercel can skip a commit that doesn't change the site or the workspace packages it depends on.
 - **Previews:** only visible when signed in to Vercel.
 
 Node and pnpm follow the repo: `engines.node` in this folder's `package.json`, and `packageManager` in the root one.
