@@ -1340,7 +1340,7 @@ describe("the landing page", () => {
     await expect(page.getByRole("main").getByRole("status").first()).toHaveText(
       "Couldn't copy"
     )
-    await expect(icon).toHaveAttribute("d", before ?? "")
+    expect(await icon.getAttribute("d")).toBe(before)
   })
 
   test("loads only what it uses", async () => {
