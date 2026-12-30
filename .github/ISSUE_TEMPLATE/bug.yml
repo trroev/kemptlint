@@ -14,10 +14,10 @@ body:
     attributes:
       label: Toolchain
       options:
+        - More than one, or not sure
         - Biome
         - oxlint + oxfmt
         - ESLint + Prettier
-        - More than one, or not sure
     validations:
       required: true
   - type: textarea
