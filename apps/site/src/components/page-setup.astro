@@ -1,0 +1,20 @@
+---
+import { TOOLCHAINS } from "../../../../packages/kemptlint/src/shape.ts"
+import { Font } from "astro:assets"
+---
+
+<Font cssVariable="--font-display" preload />
+<Font cssVariable="--font-text" preload={[{ style: "normal", weight: 400 }]} />
+<Font cssVariable="--font-code" />
+<script is:inline define:vars={{ TOOLCHAINS }}>
+  const root = document.documentElement
+  root.dataset.toolchain = TOOLCHAINS[0]
+  try {
+    const toolchain = localStorage.getItem("kemptlint-toolchain")
+    if (TOOLCHAINS.includes(toolchain)) {
+      root.dataset.toolchain = toolchain
+    }
+    root.dataset.themeChoice = localStorage.getItem("starlight-theme") || "auto"
+  } catch {
+  }
+</script>

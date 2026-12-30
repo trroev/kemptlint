@@ -7,9 +7,10 @@ import InlineCode from "./inline-code.astro"
 import ToolOutput from "./tool-output.astro"
 import ToolchainSwitcher from "./toolchain-switcher.astro"
 
-type Props = { enforcement: Enforcement[]; outputs: Outputs }
+type Props = { enforcement: Enforcement[]; level: 3 | 4; outputs: Outputs }
 
-const { enforcement, outputs } = Astro.props
+const { enforcement, level, outputs } = Astro.props
+const Name = `h${level}` as const
 ---
 
 <div class="not-content">
@@ -19,7 +20,7 @@ const { enforcement, outputs } = Astro.props
       const output = outputs[toolchain]
       return (
         <div class={styles.panel} data-toolchain-panel={toolchain}>
-          <h3 class={styles.name}>{name}</h3>
+          <Name class={styles.name}>{name}</Name>
           {"gap" in entry ? (
             <Fragment>
               <p>

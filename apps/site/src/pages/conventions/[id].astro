@@ -1,30 +1,15 @@
 ---
 import StarlightPage from "@astrojs/starlight/components/StarlightPage.astro"
 
-import Enforcement from "../../components/enforcement.astro"
-import Examples from "../../components/examples.astro"
-import MarginRow from "../../components/margin-row.astro"
-import { checkPages, enforcement } from "../../lib/conventions.ts"
-import { testExamples } from "../../lib/examples.ts"
-import { WAITING } from "../../lib/waiting.ts"
-import styles from "./convention.module.css"
-import { getCollection, render } from "astro:content"
+import ConventionBody from "../../components/convention-body.astro"
+import { conventionPages } from "../../lib/pages.ts"
 
 export const getStaticPaths = async () => {
-  const pages = await getCollection("conventions")
-  checkPages(pages, WAITING)
-  const tested = await testExamples(pages)
-  return pages.map((entry) => ({
-    params: { id: entry.id },
-    props: { entry, examples: tested.get(entry.id) },
-  }))
+  const { pages } = await conventionPages()
+  return pages.map((entry) => ({ params: { id: entry.id }, props: { entry } }))
 }
 
-const { entry: page, examples } = Astro.props
-if (!examples) {
-  throw new Error(`${page.id}: its examples weren't tested`)
-}
-const { Content } = await render(page)
+const { entry: page } = Astro.props
 
 const plain = (text: string) => text.replaceAll("`", "")
 ---
@@ -36,15 +21,5 @@ const plain = (text: string) => text.replaceAll("`", "")
     title: plain(page.data.title),
   }}
 >
-  <MarginRow><div class={styles.rationale}><Content /></div></MarginRow>
-  {
-    page.data.invisible ? null : (
-      <MarginRow heading="Examples">
-        <Examples right={examples.right} wrong={examples.wrong} />
-      </MarginRow>
-    )
-  }
-  <MarginRow heading="Enforcement">
-    <Enforcement enforcement={enforcement(page.id)} outputs={examples.outputs} />
-  </MarginRow>
+  <ConventionBody id={page.id} level={2} />
 </StarlightPage>

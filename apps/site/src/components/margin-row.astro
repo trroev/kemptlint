@@ -1,14 +1,15 @@
 ---
 import styles from "./margin-row.module.css"
 
-type Props = { heading?: string }
+type Props = { heading?: string; level: 2 | 3 }
 
-const { heading } = Astro.props
+const { heading, level } = Astro.props
+const Heading = `h${level}` as const
 ---
 
 <div class={styles.row}>
   <div class="not-content">
-    {heading && <h2 class={styles.heading}>{heading}</h2>}
+    {heading && <Heading class={styles.heading}>{heading}</Heading>}
   </div>
   <div><slot /></div>
 </div>
