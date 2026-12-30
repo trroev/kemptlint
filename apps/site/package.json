@@ -10,7 +10,7 @@
     "build": "pnpm --filter kemptlint build && astro build",
     "preview": "astro preview",
     "test": "pnpm --filter kemptlint build && node --test",
-    "typecheck": "astro check"
+    "typecheck": "astro check && tsc6 -p src/examples"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",

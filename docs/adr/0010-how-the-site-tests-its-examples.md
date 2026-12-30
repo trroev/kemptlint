@@ -8,6 +8,10 @@ Every build of the site runs the real tools on each page's wrong and right examp
 - **A right example must pass every Toolchain, also one with a Gap**, because a reader of any Toolchain may copy it.
 - **The page names its mistake.** The tools' own positions don't work: Biome marks a whole `enum`, ESLint gives a start point, and formatters give nothing.
 
+- **Conventions that share a Rule aren't told apart.** Every formatting Convention claims just `format`, and three share ESLint's `no-restricted-syntax`. The package's tests already do this for the Fixtures, so it only matters for a page with its own wrong example. Check there that the output is about the right mistake.
+- **A tool has to exit with 1 when its output is recorded**, which is how all five say they found a problem. Otherwise a crash would be published as output.
+- **Right examples have their own `tsconfig.json`**, because the site itself has no React. It takes the types from the Fixtures' packages.
+
 ## The same output in every build
 
 - **The tools get a clean environment.** oxlint prints one line per problem when an agent runs it, and `::error` lines on GitHub Actions.

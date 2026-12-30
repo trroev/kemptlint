@@ -248,11 +248,12 @@ export const scratchRepo = async (
         env,
         stdio: ["ignore", log.fd, log.fd],
       })
-      await once(running, "close")
-      return {
-        command: [tool, ...args].join(" "),
-        text: tidy(await readFile(path, "utf8"), repo),
+      const [code]: unknown[] = await once(running, "close")
+      const text = tidy(await readFile(path, "utf8"), repo)
+      if (code !== 1) {
+        throw new Error(`${tool} didn't report a problem in ${file}:\n${text}`)
       }
+      return { command: [tool, ...args].join(" "), text }
     },
   }
 }
