@@ -36,7 +36,8 @@ export type ScratchRepo = AsyncDisposable & {
 }
 
 const CONFIGS = {
-  "biome.json": '{ "extends": ["kemptlint/biome"] }\n',
+  "biome.json":
+    '{ "extends": ["kemptlint/biome"], "linter": { "domains": { "next": "none" } } }\n',
   "eslint.config.js":
     'import kemptlint from "kemptlint/eslint"\n\nexport default [...kemptlint]\n',
   "oxfmt.config.ts": 'export { default } from "kemptlint/oxfmt"\n',
@@ -50,9 +51,9 @@ const CONFIGS = {
       jsx: "react-jsx",
       module: "preserve",
       noEmit: true,
-      strict: true,
       types: ["node"],
     },
+    extends: "kemptlint/tsconfig",
     include: ["src"],
   }),
 }

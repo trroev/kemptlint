@@ -41,7 +41,9 @@ Each Convention has one file in `src/content/conventions`, named after its id in
 The examples are real files in `src/examples/<id>`:
 
 - **`right.ts` or `right.tsx`** has to pass every Toolchain, also one with a Gap, and the type check in `src/examples/tsconfig.json`. Leave it out when the Fixture has a corrected version in `packages/fixtures/src/fixed`.
-- **`wrong.ts` or `wrong.tsx`** is only for when the Fixture reads badly. Otherwise the page shows the Fixture. Every Toolchain that covers the Convention has to catch it. It's left out of this repo's own lint and type check.
+- **`wrong.ts` or `wrong.tsx`** is only for when the Fixture reads badly. Otherwise the page shows the Fixture. Every Toolchain that covers the Convention has to catch it.
+
+This repo's own lint skips the folder, comments included, because the build already checks it.
 
 `astro dev` tests the examples once. Restart it after changing one.
 

@@ -26,7 +26,7 @@
       "!!**/dist",
       "!!packages/fixtures",
       "!!docs",
-      "!!apps/site/src/examples/**/wrong.*"
+      "!!apps/site/src/examples"
     ]
   }
 }

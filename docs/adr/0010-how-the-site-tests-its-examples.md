@@ -7,10 +7,11 @@ Every build of the site runs the real tools on each page's wrong and right examp
 - **A wrong example is caught when at least one claimed Rule fires.** `react-compiler` claims a dozen Rules, and no single example breaks them all. A Baseline Rule doesn't count.
 - **A right example must pass every Toolchain, also one with a Gap**, because a reader of any Toolchain may copy it.
 - **The page names its mistake.** The tools' own positions don't work: Biome marks a whole `enum`, ESLint gives a start point, and formatters give nothing.
-
 - **Conventions that share a Rule aren't told apart.** Every formatting Convention claims just `format`, and three share ESLint's `no-restricted-syntax`. The package's tests already do this for the Fixtures, so it only matters for a page with its own wrong example. Check there that the output is about the right mistake.
-- **A tool has to exit with 1 when its output is recorded**, which is how all five say they found a problem. Otherwise a crash would be published as output.
+- **A tool has to exit with 1 when its output is recorded**, which is how all five say they found a problem. That stops most crashes from being published as output. Biome and oxlint also exit with 1 when they can't read a file, but by then they have already caught that file once.
 - **Right examples have their own `tsconfig.json`**, because the site itself has no React. It takes the types from the Fixtures' packages.
+- **The scratch repos have `next` installed but Biome's Next Rules off.** An example may import from Next, but most readers don't have its Rules.
+- **They use kemptlint's tsconfig**, like the examples' own type check. Without `noUncheckedIndexedAccess`, the typed Rules would reject a check that the type checker demands.
 
 ## The same output in every build
 

@@ -25,6 +25,25 @@ const wait = (site: string, id: string) =>
 const RIGHT = "src/examples/no-any/right.ts"
 const PASSES = "export const answer = 42\n"
 
+const REACT_EXAMPLE = `import type { ReactNode } from "react"
+
+type User = { name: string }
+type Props = { children: ReactNode; users: User[] }
+
+export const Portrait = ({ children, users }: Props) => {
+  const user = users[0]
+  if (!user) {
+    return null
+  }
+  return (
+    <figure>
+      <img alt={user.name} src="/portrait.png" />
+      {children}
+    </figure>
+  )
+}
+`
+
 const rewrite = (file: string, text: string) => (site: string) =>
   writeFile(join(site, file), text)
 
@@ -92,6 +111,14 @@ test("a page shows its Fixture and right example, or its own wrong example, with
     text,
     /Covered by semi \$ prettier --check src\/no-semicolons\.ts/
   )
+})
+
+test("a right example can use React, a plain image and a checked array item", async () => {
+  await using site = await build(async (copy) => {
+    await rm(join(copy, RIGHT))
+    await writeFile(join(copy, `${RIGHT}x`), REACT_EXAMPLE)
+  })
+  assert.equal(site.failure, undefined)
 })
 
 test("a page shows the list's notes under their Toolchain", async () => {

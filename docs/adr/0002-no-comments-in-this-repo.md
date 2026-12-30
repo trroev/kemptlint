@@ -13,5 +13,5 @@ ESLint enforces it with one local rule in `packages/kemptlint/comments.config.js
 
 - A suppression such as `biome-ignore` is a comment, and counts as one. `eslint-disable` can't get past the rule either, because inline config is off.
 - In shell, YAML, Astro and GritQL only comments on their own line count, because telling an inline `#` or `//` from text needs a parser for each. So the version after a pinned action (`# v7.0.1`), which Renovate updates, is allowed.
-- Shebangs are allowed. `packages/fixtures` isn't checked, because a fixture for `@ts-ignore` has to hold one.
+- Shebangs are allowed. `packages/fixtures` and the site's examples aren't checked, because one for `@ts-ignore` has to hold one.
 - `<!-- coverage:start -->` in the README is a marker that a script reads. Markdown isn't checked.

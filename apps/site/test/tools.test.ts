@@ -3,7 +3,7 @@ import { test } from "node:test"
 
 import { scratchRepo } from "../src/lib/tools.ts"
 
-test("a tool that crashes or finds nothing gives no output to publish", async () => {
+test("a tool that fails or finds nothing gives no output to publish", async () => {
   await using repo = await scratchRepo({
     "src/clean.ts": "export const answer = 42\n",
   })
