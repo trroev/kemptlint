@@ -1,0 +1,33 @@
+---
+import styles from "./examples.module.css"
+import ScrollingCode from "./scrolling-code.astro"
+
+type Props = { mistake: string; right: string; wrong: string }
+
+const { mistake, right, wrong } = Astro.props
+
+const LONGEST_SIDE_BY_SIDE = 48
+
+const [before, after] = wrong.split(mistake)
+const longest = Math.max(
+  ...`${wrong}\n${right}`.split("\n").map((line) => line.length)
+)
+---
+
+<div
+  class:list={[
+    "not-content",
+    styles.pair,
+    longest > LONGEST_SIDE_BY_SIDE && styles.stacked,
+  ]}
+  style={{ "--longest-line": longest }}
+>
+  <figure class={styles.example}>
+    <figcaption class={styles.wrong}>Wrong</figcaption>
+    <ScrollingCode><code>{before}<mark class={styles.mistake}>{mistake}</mark>{after}</code></ScrollingCode>
+  </figure>
+  <figure class={styles.example}>
+    <figcaption class={styles.right}>Right</figcaption>
+    <ScrollingCode><code>{right}</code></ScrollingCode>
+  </figure>
+</div>

@@ -1,29 +1,58 @@
 ---
-import { enforcement } from "../lib/conventions.ts"
+import type { Enforcement } from "../lib/conventions.ts"
+import type { Outputs } from "../lib/examples.ts"
+
 import styles from "./enforcement.module.css"
+import InlineCode from "./inline-code.astro"
+import ToolOutput from "./tool-output.astro"
 import ToolchainSwitcher from "./toolchain-switcher.astro"
 
-type Props = { id: string }
+type Props = { enforcement: Enforcement[]; outputs: Outputs }
 
-const { id } = Astro.props
+const { enforcement, outputs } = Astro.props
 ---
 
 <div class="not-content">
   <ToolchainSwitcher />
   {
-    enforcement(id).map(({ name, rules, toolchain }) => (
-      <div class={styles.panel} data-toolchain-panel={toolchain}>
-        <h3 class={styles.name}>{name}</h3>
-        <p>
-          <strong>Covered</strong> by{" "}
-          {rules.map((rule, index) => (
+    enforcement.map(({ name, toolchain, ...entry }) => {
+      const output = outputs[toolchain]
+      return (
+        <div class={styles.panel} data-toolchain-panel={toolchain}>
+          <h3 class={styles.name}>{name}</h3>
+          {"gap" in entry ? (
             <Fragment>
-              {index > 0 && ", "}
-              <code>{rule}</code>
+              <p>
+                <strong>Gap</strong>: <InlineCode text={entry.gap} />
+              </p>
+              <p class={styles.after}>
+                <code>init</code> adds this to <code>CODING_STANDARDS.md</code>:
+              </p>
+              <blockquote class={styles.line}>
+                <InlineCode text={entry.line} />
+              </blockquote>
             </Fragment>
-          ))}
-        </p>
-      </div>
-    ))
+          ) : (
+            <Fragment>
+              <p>
+                <strong>Covered</strong> by{" "}
+                {entry.rules.map((rule, index) => (
+                  <Fragment>
+                    {index > 0 && ", "}
+                    <code>{rule}</code>
+                  </Fragment>
+                ))}
+              </p>
+              {entry.notes.map((note) => (
+                <p class={styles.note}>
+                  <InlineCode text={note} />
+                </p>
+              ))}
+            </Fragment>
+          )}
+          {output ? <ToolOutput {...output} /> : null}
+        </div>
+      )
+    })
   }
 </div>

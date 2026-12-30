@@ -9,6 +9,10 @@ export const collections = {
       base: "./src/content/conventions",
       pattern: "**/*.{md,mdx}",
     }),
-    schema: z.strictObject({ description: z.string(), title: z.string() }),
+    schema: z.strictObject({
+      description: z.string(),
+      mistake: z.string().min(1),
+      title: z.string(),
+    }),
   }),
 }

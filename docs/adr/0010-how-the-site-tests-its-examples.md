@@ -1,0 +1,28 @@
+# How the site tests its examples
+
+Every build of the site runs the real tools on each page's wrong and right example, and shows what they print. A stored copy of the output would go stale with the next linter update, and an example nobody runs can teach something kemptlint rejects.
+
+- **The tools run in two scratch repos**, one for the wrong examples and one for the right ones, set up as `init` leaves a repo without Next. Together in one repo, an example could change what a tool says about another.
+- **Each tool runs twice on a wrong example.** Once over all of them, as JSON, to see which Rules fired. Then on the page's file alone, because the summary counts every file and a reader checks one.
+- **A wrong example is caught when at least one claimed Rule fires.** `react-compiler` claims a dozen Rules, and no single example breaks them all. A Baseline Rule doesn't count.
+- **A right example must pass every Toolchain, also one with a Gap**, because a reader of any Toolchain may copy it.
+- **The page names its mistake.** The tools' own positions don't work: Biome marks a whole `enum`, ESLint gives a start point, and formatters give nothing.
+- **Conventions that share a Rule aren't told apart.** Every formatting Convention claims just `format`, and three share ESLint's `no-restricted-syntax`. The package's tests already do this for the Fixtures, so it only matters for a page with its own wrong example. Check there that the output is about the right mistake.
+- **A tool has to exit with 1 when its output is recorded**, which is how all five say they found a problem. That stops most crashes from being published as output. Biome and oxlint also exit with 1 when they can't read a file, but by then they have already caught that file once.
+- **Right examples have their own `tsconfig.json`**, because the site itself has no React. It takes the types from the Fixtures' packages.
+- **The scratch repos have `next` installed but Biome's Next Rules off.** An example may import from Next, but most readers don't have its Rules.
+- **They use kemptlint's tsconfig**, like the examples' own type check. Without `noUncheckedIndexedAccess`, the typed Rules would reject a check that the type checker demands.
+
+## The same output in every build
+
+- **The tools get a clean environment.** oxlint prints one line per problem when an agent runs it, and `::error` lines on GitHub Actions.
+- **`FORCE_COLOR` is set and the colours are then removed**, because the tools only draw their output in full for a terminal.
+- **Both output streams go to one file**, so that their lines are in the order a terminal shows.
+- **Timings, thread counts and the scratch repo's path are removed.**
+
+## Smaller choices
+
+- The site is found with `process.cwd()`, because `import.meta.dirname` isn't the source folder in Astro's build.
+- Only half as many pages as the machine has cores are run at once. ESLint loads type information for each, and all of them together exhaust a laptop.
+- Code that can scroll has a `tabindex`, so that it can be scrolled by keyboard in every browser. Biome's rule against that is off for the one component that does it.
+- Examples share a row when both fit, and never when a line is over 48 characters. Long lines are easier to compare one above the other.

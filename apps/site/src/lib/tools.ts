@@ -1,0 +1,260 @@
+import { execFile, spawn } from "node:child_process"
+import { once } from "node:events"
+import {
+  mkdir,
+  mkdtemp,
+  open,
+  readFile,
+  realpath,
+  rm,
+  symlink,
+  writeFile,
+} from "node:fs/promises"
+import { createRequire } from "node:module"
+import { tmpdir } from "node:os"
+import { dirname, join, relative } from "node:path"
+import { stripVTControlCharacters } from "node:util"
+import { z } from "astro/zod"
+
+const COMMANDS = {
+  biome: ["check", "--error-on-warnings"],
+  eslint: ["--max-warnings=0"],
+  oxfmt: ["--check"],
+  oxlint: ["--deny-warnings"],
+  prettier: ["--check"],
+} as const satisfies Record<string, readonly string[]>
+
+export type Tool = keyof typeof COMMANDS
+
+export type Finding = { file: string; rule: string }
+
+export type Output = { command: string; text: string }
+
+export type ScratchRepo = AsyncDisposable & {
+  findings: (tool: Tool) => Promise<Finding[]>
+  output: (tool: Tool, file: string) => Promise<Output>
+}
+
+const CONFIGS = {
+  "biome.json":
+    '{ "extends": ["kemptlint/biome"], "linter": { "domains": { "next": "none" } } }\n',
+  "eslint.config.js":
+    'import kemptlint from "kemptlint/eslint"\n\nexport default [...kemptlint]\n',
+  "oxfmt.config.ts": 'export { default } from "kemptlint/oxfmt"\n',
+  "oxlint.config.ts":
+    'import kemptlint from "kemptlint/oxlint"\n\nexport default {\n  extends: [kemptlint],\n  options: { typeAware: true },\n}\n',
+  "package.json":
+    '{ "type": "module", "dependencies": { "next": "*", "react": "*" } }\n',
+  "prettier.config.js": 'export { default } from "kemptlint/prettier"\n',
+  "tsconfig.json": JSON.stringify({
+    compilerOptions: {
+      jsx: "react-jsx",
+      module: "preserve",
+      noEmit: true,
+      types: ["node"],
+    },
+    extends: "kemptlint/tsconfig",
+    include: ["src"],
+  }),
+}
+
+const { resolve } = createRequire(join(process.cwd(), "package.json"))
+
+export const packageDir = (name: string): Promise<string> =>
+  realpath(dirname(resolve(`${name}/package.json`)))
+
+const biomeReport = z.object({
+  diagnostics: z.array(
+    z.object({
+      category: z.string(),
+      location: z.object({ path: z.string() }),
+      severity: z.string(),
+    })
+  ),
+})
+
+const oxlintReport = z.object({
+  diagnostics: z.array(
+    z.object({
+      code: z.string().optional(),
+      filename: z.string(),
+      message: z.string(),
+    })
+  ),
+})
+
+const eslintReport = z.array(
+  z.object({
+    filePath: z.string(),
+    messages: z.array(
+      z.object({ message: z.string(), ruleId: z.string().nullable() })
+    ),
+  })
+)
+
+const OXLINT_PLUGINS: Record<string, string> = {
+  next: "nextjs",
+  "react-hooks": "react",
+}
+
+const oxlintRule = (code: string): string => {
+  const [, plugin = "", rule = ""] = /^(.+)\((.+)\)$/.exec(code) ?? []
+  return `${OXLINT_PLUGINS[plugin] ?? plugin}/${rule}`
+}
+
+const unformatted = (report: string): Finding[] =>
+  report
+    .split("\n")
+    .filter(Boolean)
+    .map((file) => ({ file, rule: "format" }))
+
+const REPORTS: Record<
+  Tool,
+  { args: string[]; read: (report: string, repo: string) => Finding[] }
+> = {
+  biome: {
+    args: ["check", "--reporter=json", "--max-diagnostics=none"],
+    read: (report) =>
+      biomeReport
+        .parse(JSON.parse(report))
+        .diagnostics.filter(({ severity }) =>
+          ["error", "fatal", "warning"].includes(severity)
+        )
+        .map(({ category, location }) => ({
+          file: location.path,
+          rule: category.replace(/^lint\//, ""),
+        })),
+  },
+  eslint: {
+    args: ["--format=json"],
+    read: (report, repo) =>
+      eslintReport.parse(JSON.parse(report)).flatMap(({ filePath, messages }) =>
+        messages.map(({ message, ruleId }) => ({
+          file: relative(repo, filePath),
+          rule: ruleId ?? message,
+        }))
+      ),
+  },
+  oxfmt: { args: ["--list-different"], read: unformatted },
+  oxlint: {
+    args: ["--format=json"],
+    read: (report) =>
+      oxlintReport
+        .parse(JSON.parse(report))
+        .diagnostics.map(({ code, filename, message }) => ({
+          file: filename,
+          rule: code ? oxlintRule(code) : message,
+        })),
+  },
+  prettier: { args: ["--list-different"], read: unformatted },
+}
+
+const DURATION = String.raw`[\d.]+ ?[mµn]?s`
+
+const tidy = (text: string, repo: string): string =>
+  stripVTControlCharacters(text)
+    .replaceAll(`${repo}/`, "")
+    .replace(new RegExp(`^(Checked .+?) in ${DURATION}\\.`, "gm"), "$1.")
+    .replace(/^Finished in .*\n?/gm, "")
+    .replace(new RegExp(` \\(${DURATION}\\)$`, "gm"), "")
+    .replace(/[^\S\n]+$/gm, "")
+    .replace(/^\n+|\n+$/g, "")
+
+export const scratchRepo = async (
+  sources: Record<string, string>
+): Promise<ScratchRepo> => {
+  const [kemptlint, fixtures] = await Promise.all(
+    ["kemptlint", "fixtures"].map(packageDir)
+  )
+  if (!(kemptlint && fixtures)) {
+    throw new Error("kemptlint and its fixtures aren't installed")
+  }
+  const repo = await realpath(
+    await mkdtemp(join(tmpdir(), "kemptlint-examples-"))
+  )
+  await using cleanup = new AsyncDisposableStack()
+  cleanup.defer(() => rm(repo, { force: true, recursive: true }))
+
+  const env = {
+    FORCE_COLOR: "1",
+    HOME: process.env.HOME,
+    LANG: "en_US.UTF-8",
+    OXLINT_TSGOLINT_PATH: join(
+      kemptlint,
+      "node_modules/oxlint-tsgolint/bin/tsgolint.js"
+    ),
+    PATH: process.env.PATH,
+  }
+  const binary = (tool: Tool) => join(kemptlint, "node_modules/.bin", tool)
+
+  await mkdir(join(repo, "src"))
+  await mkdir(join(repo, "node_modules/@types"), { recursive: true })
+  const links = {
+    kemptlint,
+    ...Object.fromEntries(
+      ["eslint", "typescript-eslint"].map((name) => [
+        name,
+        join(kemptlint, "node_modules", name),
+      ])
+    ),
+    ...Object.fromEntries(
+      ["@types/node", "@types/react", "next", "react"].map((name) => [
+        name,
+        join(fixtures, "node_modules", name),
+      ])
+    ),
+  }
+  await Promise.all([
+    ...Object.entries(links).map(([name, target]) =>
+      symlink(target, join(repo, "node_modules", name))
+    ),
+    ...Object.entries({ ...CONFIGS, ...sources }).map(([file, text]) =>
+      writeFile(join(repo, file), text)
+    ),
+  ])
+
+  const reportOf = (tool: Tool): Promise<string> =>
+    new Promise((done, fail) => {
+      execFile(
+        binary(tool),
+        [...REPORTS[tool].args, "src"],
+        { cwd: repo, env, maxBuffer: 1e8 },
+        (error, stdout, stderr) => {
+          if (error && (error.code !== 1 || stdout === "")) {
+            fail(new Error(`${tool} can't check the examples:\n${stderr}`))
+          } else {
+            done(stdout)
+          }
+        }
+      )
+    })
+
+  const owned = cleanup.move()
+  return {
+    [Symbol.asyncDispose]: () => owned.disposeAsync(),
+    findings: async (tool) => {
+      const findings = REPORTS[tool].read(await reportOf(tool), repo)
+      const stray = findings.find(({ file }) => !(file in sources))
+      if (stray) {
+        throw new Error(`${tool} can't check the examples: ${stray.rule}`)
+      }
+      return findings
+    },
+    output: async (tool, file) => {
+      const args = [...COMMANDS[tool], file]
+      const path = join(repo, `${tool}-${file.replaceAll("/", "-")}.log`)
+      await using log = await open(path, "a")
+      const running = spawn(binary(tool), args, {
+        cwd: repo,
+        env,
+        stdio: ["ignore", log.fd, log.fd],
+      })
+      const [code]: unknown[] = await once(running, "close")
+      const text = tidy(await readFile(path, "utf8"), repo)
+      if (code !== 1) {
+        throw new Error(`${tool} didn't report a problem in ${file}:\n${text}`)
+      }
+      return { command: [tool, ...args].join(" "), text }
+    },
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "extends": "kemptlint/tsconfig",
+  "compilerOptions": {
+    "target": "es2024",
+    "module": "preserve",
+    "jsx": "react-jsx",
+    "skipLibCheck": true,
+    "noEmit": true,
+    "typeRoots": ["../../../../packages/fixtures/node_modules/@types"],
+    "types": ["node"],
+    "paths": {
+      "*": [
+        "../../../../packages/fixtures/node_modules/@types/*",
+        "../../../../packages/fixtures/node_modules/*"
+      ]
+    }
+  },
+  "exclude": ["**/wrong.*"]
+}

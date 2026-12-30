@@ -58,7 +58,12 @@ const wholeLineComments = (pattern) => ({
 
 export default defineConfig([
   includeIgnoreFile(`${import.meta.dirname}/../../.gitignore`),
-  globalIgnores([".claude", "packages/fixtures", "pnpm-lock.yaml"]),
+  globalIgnores([
+    ".claude",
+    "apps/site/src/examples",
+    "packages/fixtures",
+    "pnpm-lock.yaml",
+  ]),
   {
     files: ["**/*.{js,jsx,mjs,cjs,ts,tsx,mts,cts}"],
     languageOptions: { parser: tseslint.parser },

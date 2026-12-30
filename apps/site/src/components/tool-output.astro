@@ -1,0 +1,13 @@
+---
+import ScrollingCode from "./scrolling-code.astro"
+import styles from "./tool-output.module.css"
+
+type Props = { command: string; text: string }
+
+const { command, text } = Astro.props
+---
+
+<div class={styles.output} data-pagefind-ignore>
+  <p class={styles.command}><span aria-hidden="true">$ </span>{command}</p>
+  <div class={styles.text}><ScrollingCode><samp>{text}</samp></ScrollingCode></div>
+</div>
