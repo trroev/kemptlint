@@ -30,7 +30,7 @@ The landing page shows what `init` prints, for the same reason: a stored copy wo
 
 - **It runs in a scratch git repo with an ESLint and Prettier setup**, committed first, because `init` only deletes files that git can restore.
 - **It gets `--no-install`.** Installing would need npm in every build, and before a release the version it asks for isn't published yet.
-- **The scratch repo names its package manager.** Otherwise `init` takes it from whatever runs the build.
+- **It gets a clean environment, and the scratch repo names its package manager.** `init` would otherwise print the commands of whichever one runs the build.
 - **git ignores the machine's own config**, which can demand signed commits or run hooks.
 
 ## Smaller choices

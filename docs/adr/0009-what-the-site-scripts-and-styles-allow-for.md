@@ -62,6 +62,7 @@ Back can show a page exactly as it was left, from the browser's cache, without r
 
 - **It's its own HTML document, not a Starlight page.** Starlight would add its styles and its table of contents script, and the page uses neither. So the layout repeats what other pages get from Starlight: the skip link, the sticky header and a reset.
 - **The reset has no specificity and only applies to this page.** Our components were written on top of Starlight's reset, so they need one here too, but their own styles have to win.
+- **Its wider margin column is set on `body`.** Set on the root element, it would compete with the default in `variables.css`, and the build decides which of the two comes last.
 - **The command isn't inside its copy button.** Without JavaScript the button is hidden and the command has to stay, and text in a button can't be selected.
 - **The status under a copy button is always there**, empty until something is copied, so that screen readers announce it. It's emptied again after two seconds, or a second copy would change nothing and stay silent.
 - **Search skips the page**, because it isn't marked with `data-pagefind-body`. It repeats the title of every Convention.
