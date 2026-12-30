@@ -34,6 +34,14 @@ Copy lives in Markdown, so it can be reworded without touching a component. Use 
 - Components hold layout and behaviour. The only words in them are short interface labels, such as "Copy".
 - Text from the Canonical rule list, such as Rules and Gaps, is generated. Don't repeat it in Markdown.
 
+## The landing page
+
+All its copy is in `src/pages/index.mdx`, in the order the page shows it. The totals are calculated there, and the Convention shown in full comes from the same files as its own page. Change the `3` beside the total when the headline names more or fewer Conventions.
+
+The index is generated from the Canonical rule list. The output of `init` comes from a real run during the build, set up in `src/lib/init-run.ts`. The build fails when that run does, and it needs `git`.
+
+This page isn't a Starlight page. `src/layouts/landing.astro` is its whole HTML document, with its own small reset and header styles. [ADR 0009](../../docs/adr/0009-what-the-site-scripts-and-styles-allow-for.md#the-landing-page) says why.
+
 ## Docs pages
 
 Every other page is Markdown or MDX in `src/content/docs`, Starlight's own collection. Its path is its address: `conventions/index.mdx` is `/conventions/`.
@@ -71,7 +79,7 @@ Starlight is pinned to an exact version, and Renovate updates it in its own PR. 
 The design also relies on parts of Starlight that can change in any version. On every update, check:
 
 - **Overrides**, in `src/overrides`. Compare each with Starlight's own version:
-  - `Head` adds the fonts, and the script that restores the reader's choices before the first paint. It also renders Starlight's own.
+  - `Head` adds `src/components/page-setup.astro`: the fonts, and the script that restores the reader's choices before the first paint. It also renders Starlight's own.
   - `Header` replaces the title, search, social links and theme select.
   - `PageTitle` replaces the title, with the Convention's number and Section on convention pages.
   - `Sidebar` replaces the list, the way it's remembered, and the menu's footer on phones.
@@ -83,6 +91,7 @@ The design also relies on parts of Starlight that can change in any version. On 
   - the route's `id`, such as `conventions/no-any`
   - the `--sl-nav-height` variable and the `scroll-padding-top` Starlight sets from it, which the Coverage table raises by the height of its own headings
   - the `data-has-sidebar` attribute, for whether a page has a menu on phones
+- **The landing page** imports Starlight's `ThemeProvider` component, and no other part of it.
 - **Internal modules:** none is imported. Search calls [Pagefind's API](https://pagefind.app/docs/api/) at `/pagefind/pagefind.js`, where Starlight writes the index.
 - **Cascade layers:** Starlight's styles are in layers and ours aren't, so ours win. If that changes, the design breaks in many places at once.
 

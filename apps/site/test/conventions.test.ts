@@ -392,6 +392,11 @@ const BROKEN: Record<
     message:
       "no-enum: oxlint + oxfmt rejects the right example (typescript/no-explicit-any)",
   },
+  "init fails": {
+    change: (site) =>
+      replace(join(site, "src/lib/init-run.ts"), "--no-install", "--no-such"),
+    message: "--no-such",
+  },
   "the waiting list names something that isn't a Convention": {
     change: (site) => wait(site, "no-such-thing"),
     message: "no-such-thing: waiting for a page, but it isn't a Convention",

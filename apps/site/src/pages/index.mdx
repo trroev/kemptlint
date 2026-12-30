@@ -1,0 +1,63 @@
+---
+layout: ../layouts/landing.astro
+title: "kemptlint: lint and format conventions for TypeScript and React"
+description: One person's lint and format conventions for TypeScript and React, held to the same tests in Biome, oxlint + oxfmt or ESLint + Prettier.
+---
+
+import Closing from "../components/closing.astro"
+import ConventionIndex from "../components/convention-index.astro"
+import ConventionSample from "../components/convention-sample.astro"
+import Hero from "../components/hero.astro"
+import InitRun from "../components/init-run.astro"
+import LandingSection from "../components/landing-section.astro"
+import { sections } from "../lib/conventions.ts"
+
+export const total = sections.flatMap(({ conventions }) => conventions).length
+
+<Hero>
+
+# No any. <br />No enum. <br />No var.
+
+And {total - 3} more.
+
+One person's lint and format conventions for TypeScript and React, held to the same tests in Biome, oxlint + oxfmt or ESLint + Prettier.
+
+</Hero>
+
+<ConventionSample id="no-any" />
+
+<LandingSection label="Proof">
+
+## Every convention comes with a file that breaks it.
+
+The file breaks that convention and nothing else. Each toolchain is tested against it. Other files break nothing, and every toolchain has to stay quiet about them.
+
+</LandingSection>
+
+<LandingSection label="Index">
+
+## All {total} of them.
+
+[See how each toolchain covers them](/conventions/)
+
+<ConventionIndex slot="wide" />
+
+</LandingSection>
+
+<LandingSection label="Installation">
+
+## One command, and it asks before it deletes.
+
+`init` asks which toolchain you want and sets it up. If the repo already has a linter or formatter, it lists the config it would delete and asks first. It only deletes files that git can restore.
+
+<InitRun />
+
+From a real run in a repo that used ESLint and Prettier. The flags answer its questions ahead of time.
+
+</LandingSection>
+
+<Closing>
+
+## Yours may differ. <br />That's fine.
+
+</Closing>

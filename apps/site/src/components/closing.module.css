@@ -1,0 +1,13 @@
+.closing {
+  padding: 8rem var(--page-padding) 10rem;
+
+  h2 {
+    font: 500 clamp(2.75rem, 7vw, 6rem) / 0.88 var(--font-display);
+    letter-spacing: -0.012em;
+  }
+}
+
+.command {
+  max-inline-size: 34rem;
+  margin-block-start: 3rem;
+}

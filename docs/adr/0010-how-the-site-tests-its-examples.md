@@ -24,8 +24,18 @@ Every build of the site runs the real tools on each page's wrong and right examp
 - **oxlint runs on one thread when its output is recorded**, or it reports several files in a different order each time. The command on the page leaves that out.
 - **Timings, thread counts and the scratch repo's path are removed.**
 
+## The run of `init`
+
+The landing page shows what `init` prints, for the same reason: a stored copy would go stale.
+
+- **It runs in a scratch git repo with an ESLint and Prettier setup**, committed first, because `init` only deletes files that git can restore.
+- **It gets `--no-install`.** Installing would need npm in every build, and before a release the version it asks for isn't published yet.
+- **The scratch repo names its package manager.** Otherwise `init` takes it from whatever runs the build.
+- **git ignores the machine's own config**, which can demand signed commits or run hooks.
+
 ## Smaller choices
 
+- The examples are tested once per build and the result is shared, because the landing page shows one of them too.
 - The site is found with `process.cwd()`, because `import.meta.dirname` isn't the source folder in Astro's build.
 - Only half as many pages as the machine has cores are run at once. ESLint loads type information for each, and all of them together exhaust a laptop.
 - Code that can scroll has a `tabindex`, so that it can be scrolled by keyboard in every browser. Biome's rule against that is off for the one component that does it.

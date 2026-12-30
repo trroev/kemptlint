@@ -1,0 +1,42 @@
+.section {
+  display: grid;
+  grid-template-columns: var(--margin-column) minmax(0, 1fr);
+  gap: 0.75rem 2rem;
+  padding: 6rem var(--page-padding);
+
+  @media (width < 64rem) {
+    grid-template-columns: minmax(0, 1fr);
+    padding-block: 3.5rem;
+  }
+}
+
+.label {
+  color: var(--color-text-quiet);
+  font-size: 0.9375rem;
+  font-style: italic;
+}
+
+.content {
+  h2 {
+    max-inline-size: 15em;
+    font: 500 clamp(2rem, 3.4vw, 2.875rem) / 1 var(--font-display);
+    letter-spacing: -0.012em;
+    text-wrap: balance;
+  }
+
+  > p {
+    max-inline-size: 36em;
+    margin-block-start: 1.5rem;
+    text-wrap: pretty;
+  }
+
+  > div + p {
+    color: var(--color-text-quiet);
+    font-size: 0.9375rem;
+  }
+
+  a {
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.3em;
+  }
+}

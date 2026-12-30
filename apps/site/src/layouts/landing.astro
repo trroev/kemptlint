@@ -1,0 +1,31 @@
+---
+import "../styles/variables.css"
+
+import ThemeProvider from "@astrojs/starlight/components/ThemeProvider.astro"
+
+import PageSetup from "../components/page-setup.astro"
+import SiteHeader from "../components/site-header.astro"
+import styles from "./landing.module.css"
+
+type Props = { frontmatter: { description: string; title: string } }
+
+const { description, title } = Astro.props.frontmatter
+---
+
+<!doctype html>
+<html class={styles.page} lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <PageSetup />
+    <ThemeProvider />
+  </head>
+  <body>
+    <a class={styles.skip} href="#main">Skip to content</a>
+    <header class={styles.header}><SiteHeader /></header>
+    <main id="main"><slot /></main>
+  </body>
+</html>

@@ -1,0 +1,39 @@
+.hero {
+  display: grid;
+  grid-template-columns: 1fr minmax(0, 34rem);
+  grid-template-rows: 1fr auto auto;
+  gap: 1.5rem 2rem;
+  min-block-size: calc(100svh - var(--header-height));
+  padding: clamp(1rem, 4vh, 3rem) var(--page-padding) clamp(5rem, 11vh, 7rem);
+
+  h1 {
+    grid-column: 1 / -1;
+    margin-inline-start: -0.035em;
+    padding-block-end: 1.5rem;
+    font:
+      500 clamp(4.25rem, min(14vw, 19svh), 12rem) / 0.88 var(--font-display);
+    letter-spacing: -0.012em;
+  }
+
+  h1 + p {
+    grid-row: 2 / span 2;
+    align-self: end;
+    font: italic 500 clamp(1.5rem, 2.2vw, 2rem) / 1 var(--font-display);
+  }
+
+  @media (width < 50rem) {
+    grid-template-columns: minmax(0, 1fr);
+
+    h1 + p {
+      grid-row: auto;
+    }
+  }
+
+  @media print {
+    min-block-size: auto;
+  }
+}
+
+.command {
+  grid-column: -2;
+}

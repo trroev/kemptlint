@@ -1,0 +1,63 @@
+.command {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-block-size: 3.25rem;
+  border-block: 1px solid var(--color-border-strong);
+}
+
+.text {
+  user-select: all;
+}
+
+.button {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 0.5rem;
+  min-block-size: 2.75rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-size: 0.9375rem;
+  cursor: pointer;
+
+  &:hover {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.3em;
+  }
+
+  :root:not([data-toolchain]) & {
+    display: none;
+  }
+
+  @media print {
+    display: none;
+  }
+
+  svg {
+    inline-size: 1.125rem;
+    block-size: 1.125rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.25;
+  }
+}
+
+[data-copy="copied"] .sheets,
+:not([data-copy="copied"]) > .button .tick {
+  display: none;
+}
+
+.status {
+  position: absolute;
+  inset-block-start: calc(100% + 0.5rem);
+  inset-inline-end: 0;
+  color: var(--color-text-quiet);
+  font-size: 0.9375rem;
+  font-style: italic;
+}

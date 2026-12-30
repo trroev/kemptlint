@@ -1,0 +1,42 @@
+.sample {
+  padding: 6rem var(--page-padding);
+
+  @media (width < 64rem) {
+    padding-block: 3.5rem;
+  }
+}
+
+.title {
+  display: grid;
+  grid-template-columns: var(--margin-column) minmax(0, 1fr);
+  gap: 0.75rem 2rem;
+  align-items: baseline;
+
+  @media (width < 64rem) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.number {
+  font: 500 1.75rem / 1 var(--font-display);
+}
+
+.heading {
+  font: 500 clamp(2.75rem, 5vw, 4.25rem) / 0.95 var(--font-display);
+  letter-spacing: -0.012em;
+
+  code {
+    font: inherit;
+    font-style: italic;
+  }
+
+  a {
+    text-decoration: none;
+
+    &:hover {
+      text-decoration: underline;
+      text-decoration-thickness: 2px;
+      text-underline-offset: 0.12em;
+    }
+  }
+}
