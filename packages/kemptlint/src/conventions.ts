@@ -19,7 +19,7 @@ const FIXED_BY_LINT =
   "oxfmt doesn't sort these. `oxlint --fix` does, and `format` doesn't."
 
 const PLUGIN =
-  "Partly a GritQL plugin, which Biome can't turn off. See [Arrays](#arrays)."
+  "Partly a GritQL plugin, for element types that Biome's rule skips, such as unions. Biome can't turn it off, but `// biome-ignore lint/plugin/array-syntax: reason` works on one line."
 
 const biomeImportOrder = {
   groups: [
