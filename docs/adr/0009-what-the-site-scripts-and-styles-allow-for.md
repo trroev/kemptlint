@@ -55,6 +55,7 @@ Back can show a page exactly as it was left, from the browser's cache, without r
 - **The filter runs again on every `pageshow`**, because the browser can restore the controls after the script has run.
 - **Without JavaScript, a small screen stacks the cells**, each with its Toolchain's name, because there's no switcher to choose one. The headings are then hidden only visually, so that screen readers keep them.
 - **Paper shows every Toolchain**, whatever its width, because a reader can't switch there. Rows that are filtered out stay hidden, and the status line says how many are shown.
+- **Search skips the table**, or this page would turn up for almost every Convention, often above the Convention's own page. The words around the table are still found.
 - **The column headings stick below the site's header.** The page's scroll padding grows by their height, or they would cover a focused link.
 
 ## Layout

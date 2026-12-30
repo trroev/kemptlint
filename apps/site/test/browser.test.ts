@@ -1232,6 +1232,11 @@ describe("the Coverage table", () => {
     await expect(sectionsOf(page)).toHaveText(["Types"])
     await expect(status(page)).toHaveText(`1 of ${total} shown`)
 
+    await filter(page).fill("union")
+    await expect(rows(page)).toHaveText([
+      "A switch over a union handles every case",
+    ])
+
     await filter(page).fill("max-params")
     await expect(rows(page)).toHaveText(titles((_, id) => id === "max-params"))
 
@@ -1321,6 +1326,9 @@ describe("the Coverage table", () => {
       await expect(filter(page)).toBeHidden()
       await expect(gapsOnly(page)).toBeHidden()
     }
+    await expect(
+      table(page).getByRole("columnheader", { name: "Biome" })
+    ).toHaveCount(1)
     expect(await overflowOf(page)).toBeLessThanOrEqual(0)
   })
 
@@ -1375,11 +1383,14 @@ describe("the Coverage table", () => {
     await using opened = await site.open({ viewport: WIDE })
     const { page } = opened
     await page.goto(COVERAGE)
-    const links = rows(page).getByRole("link")
-    await links.last().focus()
-    await page.evaluate(() => scrollTo(0, document.body.scrollHeight))
+    const target = rows(page).getByRole("link").last()
+    await target.focus()
+    await page.keyboard.press("Tab")
+    await target.evaluate((element) => {
+      scrollBy(0, element.getBoundingClientRect().top - 80)
+    })
     await page.keyboard.press("Shift+Tab")
-    await page.keyboard.press("Shift+Tab")
+    await expect(target).toBeFocused()
     const heading = await headings(page).first().boundingBox()
     const banner = await page.getByRole("banner").boundingBox()
     const link = await page.locator(":focus").boundingBox()
@@ -1387,6 +1398,19 @@ describe("the Coverage table", () => {
     expect(link?.y).toBeGreaterThanOrEqual(
       (heading?.y ?? 0) + (heading?.height ?? 0)
     )
+  })
+
+  test("stays out of search, which finds the Conventions' own pages", async () => {
+    await using opened = await site.open({ viewport: WIDE })
+    const { page } = opened
+    await page.goto(COVERAGE)
+    await page.getByRole("button", { name: "Search" }).click()
+    const dialog = page.getByRole("dialog", { name: "Search" })
+    await page.keyboard.type("enum")
+    await expect(dialog.getByRole("link", { name: "No enum" })).toBeVisible()
+    await expect(dialog.getByRole("link", { name: "Coverage" })).toHaveCount(0)
+    await dialog.getByRole("searchbox").fill("tick")
+    await expect(dialog.getByRole("link", { name: "Coverage" })).toBeVisible()
   })
 
   test("is linked at the top of the sidebar", async () => {
