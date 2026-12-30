@@ -35,7 +35,7 @@ The landing page shows what `init` prints, for the same reason: a stored copy wo
 
 ## Smaller choices
 
-- The examples are tested once per build and the result is shared, because the landing page shows one of them too.
+- The examples are tested once per build and the result is shared, because the landing page shows one of them too. A failed test isn't kept, or `astro dev` would show its error until it's restarted, even after the example is fixed.
 - The site is found with `process.cwd()`, because `import.meta.dirname` isn't the source folder in Astro's build.
 - Only half as many pages as the machine has cores are run at once. ESLint loads type information for each, and all of them together exhaust a laptop.
 - Code that can scroll has a `tabindex`, so that it can be scrolled by keyboard in every browser. Biome's rule against that is off for the one component that does it.

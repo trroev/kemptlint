@@ -1254,12 +1254,18 @@ describe("the landing page", () => {
     await page.goto(LANDING)
     const main = page.getByRole("main")
     for (const [label, content] of [
+      ["1.1", "No any"],
       ["Proof", "Every convention comes with"],
       ["Enforcement", "Covered by"],
     ] as const) {
       const [margin, text] = await Promise.all([
-        main.getByText(label, { exact: true }).boundingBox(),
-        main.getByText(content).filter({ visible: true }).boundingBox(),
+        main.getByText(label, { exact: true }).first().boundingBox(),
+        main
+          .getByText(content)
+          .filter({ visible: true })
+          .and(main.locator(":not(h1)"))
+          .first()
+          .boundingBox(),
       ])
       expect((text?.x ?? 0) - (margin?.x ?? 0)).toBeGreaterThan(300)
     }
@@ -1316,6 +1322,7 @@ describe("the landing page", () => {
       await expect(icon).not.toHaveAttribute("d", before ?? "")
       expect(await clipboard()).toBe(COMMAND)
       await expect(status).toHaveText("")
+      await expect(icon).toHaveAttribute("d", before ?? "")
     }
   })
 
@@ -1326,10 +1333,14 @@ describe("the landing page", () => {
       navigator.clipboard.writeText = () => Promise.reject(new Error("refused"))
     })
     await page.goto(LANDING)
-    await page.getByRole("button", { name: "Copy" }).first().click()
+    const button = page.getByRole("button", { name: "Copy" }).first()
+    const icon = button.locator("path").filter({ visible: true })
+    const before = await icon.getAttribute("d")
+    await button.click()
     await expect(page.getByRole("main").getByRole("status").first()).toHaveText(
       "Couldn't copy"
     )
+    await expect(icon).toHaveAttribute("d", before ?? "")
   })
 
   test("loads only what it uses", async () => {

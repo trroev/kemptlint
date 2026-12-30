@@ -20,7 +20,10 @@ const load = async (): Promise<ConventionPages> => {
 let loading: Promise<ConventionPages> | undefined
 
 export const conventionPages = (): Promise<ConventionPages> => {
-  loading ??= load()
+  loading ??= load().catch((error: unknown) => {
+    loading = undefined
+    throw error
+  })
   return loading
 }
 
