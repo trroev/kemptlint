@@ -6,6 +6,8 @@ See [`packages/kemptlint`](packages/kemptlint/README.md) for what it covers and 
 
 ## Development
 
+To send a change, read [`CONTRIBUTING.md`](CONTRIBUTING.md) first.
+
 ```sh
 pnpm install
 pnpm build      # generates the configs, which aren't committed
