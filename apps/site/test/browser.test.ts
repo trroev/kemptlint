@@ -1124,6 +1124,12 @@ describe("the Coverage table", () => {
     page.getByRole("checkbox", { name: "Gaps only" })
   const status = (page: Page) => page.getByRole("main").getByRole("status")
 
+  const namesInCells = (page: Page) =>
+    table(page)
+      .locator("td")
+      .getByText(/^(Biome|oxlint \+ oxfmt|ESLint \+ Prettier)$/)
+      .filter({ visible: true })
+
   const overflowOf = (page: Page) =>
     page.evaluate(() => {
       const { clientWidth, scrollWidth } = document.documentElement
@@ -1237,6 +1243,11 @@ describe("the Coverage table", () => {
       "A switch over a union handles every case",
     ])
 
+    for (const typed of ["T[], not", "`T[]`, not"]) {
+      await filter(page).fill(typed)
+      await expect(rows(page)).toHaveText(["T[], not Array<T>"])
+    }
+
     await filter(page).fill("max-params")
     await expect(rows(page)).toHaveText(titles((_, id) => id === "max-params"))
 
@@ -1272,6 +1283,7 @@ describe("the Coverage table", () => {
     const { page } = opened
     await page.goto(COVERAGE)
     await expect(headings(page)).toHaveText(["Convention", "Biome"])
+    await expect(namesInCells(page)).toHaveCount(0)
     await expect(
       table(page).locator("td").filter({ visible: true })
     ).toHaveCount(total)
@@ -1288,6 +1300,7 @@ describe("the Coverage table", () => {
     await expect(page.getByRole("radio")).toHaveCount(0)
 
     await page.setViewportSize({ height: 740, width: 1023 })
+    await expect(page.getByRole("radio")).toHaveCount(3)
     await expect(rows(page)).toHaveText(gapsIn("oxlint"))
     await page.goto(NO_ANY)
     await expect(
@@ -1330,6 +1343,9 @@ describe("the Coverage table", () => {
       table(page).getByRole("columnheader", { name: "Biome" })
     ).toHaveCount(1)
     expect(await overflowOf(page)).toBeLessThanOrEqual(0)
+    await page.emulateMedia({ media: "print" })
+    await expect(headings(page)).toHaveCount(4)
+    await expect(namesInCells(page)).toHaveCount(0)
   })
 
   test("prints every Toolchain, and no controls", async () => {
