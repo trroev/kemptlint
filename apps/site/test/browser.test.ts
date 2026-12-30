@@ -3,6 +3,7 @@ import type { Locator, Page } from "@playwright/test"
 import { after, describe, test } from "node:test"
 import { AxeBuilder } from "@axe-core/playwright"
 import { expect } from "@playwright/test"
+import manifest from "kemptlint/package.json" with { type: "json" }
 
 import { conventions } from "../../../packages/kemptlint/src/conventions.ts"
 import { SECTIONS } from "../../../packages/kemptlint/src/shape.ts"
@@ -18,6 +19,12 @@ const NO_DEFAULT_EXPORT = "/conventions/no-default-export/"
 
 const NO_IMPORT_CYCLES = "/conventions/no-import-cycles/"
 const KEBAB_CASE_FILES = "/conventions/kebab-case-files/"
+
+const GETTING_STARTED = "/docs/getting-started/"
+const BIOME = "/docs/biome/"
+const OXLINT = "/docs/oxlint-oxfmt/"
+const ESLINT = "/docs/eslint-prettier/"
+const DOCS = [GETTING_STARTED, BIOME, OXLINT, ESLINT]
 
 const LIGHT = "oklch(0.985 0 0)"
 const DARK = "oklch(0.155 0.002 286)"
@@ -372,6 +379,201 @@ describe("the sidebar", () => {
   })
 })
 
+const contentsOf = (page: Page) =>
+  page.getByRole("navigation", { name: "On this page" })
+
+describe("the site's two parts", () => {
+  const PHONE = { height: 740, width: 360 }
+  const partLinks = (page: Page) =>
+    page.getByRole("navigation", { name: "Site" }).getByRole("link")
+
+  for (const { current, url } of [
+    { current: ["Docs"], url: BIOME },
+    { current: ["Conventions"], url: COVERAGE },
+    { current: ["Conventions"], url: NO_ANY },
+    { current: [], url: LANDING },
+    { current: [], url: "/404.html" },
+  ]) {
+    test(`are linked in the header on ${url}, which marks the current one`, async () => {
+      await using opened = await site.open()
+      const { page } = opened
+      await page.goto(url)
+      const links = partLinks(page)
+      await expect(links).toHaveText(["Docs", "Conventions"])
+      await expect(links.and(page.locator("[aria-current=true]"))).toHaveText(
+        current
+      )
+      for (const link of await links.all()) {
+        const isCurrent = current.includes(await link.innerText())
+        await expect(link).toHaveCSS(
+          "text-decoration-line",
+          isCurrent ? "underline" : "none"
+        )
+      }
+      await links.first().click()
+      await expect(page).toHaveURL(GETTING_STARTED)
+      await links.last().click()
+      await expect(page).toHaveURL(COVERAGE)
+    })
+  }
+
+  test("are linked at the top of the menu on a phone", async () => {
+    await using opened = await site.open({ isMobile: true, viewport: PHONE })
+    const { page } = opened
+    await page.goto(BIOME)
+    await expect(partLinks(page)).toHaveCount(0)
+    await page.getByRole("button", { name: "Menu" }).click()
+    const links = page
+      .getByRole("navigation", { name: "Main" })
+      .getByRole("link")
+    await expect(links.nth(0)).toHaveText("Docs")
+    await expect(links.nth(0)).toHaveAttribute("aria-current", "true")
+    await expect(links.nth(1)).toHaveText("Conventions")
+    await expect(links.nth(1)).not.toHaveAttribute("aria-current")
+    await links.nth(1).click()
+    await expect(page).toHaveURL(COVERAGE)
+  })
+
+  test("are linked on a second header row on the landing page on a phone", async () => {
+    await using opened = await site.open({ isMobile: true, viewport: PHONE })
+    const { page } = opened
+    await page.goto(LANDING)
+    const header = await page.getByRole("banner").boundingBox()
+    const search = await page
+      .getByRole("button", { name: "Search" })
+      .boundingBox()
+    expect(await partLinks(page).count()).toBe(2)
+    for (const link of await partLinks(page).all()) {
+      const box = await link.boundingBox()
+      expect(box?.y).toBeGreaterThanOrEqual(
+        (search?.y ?? 0) + (search?.height ?? 0)
+      )
+      expect((box?.y ?? 0) + (box?.height ?? 0)).toBeLessThanOrEqual(
+        header?.height ?? 0
+      )
+    }
+  })
+
+  test("have their own sidebar, and each remembers its groups", async () => {
+    await using opened = await site.open()
+    const { page } = opened
+    const sidebar = page.getByRole("navigation", { name: "Main" })
+    await page.goto(NO_ANY)
+    await summaryIn(page, "Async").click()
+    await expect(groupIn(page, "Async")).toHaveAttribute("open")
+
+    await page.goto(GETTING_STARTED)
+    await expect(sidebar.getByRole("group")).toHaveCount(2)
+    await expect(sidebar.getByRole("link")).toHaveText(["Getting started"])
+    await expect(sidebar.getByRole("link")).toHaveAttribute(
+      "aria-current",
+      "page"
+    )
+    await summaryIn(page, "Toolchains").click()
+    await expect(sidebar.getByRole("link")).toHaveText([
+      "Getting started",
+      "Biome",
+      "oxlint + oxfmt",
+      "ESLint + Prettier",
+    ])
+
+    await page.goto(COVERAGE)
+    await expect(groupIn(page, "Async")).toHaveAttribute("open")
+    await expect(groupIn(page, "Types")).toHaveAttribute("open")
+    await expect(groupIn(page, "Errors")).not.toHaveAttribute("open")
+
+    await page.goto(GETTING_STARTED)
+    await expect(groupIn(page, "Toolchains")).toHaveAttribute("open")
+  })
+
+  test("remember their own scroll position", async () => {
+    await using opened = await site.open({
+      viewport: { height: 400, width: 1200 },
+    })
+    const { page } = opened
+    const pane = page.locator("#starlight__sidebar")
+    const scrolled = () => pane.evaluate((element) => element.scrollTop)
+    await page.goto(COVERAGE)
+    await pane.evaluate(async (element) => {
+      const { promise: ended, resolve: end } = Promise.withResolvers<void>()
+      element.addEventListener("scrollend", () => end(), { once: true })
+      element.scrollTop = 60
+      await ended
+    })
+    await page.goto(BIOME)
+    expect(await scrolled()).toBe(0)
+    await page.goto(COVERAGE)
+    expect(await scrolled()).toBe(60)
+  })
+})
+
+describe("the docs", () => {
+  test("have a table of contents, and the Conventions don't", async () => {
+    await using opened = await site.open({
+      viewport: { height: 900, width: 1280 },
+    })
+    const { page } = opened
+    await page.goto(BIOME)
+    await contentsOf(page).getByRole("link", { name: "Arrays" }).click()
+    await expect(page).toHaveURL(`${BIOME}#arrays`)
+    await expect(page.getByRole("heading", { name: "Arrays" })).toBeInViewport()
+    for (const url of DOCS) {
+      await page.goto(url)
+      await expect(contentsOf(page)).toHaveCount(1)
+    }
+    for (const url of [COVERAGE, NO_ANY]) {
+      await page.goto(url)
+      await expect(page.getByText("On this page")).toHaveCount(0)
+    }
+  })
+
+  test("have code blocks in one colour that a keyboard can scroll", async () => {
+    await using opened = await site.open({
+      isMobile: true,
+      viewport: { height: 740, width: 360 },
+    })
+    const { page } = opened
+    await page.goto(ESLINT)
+    const main = page.getByRole("main")
+    const colours = await main
+      .locator("pre, pre *")
+      .evaluateAll((all) =>
+        all.map((element) => getComputedStyle(element).color)
+      )
+    const text = await page
+      .locator("body")
+      .evaluate((body) => getComputedStyle(body).color)
+    expect(new Set(colours)).toEqual(new Set([text]))
+    const block = main.locator("pre").first()
+    await block.focus()
+    await expect(block).toBeFocused()
+    await page.keyboard.press("ArrowRight")
+    await expect
+      .poll(() => block.evaluate((element) => element.scrollLeft))
+      .toBeGreaterThan(0)
+  })
+
+  test("name the versions kemptlint supports", async () => {
+    await using opened = await site.open()
+    const { page } = opened
+    for (const [url, names] of [
+      [BIOME, ["@biomejs/biome"]],
+      [OXLINT, ["oxlint", "oxlint-tsgolint", "oxfmt"]],
+      [ESLINT, ["eslint", "prettier"]],
+    ] as const) {
+      await page.goto(url)
+      for (const name of names) {
+        await expect(
+          page
+            .getByRole("main")
+            .getByText(manifest.peerDependencies[name])
+            .first()
+        ).toBeVisible()
+      }
+    }
+  })
+})
+
 test("a Convention's number is its place in the list, and nothing links to it", async () => {
   await using opened = await site.open()
   const { page } = opened
@@ -409,6 +611,21 @@ describe("search", () => {
     await dialog.getByRole("link", { name: "No @ts-ignore" }).click()
     await expect(page).toHaveURL(NO_TS_IGNORE)
     expect(loaded).not.toEqual([])
+  })
+
+  test("finds docs and Conventions together", async () => {
+    await using opened = await site.open()
+    const { page } = opened
+    await page.goto(LANDING)
+    await page.getByRole("button", { name: "Search" }).click()
+    const dialog = page.getByRole("dialog", { name: "Search" })
+    await page.keyboard.type("array")
+    await expect(
+      dialog.getByRole("link", { exact: true, name: "Biome" })
+    ).toBeVisible()
+    await expect(
+      dialog.getByRole("link", { name: "T[], not Array<T>" })
+    ).toBeVisible()
   })
 
   test("says when nothing matches", async () => {
@@ -1028,11 +1245,24 @@ test("nothing scrolls sideways at 360px wide", async () => {
     NO_DEFAULT_EXPORT,
     NO_IMPORT_CYCLES,
     KEBAB_CASE_FILES,
+    ...DOCS,
     "/404.html",
   ]) {
     await page.goto(url)
     expect(await width()).toBe(360)
   }
+})
+
+test("the landing page doesn't scroll sideways at 320px wide", async () => {
+  await using opened = await site.open({
+    isMobile: true,
+    viewport: { height: 740, width: 320 },
+  })
+  const { page } = opened
+  await page.goto(LANDING)
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
+    320
+  )
 })
 
 const violationsOn = async (page: Page) => {
@@ -1086,6 +1316,38 @@ describe("automated accessibility checks pass", () => {
         expect(await violationsOn(page)).toEqual([])
       })
     }
+
+    for (const width of [1280, 360]) {
+      test(`on the docs at ${width}px, in ${colorScheme}`, async () => {
+        await using opened = await site.open({
+          colorScheme,
+          viewport: { height: 740, width },
+        })
+        const { page } = opened
+        for (const url of DOCS) {
+          await page.goto(url)
+          expect(await violationsOn(page)).toEqual([])
+        }
+      })
+    }
+
+    test(`on a phone with a docs page's contents or menu open, in ${colorScheme}`, async () => {
+      await using opened = await site.open({
+        colorScheme,
+        viewport: { height: 740, width: 360 },
+      })
+      const { page } = opened
+      await page.goto(BIOME)
+      await page.getByText("On this page").filter({ visible: true }).click()
+      await expect(
+        contentsOf(page).getByRole("link", { name: "Arrays" })
+      ).toBeVisible()
+      expect(await violationsOn(page)).toEqual([])
+      await page.keyboard.press("Escape")
+      await page.getByRole("button", { name: "Menu" }).click()
+      await expect(summaryIn(page, "Toolchains")).toBeVisible()
+      expect(await violationsOn(page)).toEqual([])
+    })
 
     test(`on a phone, and with its menu open, in ${colorScheme}`, async () => {
       await using opened = await site.open({

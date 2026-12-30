@@ -24,3 +24,14 @@
     display: none;
   }
 }
+
+.areas {
+  margin: 0 0 1rem;
+  padding: 0 0 0.5rem;
+  border-block-end: 1px solid var(--color-border);
+  list-style: none;
+
+  @media (width >= 50rem) {
+    display: none;
+  }
+}

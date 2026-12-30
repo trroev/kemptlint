@@ -42,8 +42,33 @@ html {
   }
 }
 
-.sl-markdown-content > p {
+.sl-markdown-content > :is(p, ul, ol, [data-copy]) {
   max-inline-size: 34em;
+}
+
+.sl-markdown-content :is(h2, h3):not(:where(.not-content *)) {
+  font-family: var(--font-display);
+  font-weight: 500;
+}
+
+.sl-markdown-content pre:not(:where(.not-content *)) {
+  max-inline-size: 48rem;
+
+  @media print {
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+  }
+}
+
+.right-sidebar-panel h2 {
+  color: var(--color-text-quiet);
+  font: italic 0.9375rem / 1.65 var(--font-text);
+}
+
+mobile-starlight-toc .toggle,
+.pagination-links a {
+  border-radius: 0;
+  box-shadow: none;
 }
 
 .sl-markdown-content code:not(:where(.not-content *)) {

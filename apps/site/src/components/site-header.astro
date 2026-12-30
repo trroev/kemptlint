@@ -1,12 +1,28 @@
 ---
+import { AREAS, areaOf } from "../lib/areas.ts"
 import { REPOSITORY } from "../lib/links.ts"
 import Search from "./search.astro"
 import styles from "./site-header.module.css"
 import ThemeButton from "./theme-button.astro"
+
+const area = areaOf(Astro.url.pathname.slice(1))
 ---
 
 <div class={styles.bar}>
   <a class={styles.brand} href="/">kemptlint</a>
+  <nav aria-label="Site" class={styles.areas}>
+    {
+      AREAS.map(({ href, id, title }) => (
+        <a
+          aria-current={id === area ? "true" : undefined}
+          class={styles.link}
+          href={href}
+        >
+          {title}
+        </a>
+      ))
+    }
+  </nav>
   <Search />
   <a class={styles.link} href={REPOSITORY}>GitHub</a>
   <ThemeButton />

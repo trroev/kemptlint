@@ -1,0 +1,58 @@
+---
+title: Getting started
+description: Install kemptlint in a repo with one command, then lint and format with it.
+---
+
+import CopyCommand from "../../../components/copy-command.astro"
+
+kemptlint installs lint and format conventions for TypeScript and React into any repo. It works with [Biome](/docs/biome/), [oxlint + oxfmt](/docs/oxlint-oxfmt/) or [ESLint + Prettier](/docs/eslint-prettier/), all held to the same tests.
+
+## Install
+
+Run this in the root of the repo:
+
+<CopyCommand />
+
+`init` asks which Toolchain you want. Then it:
+
+- installs the Toolchain
+- writes a small config that extends kemptlint
+- adds `lint` and `format` scripts to `package.json`
+- extends the shared tsconfig
+- copies `CODING_STANDARDS.md`, which tells reviewers what the tools can't check
+
+If the repo already has a linter or formatter, `init` lists the config it would delete and asks first. It only deletes files that git can restore.
+
+Running `init` again adds only what's missing.
+
+## Lint and format
+
+Run the two scripts with your package manager, `format` first:
+
+```sh
+npm run format
+npm run lint
+```
+
+`format` changes files. `lint` only reports, and fails on warnings too, so it's the one to run in CI.
+
+## Without questions
+
+Every question has a flag, for scripts and CI:
+
+```sh
+npx kemptlint init --toolchain biome --yes
+```
+
+- `--toolchain` takes `biome`, `oxlint` or `eslint`.
+- `--yes` accepts the defaults. Deleting existing config isn't one of them.
+
+Run `npx kemptlint --help` for the rest.
+
+## Choose a Toolchain
+
+Each has a page on its config and what to watch out for: [Biome](/docs/biome/), [oxlint + oxfmt](/docs/oxlint-oxfmt/) and [ESLint + Prettier](/docs/eslint-prettier/). They don't all enforce the same Conventions, and [Coverage](/conventions/) shows where they differ.
+
+## Requirements
+
+Node 22.18 or newer. kemptlint is tested on Linux in CI and on macOS by hand. Windows is untested.

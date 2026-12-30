@@ -25,11 +25,15 @@ Back can show a page exactly as it was left, from the browser's cache, without r
 - The pane stays where the reader left it. On another page than then, it also brings the current page's link into view, if its section is open.
 - On phones the pane is a closed menu. It can't scroll while closed and has no position of its own, so it's placed when it opens, and the last position is kept.
 
+- Docs and Conventions each keep their own state. Saving writes only the groups on the page, so with one shared state a docs page would close every Convention section.
+- The script finds the current page with `[aria-current="page"]`, because the links to the two parts use `aria-current="true"`.
+- The 404 page is in neither part. It shows the Conventions' sidebar and marks no part.
+
 ## When something is missing
 
 - **JavaScript:** `data-toolchain` is missing from the root element. Every Toolchain is then shown, each with its name, and the switcher, search and theme button are hidden. The theme follows the system.
 - **Storage:** reading or writing it can throw. Choices then last until the next page, and only the current page's group is open. The empty `catch` blocks are deliberate.
-- **A wide window:** beside the sidebar, less than 64rem leaves too little for the text, so headings move out of the margin. On phones the header has no room for the GitHub link, so it's in the menu, except on a page without a sidebar, which has no menu.
+- **A wide window:** beside the sidebar, less than 64rem leaves too little for the text, so headings move out of the margin. On phones the header has no room for the GitHub link, so it's in the menu, with the links to Docs and Conventions. A page without a sidebar has no menu, so there GitHub stays in the header, and the other two get a second row.
 
 ## Paper and forced colours
 

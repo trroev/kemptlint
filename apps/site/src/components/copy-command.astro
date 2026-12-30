@@ -4,7 +4,7 @@ import styles from "./copy-command.module.css"
 const COMMAND = "npx kemptlint init"
 ---
 
-<div class={styles.command} data-copy>
+<div class:list={["not-content", styles.command]} data-copy>
   <code class={styles.text}>{COMMAND}</code>
   <button class={styles.button} data-copy-text={COMMAND} type="button">
     <svg viewBox="0 0 16 16" aria-hidden="true">

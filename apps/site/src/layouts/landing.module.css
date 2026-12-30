@@ -5,6 +5,10 @@
   scrollbar-gutter: stable;
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
+
+  @media (width < 50rem) {
+    --header-height: 5.5rem;
+  }
 }
 
 :where(.page, .page *, .page ::before, .page ::after) {
