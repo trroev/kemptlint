@@ -2,28 +2,34 @@
 import NavGroup from "../components/nav-group.astro"
 import { sections } from "../lib/conventions.ts"
 import { REPOSITORY } from "../lib/links.ts"
+import { conventionLinks } from "../lib/pages.ts"
 import styles from "./sidebar.module.css"
-import { getCollection } from "astro:content"
 
 const { id: route } = Astro.locals.starlightRoute
-const pages = await getCollection("conventions")
-const published = new Set(pages.map(({ id }) => id))
+const linkTo = await conventionLinks()
 ---
 
 <div>
+  <a
+    aria-current={route === "conventions" ? "page" : undefined}
+    class={styles.link}
+    href="/conventions/"
+  >
+    Coverage
+  </a>
   {
     sections.map(({ conventions, name }) => (
       <NavGroup
         items={conventions.map(({ id, title }) => ({
           current: route === `conventions/${id}`,
-          href: published.has(id) ? `/conventions/${id}/` : undefined,
+          href: linkTo(id),
           title,
         }))}
         name={name}
       />
     ))
   }
-  <a class={styles.repository} href={REPOSITORY}>GitHub</a>
+  <a class:list={[styles.link, styles.repository]} href={REPOSITORY}>GitHub</a>
 </div>
 
 <script is:inline>
@@ -42,7 +48,8 @@ const published = new Set(pages.map(({ id }) => id))
       const { page, scroll = 0 } = load()
       pane.scrollTop = scroll
       const current = pane.querySelector("[aria-current]")
-      if (page !== location.pathname && current?.closest("details").open) {
+      const closed = current?.closest("details:not([open])")
+      if (page !== location.pathname && current && !closed) {
         const top = current.offsetTop
         const bottom = top + current.offsetHeight
         const { clientHeight, scrollTop } = pane

@@ -1,16 +1,24 @@
-.repository {
+.link {
   display: block;
-  margin-block: 1rem;
   padding-block: 0.5rem;
   color: inherit;
   font-size: 0.9375rem;
   text-decoration: none;
 
-  &:hover {
+  &:hover,
+  &[aria-current] {
     text-decoration: underline;
     text-decoration-thickness: 1px;
     text-underline-offset: 0.3em;
   }
+
+  &:focus-visible {
+    outline-offset: -2px;
+  }
+}
+
+.repository {
+  margin-block: 1rem;
 
   @media (width >= 50rem) {
     display: none;

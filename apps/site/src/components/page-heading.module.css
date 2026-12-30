@@ -1,0 +1,10 @@
+.heading {
+  font: 500 clamp(2.5rem, 4.4vw, 3.75rem) / 0.95 var(--font-display);
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+
+  code {
+    font: inherit;
+    font-style: italic;
+  }
+}

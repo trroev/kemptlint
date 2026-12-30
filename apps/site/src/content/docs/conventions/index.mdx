@@ -1,0 +1,13 @@
+---
+title: Coverage
+description: Which Conventions each Toolchain enforces by default, and where it has Gaps.
+tableOfContents: false
+prev: false
+next: false
+---
+
+import CoverageTable from "../../../components/coverage-table.astro"
+
+Every Convention has a file that breaks it and nothing else. A tick means the Toolchain's default config fails on that file. A Gap means it doesn't, so `init` adds a line to `CODING_STANDARDS.md` for reviewers to check.
+
+<CoverageTable />

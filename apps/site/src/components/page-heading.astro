@@ -1,0 +1,10 @@
+---
+import InlineCode from "./inline-code.astro"
+import styles from "./page-heading.module.css"
+
+type Props = { title: string }
+
+const { title } = Astro.props
+---
+
+<h1 class={styles.heading} id="_top"><InlineCode text={title} /></h1>
