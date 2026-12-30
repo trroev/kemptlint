@@ -4,4 +4,4 @@ description: Why kemptlint ends lines with LF, not CRLF, and how to stop Git on 
 invisible: true
 ---
 
-Windows traditionally ends lines with two characters (CRLF), macOS and Linux with one (LF). You can't see the difference, but a file that switches shows every line as changed in the diff. Git on Windows may check files out with CRLF; `* text=auto eol=lf` in `.gitattributes` stops that.
+You can't see a line ending, but it's still part of the file. Windows traditionally uses two characters (CRLF), macOS and Linux just one (LF). When an editor switches a file from one to the other, the diff shows every line as changed, and the real change gets lost. Git for Windows checks files out with CRLF by default. To stop that, put `* text=auto eol=lf` in `.gitattributes`.

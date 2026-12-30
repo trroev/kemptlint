@@ -5,4 +5,4 @@ fixture: simple.ts
 mistake: Array<string>
 ---
 
-`T[]` and `Array<T>` mean the same, so this only picks one. `T[]` is shorter, and it's what the TypeScript handbook shows first. Read-only arrays are `readonly T[]`. Not everyone agrees: Google's style guide switches to `Array<T>` for complex element types.
+`Array<T>` and `T[]` are the same type, so using both only makes a reader look for a difference that isn't there. `T[]` is shorter, and it's the one the TypeScript handbook teaches first. It works for every element type: put a union in parentheses, as in `(string | undefined)[]`. When an array shouldn't change, write `readonly T[]`.

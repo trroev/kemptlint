@@ -4,4 +4,4 @@ description: Why kemptlint bans files that import each other, how to break a cyc
 mistake: ['"./odd"', '"./even"']
 ---
 
-Files in a cycle can't all load first, so one may use an import before it has a value. Whether it breaks depends on which file is loaded first. This example works, because each function is only called later. Put code that needs each other in one file, or move the shared part to a third.
+When two files import each other, one of them has to run before the other's exports have a value. If it uses one straight away, the code breaks, and whether that happens can depend on which file was loaded first. The example below gets away with it, because each function is only called later. When two files need each other, put the code in one file, or move what they share to a third.
