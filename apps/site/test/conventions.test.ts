@@ -184,8 +184,8 @@ const BROKEN: Record<
       }),
     message: "no-semicolons: oxlint + oxfmt doesn't catch the wrong example",
   },
-  "a linter doesn't catch a wrong example": {
-    change: rewrite("src/examples/no-any/wrong.ts", "export const any = 42\n"),
+  "a wrong example only breaks another Convention's Rule": {
+    change: rewrite("src/examples/no-any/wrong.ts", "export var any = 42\n"),
     message:
       "no-any: Biome doesn't catch the wrong example\nno-any: oxlint + oxfmt doesn't catch the wrong example\nno-any: ESLint + Prettier doesn't catch the wrong example",
   },
@@ -204,7 +204,8 @@ const BROKEN: Record<
   },
   "a right example is badly formatted": {
     change: rewrite(RIGHT, "export const name = 'Ada'\n"),
-    message: "no-any: ESLint + Prettier rejects the right example (format)",
+    message:
+      "no-any: Biome rejects the right example (format)\nno-any: oxlint + oxfmt rejects the right example (format)\nno-any: ESLint + Prettier rejects the right example (format)",
   },
   "a right example fails in a Toolchain with a Gap": {
     change: rewrite(
