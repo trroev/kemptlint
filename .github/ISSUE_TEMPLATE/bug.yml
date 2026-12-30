@@ -1,0 +1,50 @@
+name: Bug report
+description: Something in kemptlint doesn't work as it should
+labels: [bug]
+body:
+  - type: input
+    id: version
+    attributes:
+      label: kemptlint version
+      placeholder: 0.2.0
+    validations:
+      required: true
+  - type: dropdown
+    id: toolchain
+    attributes:
+      label: Toolchain
+      options:
+        - Biome
+        - oxlint + oxfmt
+        - ESLint + Prettier
+        - More than one, or not sure
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: How to reproduce it
+      description: The smallest code or repo that shows the problem, and the command you ran.
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: What happened
+      description: Include the full output. Remove anything private first.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: Your operating system, and the versions of Node, your package manager and the linter or formatter.
+      placeholder: macOS 26, Node 24.15, pnpm 12.30, Biome 2.6.11
+    validations:
+      required: true
