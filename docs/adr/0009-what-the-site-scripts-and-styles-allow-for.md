@@ -49,6 +49,15 @@ Back can show a page exactly as it was left, from the browser's cache, without r
 - The browser's own clear button is hidden, because "Close" is beside it and Escape clears the field too.
 - With Caps Lock on, the shortcut's key is `K`. A held key repeats, and would open and close search over and over, so repeats are ignored, but still stop the browser's own action.
 
+## The Coverage table
+
+- **"Gaps only" counts the Toolchains whose column headings are visible.** On a small screen that's one, elsewhere three. The script asks the browser instead of repeating the breakpoint, which is only in the CSS. It asks again when the window's size or `data-toolchain` changes, which also covers Back.
+- **The filter runs again on every `pageshow`**, because the browser can restore the controls after the script has run.
+- **Without JavaScript, a small screen stacks the cells**, each with its Toolchain's name, because there's no switcher to choose one. The headings are then hidden only visually, so that screen readers keep them.
+- **Paper shows every Toolchain**, whatever its width, because a reader can't switch there. Rows that are filtered out stay hidden, and the status line says how many are shown.
+- **Search skips the table**, or this page would turn up for almost every Convention, often above the Convention's own page. The words around the table are still found.
+- **The column headings stick below the site's header.** The page's scroll padding grows by their height, or they would cover a focused link.
+
 ## Layout
 
 - Starlight's styles are in cascade layers, so ours win without `!important`. It puts a margin above every block that follows another, which margin rows reset.

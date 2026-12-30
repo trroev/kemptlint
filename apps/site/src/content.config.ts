@@ -1,3 +1,5 @@
+import { docsLoader } from "@astrojs/starlight/loaders"
+import { docsSchema } from "@astrojs/starlight/schema"
 import { glob } from "astro/loaders"
 import { z } from "astro/zod"
 
@@ -25,4 +27,5 @@ export const collections = {
         "Give the page either a mistake or invisible: true"
       ),
   }),
+  docs: defineCollection({ loader: docsLoader(), schema: docsSchema() }),
 }

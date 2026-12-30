@@ -1,10 +1,11 @@
 ---
-import Default from "@astrojs/starlight/components/PageTitle.astro"
-
 import ConventionTitle from "../components/convention-title.astro"
+import PageHeading from "../components/page-heading.astro"
 import { findConvention } from "../lib/conventions.ts"
+import styles from "./page-title.module.css"
 
-const [folder, id = ""] = Astro.locals.starlightRoute.id.split("/")
+const { entry, id: route } = Astro.locals.starlightRoute
+const [folder, id = ""] = route.split("/")
 const convention = folder === "conventions" ? findConvention(id) : undefined
 ---
 
@@ -16,6 +17,8 @@ const convention = folder === "conventions" ? findConvention(id) : undefined
       title={convention.title}
     />
   ) : (
-    <Default />
+    <div class={styles.title}>
+      <PageHeading title={entry.data.title} />
+    </div>
   )
 }

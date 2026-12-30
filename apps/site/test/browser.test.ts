@@ -4,9 +4,11 @@ import { after, describe, test } from "node:test"
 import { AxeBuilder } from "@axe-core/playwright"
 import { expect } from "@playwright/test"
 
+import { conventions } from "../../../packages/kemptlint/src/conventions.ts"
 import { serve } from "../test-support/browser.ts"
 import { publish } from "../test-support/pages.ts"
 
+const COVERAGE = "/conventions/"
 const NO_ANY = "/conventions/no-any/"
 const NO_ENUM = "/conventions/no-enum/"
 const NO_TS_IGNORE = "/conventions/no-ts-ignore/"
@@ -1014,6 +1016,7 @@ test("nothing scrolls sideways at 360px wide", async () => {
   const { page } = opened
   const width = () => page.evaluate(() => document.documentElement.scrollWidth)
   for (const url of [
+    COVERAGE,
     NO_ANY,
     NO_ENUM,
     NO_TS_IGNORE,
@@ -1079,5 +1082,385 @@ describe("automated accessibility checks pass", () => {
       await expect(summaryIn(page, "Types")).toBeVisible()
       expect(await violationsOn(page)).toEqual([])
     })
+  }
+})
+
+describe("the Coverage table", () => {
+  type Toolchain = "biome" | "eslint" | "oxlint"
+  type Listed = { section: string; title: string } & Record<
+    Toolchain,
+    {
+      format?: object
+      gap?: string
+      lint?: object
+      notes?: readonly string[]
+    }
+  >
+
+  const list = Object.entries<Listed>(conventions)
+  const total = list.length
+  const plain = (text: string) => text.replaceAll("`", "")
+  const titles = (kept: (convention: Listed, id: string) => boolean) =>
+    list
+      .filter(([id, convention]) => kept(convention, id))
+      .map(([, { title }]) => plain(title))
+  const gapsIn = (...toolchains: Toolchain[]) =>
+    titles((convention) =>
+      toolchains.some((toolchain) => convention[toolchain].gap !== undefined)
+    )
+
+  const PHONE = { height: 740, width: 360 }
+  const WIDE = { height: 900, width: 1280 }
+
+  const table = (page: Page) => page.getByRole("table", { name: "Coverage" })
+  const rows = (page: Page) =>
+    table(page).locator('th[scope="row"]').filter({ visible: true })
+  const sectionsOf = (page: Page) =>
+    table(page).locator('th[scope="rowgroup"]').filter({ visible: true })
+  const headings = (page: Page) =>
+    table(page).locator("thead th").filter({ visible: true })
+  const filter = (page: Page) => page.getByRole("searchbox", { name: "Filter" })
+  const gapsOnly = (page: Page) =>
+    page.getByRole("checkbox", { name: "Gaps only" })
+  const status = (page: Page) => page.getByRole("main").getByRole("status")
+
+  const namesInCells = (page: Page) =>
+    table(page)
+      .locator("td")
+      .getByText(/^(Biome|oxlint \+ oxfmt|ESLint \+ Prettier)$/)
+      .filter({ visible: true })
+
+  const overflowOf = (page: Page) =>
+    page.evaluate(() => {
+      const { clientWidth, scrollWidth } = document.documentElement
+      return scrollWidth - clientWidth
+    })
+
+  test("matches the Canonical rule list", async () => {
+    await using opened = await site.open({ viewport: WIDE })
+    const { page } = opened
+    await page.goto(COVERAGE)
+    const shown = await table(page).evaluate((element) => {
+      const textOf = (node: Element | null | undefined) =>
+        (node?.textContent ?? "").replace(/\s+/g, " ").trim()
+      return [...element.querySelectorAll("tbody")].flatMap((body) => {
+        const section = textOf(body.querySelector('th[scope="rowgroup"]'))
+        return [...body.querySelectorAll('tr:has(th[scope="row"])')].map(
+          (row) => ({
+            cells: [...row.querySelectorAll("td")].map((cell) => {
+              const bold = textOf(cell.querySelector("strong"))
+              const notes = [...cell.querySelectorAll("a")].map((link) =>
+                textOf(document.querySelector(link.getAttribute("href") ?? ""))
+              )
+              const state = textOf(cell.lastElementChild)
+              return { bold, notes, state }
+            }),
+            section,
+            title: textOf(row.querySelector("th")),
+          })
+        )
+      })
+    })
+    const numbers = [
+      ...new Set(
+        list.flatMap(([, { biome, eslint, oxlint }]) =>
+          [biome, oxlint, eslint].flatMap(({ notes = [] }) => notes)
+        )
+      ),
+    ]
+    const expected = list.map(
+      ([, { biome, eslint, oxlint, section, title }]) => ({
+        cells: [biome, oxlint, eslint].map(({ gap, notes = [] }) => ({
+          bold: gap === undefined ? "" : "Gap",
+          notes: notes.map(plain),
+          state:
+            gap === undefined
+              ? [
+                  "Covered",
+                  ...notes.map((note) => `Note ${numbers.indexOf(note) + 1}`),
+                ].join(" ")
+              : `Gap: ${plain(gap)}`,
+        })),
+        section,
+        title: plain(title),
+      })
+    )
+    expect(shown).toEqual(expected)
+    await expect(headings(page)).toHaveText([
+      "Convention",
+      "Biome",
+      "oxlint + oxfmt",
+      "ESLint + Prettier",
+    ])
+  })
+
+  test("shows a tick that only sighted readers get, and a bold Gap", async () => {
+    await using opened = await site.open({ viewport: WIDE })
+    const { page } = opened
+    await page.goto(COVERAGE)
+    const row = table(page).getByRole("row", { name: "No enum" })
+    const covered = row.getByRole("cell", { name: "Covered" }).first()
+    await expect(covered.locator("svg")).toBeVisible()
+    await expect(covered.locator("svg")).toHaveAttribute("aria-hidden", "true")
+    await expect(row.getByText("Gap", { exact: true })).toHaveCSS(
+      "font-weight",
+      "700"
+    )
+  })
+
+  test("links each row to its page, once it has one", async () => {
+    await using opened = await site.open({ viewport: WIDE })
+    const { page } = opened
+    await page.goto(COVERAGE)
+    const linked = await rows(page)
+      .getByRole("link")
+      .evaluateAll((all) => all.map((link) => link.getAttribute("href")))
+    const exists = await Promise.all(
+      list.map(async ([id]) => {
+        const url = `/conventions/${id}/`
+        return (await page.request.get(url)).ok() ? [url] : []
+      })
+    )
+    expect(linked).toEqual(exists.flat())
+    expect(linked).toContain(NO_ANY)
+    expect(linked.length).toBeLessThan(total)
+  })
+
+  test("filters by text, in the title or the id", async () => {
+    await using opened = await site.open({ viewport: WIDE })
+    const { page } = opened
+    await page.goto(COVERAGE)
+    await expect(status(page)).toHaveText("")
+    await expect(rows(page)).toHaveCount(total)
+
+    await filter(page).fill("  ENUM no ")
+    await expect(rows(page)).toHaveText(["No enum"])
+    await expect(sectionsOf(page)).toHaveText(["Types"])
+    await expect(status(page)).toHaveText(`1 of ${total} shown`)
+
+    await filter(page).fill("union")
+    await expect(rows(page)).toHaveText([
+      "A switch over a union handles every case",
+    ])
+
+    for (const typed of ["T[], not", "`T[]`, not"]) {
+      await filter(page).fill(typed)
+      await expect(rows(page)).toHaveText(["T[], not Array<T>"])
+    }
+
+    await filter(page).fill("max-params")
+    await expect(rows(page)).toHaveText(titles((_, id) => id === "max-params"))
+
+    await filter(page).fill("xyzzy")
+    await expect(rows(page)).toHaveCount(0)
+    await expect(sectionsOf(page)).toHaveCount(0)
+    await expect(status(page)).toHaveText("Nothing matches")
+
+    await filter(page).fill(" ")
+    await expect(rows(page)).toHaveCount(total)
+    await expect(status(page)).toHaveText("")
+  })
+
+  test("shows only Gaps, alone and together with the text", async () => {
+    await using opened = await site.open({ viewport: WIDE })
+    const { page } = opened
+    await page.goto(COVERAGE)
+    await gapsOnly(page).check()
+    const gaps = gapsIn("biome", "oxlint", "eslint")
+    await expect(rows(page)).toHaveText(gaps)
+    await expect(status(page)).toHaveText(`${gaps.length} of ${total} shown`)
+
+    await filter(page).fill("enum")
+    await expect(rows(page)).toHaveText(["No enum"])
+    await filter(page).fill("no any")
+    await expect(status(page)).toHaveText("Nothing matches")
+    await gapsOnly(page).uncheck()
+    await expect(rows(page).first()).toHaveText("No any")
+  })
+
+  test("shows one Toolchain at a time on a small screen", async () => {
+    await using opened = await site.open({ viewport: PHONE })
+    const { page } = opened
+    await page.goto(COVERAGE)
+    await expect(headings(page)).toHaveText(["Convention", "Biome"])
+    await expect(namesInCells(page)).toHaveCount(0)
+    await expect(
+      table(page).locator("td").filter({ visible: true })
+    ).toHaveCount(total)
+    await gapsOnly(page).check()
+    await expect(rows(page)).toHaveText(gapsIn("biome"))
+
+    await page.getByRole("radio", { name: "oxlint + oxfmt" }).click()
+    await expect(headings(page)).toHaveText(["Convention", "oxlint + oxfmt"])
+    await expect(rows(page)).toHaveText(gapsIn("oxlint"))
+
+    await page.setViewportSize(WIDE)
+    await expect(headings(page)).toHaveCount(4)
+    await expect(rows(page)).toHaveText(gapsIn("biome", "oxlint", "eslint"))
+    await expect(page.getByRole("radio")).toHaveCount(0)
+
+    await page.setViewportSize({ height: 740, width: 1023 })
+    await expect(page.getByRole("radio")).toHaveCount(3)
+    await expect(rows(page)).toHaveText(gapsIn("oxlint"))
+    await page.goto(NO_ANY)
+    await expect(
+      page.getByRole("radio", { name: "oxlint + oxfmt" })
+    ).toBeChecked()
+  })
+
+  test("never scrolls sideways on a small screen", async () => {
+    await using opened = await site.open({ isMobile: true, viewport: PHONE })
+    const { page } = opened
+    await page.goto(COVERAGE)
+    for (const radio of await page.getByRole("radio").all()) {
+      await radio.click()
+      expect(await overflowOf(page)).toBe(0)
+    }
+  })
+
+  test("shows everything without JavaScript, and no controls", async () => {
+    await using opened = await site.open({
+      javaScriptEnabled: false,
+      viewport: WIDE,
+    })
+    const { page } = opened
+    await page.goto(COVERAGE)
+    const names = table(page).locator("td").getByText("ESLint + Prettier")
+    for (const viewport of [WIDE, PHONE]) {
+      await page.setViewportSize(viewport)
+      await expect(rows(page)).toHaveCount(total)
+      await expect(
+        table(page).locator("td").filter({ visible: true })
+      ).toHaveCount(total * 3)
+      await expect(names.filter({ visible: true })).toHaveCount(
+        viewport === PHONE ? total : 0
+      )
+      await expect(page.getByRole("radio")).toHaveCount(0)
+      await expect(filter(page)).toBeHidden()
+      await expect(gapsOnly(page)).toBeHidden()
+    }
+    await expect(
+      table(page).getByRole("columnheader", { name: "Biome" })
+    ).toHaveCount(1)
+    expect(await overflowOf(page)).toBeLessThanOrEqual(0)
+    await page.emulateMedia({ media: "print" })
+    await expect(headings(page)).toHaveCount(4)
+    await expect(namesInCells(page)).toHaveCount(0)
+  })
+
+  test("prints every Toolchain, and no controls", async () => {
+    await using opened = await site.open({
+      viewport: { height: 1000, width: 760 },
+    })
+    const { page } = opened
+    await page.goto(COVERAGE)
+    await expect(headings(page)).toHaveCount(2)
+    await page.emulateMedia({ media: "print" })
+    await expect(headings(page)).toHaveCount(4)
+    await expect(page.getByRole("radio")).toHaveCount(0)
+    await expect(filter(page)).toBeHidden()
+    await expect(gapsOnly(page)).toBeHidden()
+  })
+
+  test("agrees with its controls after going back", async () => {
+    await using opened = await site.open({ viewport: PHONE })
+    const { page } = opened
+    await page.goto(COVERAGE)
+    await gapsOnly(page).check()
+    await page.evaluate(() => {
+      document.documentElement.dataset.left = ""
+    })
+    await page.goto(NO_ANY)
+    await page.getByRole("radio", { name: "oxlint + oxfmt" }).click()
+    await goBack(page)
+    await expect(gapsOnly(page)).toBeChecked()
+    await expect(headings(page)).toHaveText(["Convention", "oxlint + oxfmt"])
+    await expect(rows(page)).toHaveText(gapsIn("oxlint"))
+  })
+
+  test("agrees with its controls after going back to a page loaded again", async () => {
+    await using opened = await site.open({ viewport: WIDE })
+    const { page } = opened
+    await page.goto(COVERAGE)
+    await page.evaluate(() => {
+      open("about:blank")
+    })
+    await filter(page).fill("enum")
+    await gapsOnly(page).check()
+    await rows(page).getByRole("link").click()
+    await expect(page).toHaveURL(NO_ENUM)
+    await page.goBack()
+    await expect(filter(page)).toHaveValue("enum")
+    await expect(gapsOnly(page)).toBeChecked()
+    await expect(rows(page)).toHaveText(["No enum"])
+  })
+
+  test("keeps its headings in view, and a focused link clear of them", async () => {
+    await using opened = await site.open({ viewport: WIDE })
+    const { page } = opened
+    await page.goto(COVERAGE)
+    const target = rows(page).getByRole("link").last()
+    await target.focus()
+    await page.keyboard.press("Tab")
+    await target.evaluate((element) => {
+      scrollBy(0, element.getBoundingClientRect().top - 80)
+    })
+    await page.keyboard.press("Shift+Tab")
+    await expect(target).toBeFocused()
+    const heading = await headings(page).first().boundingBox()
+    const banner = await page.getByRole("banner").boundingBox()
+    const link = await page.locator(":focus").boundingBox()
+    expect(heading?.y).toBe(banner?.height)
+    expect(link?.y).toBeGreaterThanOrEqual(
+      (heading?.y ?? 0) + (heading?.height ?? 0)
+    )
+  })
+
+  test("stays out of search, which finds the Conventions' own pages", async () => {
+    await using opened = await site.open({ viewport: WIDE })
+    const { page } = opened
+    await page.goto(COVERAGE)
+    await page.getByRole("button", { name: "Search" }).click()
+    const dialog = page.getByRole("dialog", { name: "Search" })
+    await page.keyboard.type("enum")
+    await expect(dialog.getByRole("link", { name: "No enum" })).toBeVisible()
+    await expect(dialog.getByRole("link", { name: "Coverage" })).toHaveCount(0)
+    await dialog.getByRole("searchbox").fill("tick")
+    await expect(dialog.getByRole("link", { name: "Coverage" })).toBeVisible()
+  })
+
+  test("is linked at the top of the sidebar", async () => {
+    await using opened = await site.open({ viewport: WIDE })
+    const { page } = opened
+    await page.goto(NO_ANY)
+    const link = page
+      .getByRole("navigation", { name: "Main" })
+      .getByRole("link")
+      .first()
+    await expect(link).toHaveText("Coverage")
+    await expect(link).not.toHaveAttribute("aria-current")
+    await link.click()
+    await expect(page).toHaveURL(COVERAGE)
+    await expect(link).toHaveAttribute("aria-current", "page")
+    await expect(summaryIn(page, "Types")).toBeVisible()
+    await summaryIn(page, "Async").click()
+    await page.reload()
+    await expect(groupIn(page, "Async")).toHaveAttribute("open")
+  })
+
+  for (const colorScheme of ["light", "dark"] as const) {
+    for (const viewport of [WIDE, PHONE]) {
+      test(`passes accessibility checks at ${viewport.width}px, in ${colorScheme}`, async () => {
+        await using opened = await site.open({ colorScheme, viewport })
+        const { page } = opened
+        await page.goto(COVERAGE)
+        expect(await violationsOn(page)).toEqual([])
+        await gapsOnly(page).check()
+        expect(await violationsOn(page)).toEqual([])
+        await filter(page).fill("xyzzy")
+        await expect(status(page)).toHaveText("Nothing matches")
+        expect(await violationsOn(page)).toEqual([])
+      })
+    }
   }
 })

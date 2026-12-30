@@ -1,0 +1,124 @@
+---
+import { TOOLCHAIN_NAMES } from "../../../../packages/kemptlint/src/generate.ts"
+import { TOOLCHAINS } from "../../../../packages/kemptlint/src/shape.ts"
+import { coverage, notes } from "../lib/coverage.ts"
+import { conventionLinks } from "../lib/pages.ts"
+import styles from "./coverage-table.module.css"
+import InlineCode from "./inline-code.astro"
+import ToolchainSwitcher from "./toolchain-switcher.astro"
+import hidden from "./visually-hidden.module.css"
+
+const linkTo = await conventionLinks()
+---
+
+<div class:list={["not-content", styles.coverage]} data-pagefind-ignore>
+  <div class={styles.controls}>
+    <label class={styles.filter}>
+      Filter
+      <input
+        class={styles.input}
+        data-coverage-text
+        spellcheck="false"
+        type="search"
+      />
+    </label>
+    <label class={styles.gaps}>
+      <input data-coverage-gaps type="checkbox" />
+      Gaps only
+    </label>
+  </div>
+  <div class={styles.switcher}><ToolchainSwitcher /></div>
+  <p class={styles.status} data-coverage-status role="status"></p>
+  <table aria-labelledby="_top" class={styles.table} data-coverage-table>
+    <thead>
+      <tr>
+        <th scope="col">Convention</th>
+        {
+          TOOLCHAINS.map((toolchain) => (
+            <th data-coverage-column={toolchain} scope="col">
+              {TOOLCHAIN_NAMES[toolchain]}
+            </th>
+          ))
+        }
+      </tr>
+    </thead>
+    {
+      coverage.map(({ conventions, name }) => (
+        <tbody>
+          <tr>
+            <th
+              class={styles.section}
+              colspan={TOOLCHAINS.length + 1}
+              scope="rowgroup"
+            >
+              {name}
+            </th>
+          </tr>
+          {conventions.map(({ entries, id, title }) => {
+            const href = linkTo(id)
+            return (
+              <tr data-coverage-row={`${title} ${id}`}>
+                <th class={styles.convention} scope="row">
+                  {href === undefined ? (
+                    <InlineCode text={title} />
+                  ) : (
+                    <a href={href}>
+                      <InlineCode text={title} />
+                    </a>
+                  )}
+                </th>
+                {entries.map(({ name: toolchainName, toolchain, ...entry }) => (
+                  <td
+                    data-coverage-column={toolchain}
+                    data-coverage-gap={"gap" in entry ? "" : undefined}
+                  >
+                    <span class={styles.name}>{toolchainName}</span>
+                    {"gap" in entry ? (
+                      <span>
+                        <strong>Gap</strong>: <InlineCode text={entry.gap} />
+                      </span>
+                    ) : (
+                      <span class={styles.covered}>
+                        <svg viewBox="0 0 16 16" aria-hidden="true">
+                          <path d="M3 8.5l3.5 3.5L13 4.5" />
+                        </svg>
+                        <span class={hidden.hidden}>Covered</span>
+                        {entry.notes.map((note) => {
+                          const number = notes.indexOf(note) + 1
+                          return (
+                            <Fragment>
+                            {" "}
+                            <a class={styles.reference} href={`#note-${number}`}>
+                              <span class={hidden.hidden}>Note </span>
+                              {number}
+                            </a>
+                            </Fragment>
+                          )
+                        })}
+                      </span>
+                    )}
+                  </td>
+                ))}
+              </tr>
+            )
+          })}
+        </tbody>
+      ))
+    }
+  </table>
+  <ol class={styles.notes}>
+    {
+      notes.map((note, index) => (
+        <li id={`note-${index + 1}`}>
+          <InlineCode text={note} />
+        </li>
+      ))
+    }
+  </ol>
+</div>
+
+<script>
+  import { startCoverageFilter } from "../lib/coverage-filter.ts"
+
+  startCoverageFilter()
+</script>

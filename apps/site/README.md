@@ -34,6 +34,12 @@ Copy lives in Markdown, so it can be reworded without touching a component. Use 
 - Components hold layout and behaviour. The only words in them are short interface labels, such as "Copy".
 - Text from the Canonical rule list, such as Rules and Gaps, is generated. Don't repeat it in Markdown.
 
+## Docs pages
+
+Every other page is Markdown or MDX in `src/content/docs`, Starlight's own collection. Its path is its address: `conventions/index.mdx` is `/conventions/`.
+
+That page is the Coverage table. The words around it are in the MDX file, and the table is generated from the Canonical rule list, so a new Convention needs no change there. A row links to its Convention's page once that page exists.
+
 ## Convention pages
 
 Each Convention has one file in `src/content/conventions`, named after its id in the Canonical rule list (`packages/kemptlint/src/conventions.ts`). It holds the title, exactly as in the list, a description, the Rationale and one of these:
@@ -67,7 +73,7 @@ The design also relies on parts of Starlight that can change in any version. On 
 - **Overrides**, in `src/overrides`. Compare each with Starlight's own version:
   - `Head` adds the fonts, and the script that restores the reader's choices before the first paint. It also renders Starlight's own.
   - `Header` replaces the title, search, social links and theme select.
-  - `PageTitle` replaces the title on convention pages, and renders Starlight's own elsewhere.
+  - `PageTitle` replaces the title, with the Convention's number and Section on convention pages.
   - `Sidebar` replaces the list, the way it's remembered, and the menu's footer on phones.
 - **Internal class names**, in `src/styles/starlight.css`: `.page > .header`, `.content-panel`, `.sl-markdown-content`, `.sl-menu-button` and `.not-content`. The last is also on our own components, to keep Starlight's Markdown styles off them. All the `--sl-*` variables are set there too.
 - **Internal names in our components:**
@@ -75,6 +81,7 @@ The design also relies on parts of Starlight that can change in any version. On 
   - the `_top` id on the title, which the skip link and the table of contents point to
   - the `starlight-theme` key in `localStorage` and the `data-theme` attribute, which Starlight's `ThemeProvider` sets before the first paint. A missing key means auto.
   - the route's `id`, such as `conventions/no-any`
+  - the `--sl-nav-height` variable and the `scroll-padding-top` Starlight sets from it, which the Coverage table raises by the height of its own headings
   - the `data-has-sidebar` attribute, for whether a page has a menu on phones
 - **Internal modules:** none is imported. Search calls [Pagefind's API](https://pagefind.app/docs/api/) at `/pagefind/pagefind.js`, where Starlight writes the index.
 - **Cascade layers:** Starlight's styles are in layers and ours aren't, so ours win. If that changes, the design breaks in many places at once.

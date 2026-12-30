@@ -1,0 +1,249 @@
+:root:has(.table) {
+  --table-heading-height: 3.5rem;
+
+  scroll-padding-block-start: calc(
+    var(--sl-nav-height) +
+    var(--table-heading-height) +
+    1.5rem
+  );
+}
+
+.coverage {
+  margin-block-start: 2rem;
+
+  code {
+    font-size: 0.875em;
+    overflow-wrap: anywhere;
+  }
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 0.75rem 2rem;
+
+  :root:not([data-toolchain]) & {
+    display: none;
+  }
+
+  @media print {
+    display: none;
+  }
+}
+
+.filter {
+  flex: 0 1 20rem;
+  color: var(--color-text-quiet);
+  font-size: 0.9375rem;
+}
+
+.input {
+  display: block;
+  inline-size: 100%;
+  min-block-size: 2.75rem;
+  padding: 0;
+  border: 0;
+  border-block-end: 1px solid var(--color-border-control);
+  border-radius: 0;
+  background: none;
+  color: var(--color-text);
+  font-size: 1.125rem;
+}
+
+.gaps {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-block-size: 2.75rem;
+  cursor: pointer;
+
+  input {
+    inline-size: 1.125rem;
+    block-size: 1.125rem;
+    margin: 0;
+    accent-color: var(--color-text);
+    cursor: pointer;
+  }
+}
+
+.switcher {
+  margin-block-start: 1rem;
+
+  @media (width >= 64rem) {
+    display: none;
+  }
+}
+
+.status {
+  min-block-size: 1.5rem;
+  margin-block: 1rem 0.5rem;
+  color: var(--color-text-quiet);
+  font-size: 0.9375rem;
+  line-height: 1.5rem;
+
+  :root:not([data-toolchain]) & {
+    display: none;
+  }
+}
+
+.table {
+  inline-size: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+
+  th,
+  td {
+    position: relative;
+    inline-size: 22%;
+    padding: 0.625rem 1rem 0.625rem 0;
+    border-block-end: 1px solid var(--color-border);
+    text-align: start;
+    vertical-align: top;
+  }
+
+  thead th {
+    block-size: var(--table-heading-height);
+    padding-block: 0.25rem;
+    border-color: var(--color-border-strong);
+    background: var(--color-background);
+    line-height: 1.3;
+    vertical-align: middle;
+
+    @media screen {
+      position: sticky;
+      inset-block-start: var(--sl-nav-height);
+      z-index: 1;
+    }
+  }
+
+  th:first-child {
+    inline-size: 34%;
+  }
+
+  th:last-child,
+  td:last-child {
+    padding-inline-end: 0;
+  }
+
+  tr {
+    break-inside: avoid;
+  }
+
+  @media screen and (width < 64rem) {
+    th:first-child {
+      inline-size: 50%;
+    }
+
+    :root[data-toolchain="biome"]
+      &
+      [data-coverage-column]:not([data-coverage-column="biome"]),
+    :root[data-toolchain="oxlint"]
+      &
+      [data-coverage-column]:not([data-coverage-column="oxlint"]),
+    :root[data-toolchain="eslint"]
+      &
+      [data-coverage-column]:not([data-coverage-column="eslint"]) {
+      display: none;
+    }
+
+    :root:not([data-toolchain]) & {
+      thead {
+        position: absolute;
+        inline-size: 1px;
+        block-size: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+      }
+
+      tbody th,
+      td {
+        display: block;
+        inline-size: auto;
+        padding-inline-end: 0;
+      }
+
+      td {
+        display: grid;
+        grid-template-columns: 9rem minmax(0, 1fr);
+        gap: 1rem;
+      }
+
+      .convention,
+      td:not(:last-child) {
+        padding-block-end: 0;
+        border: 0;
+      }
+    }
+  }
+}
+
+.table .section {
+  padding-block: 2rem 0.5rem;
+  font: 600 1.375rem / 1.2 var(--font-display);
+}
+
+.table .convention {
+  font-weight: 400;
+
+  a {
+    color: inherit;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.25em;
+  }
+}
+
+.name {
+  color: var(--color-text-quiet);
+
+  @media print {
+    display: none;
+  }
+
+  @media (width >= 64rem) {
+    display: none;
+  }
+
+  :root[data-toolchain] & {
+    display: none;
+  }
+}
+
+.covered {
+  display: flex;
+  align-items: center;
+  min-block-size: 1.5rem;
+
+  svg {
+    inline-size: 1rem;
+    block-size: 1rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.75;
+  }
+}
+
+.reference {
+  display: grid;
+  place-items: center;
+  min-inline-size: 1.5rem;
+  block-size: 1.5rem;
+  color: var(--color-text-quiet);
+  font-size: 0.8125rem;
+  text-underline-offset: 0.2em;
+}
+
+.notes {
+  max-inline-size: 42rem;
+  margin-block: 2rem 0;
+  padding-inline-start: 1.5rem;
+  color: var(--color-text-quiet);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+
+  li + li {
+    margin-block-start: 0.5rem;
+  }
+}
