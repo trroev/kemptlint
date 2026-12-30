@@ -1,0 +1,9 @@
+---
+import styles from "./closing.module.css"
+import CopyCommand from "./copy-command.astro"
+---
+
+<section class={styles.closing}>
+  <slot />
+  <div class={styles.command}><CopyCommand /></div>
+</section>

@@ -5,9 +5,11 @@ import { AxeBuilder } from "@axe-core/playwright"
 import { expect } from "@playwright/test"
 
 import { conventions } from "../../../packages/kemptlint/src/conventions.ts"
+import { SECTIONS } from "../../../packages/kemptlint/src/shape.ts"
 import { serve } from "../test-support/browser.ts"
 import { publish } from "../test-support/pages.ts"
 
+const LANDING = "/"
 const COVERAGE = "/conventions/"
 const NO_ANY = "/conventions/no-any/"
 const NO_ENUM = "/conventions/no-enum/"
@@ -649,28 +651,30 @@ describe("without JavaScript", () => {
   })
 })
 
-test("the header stays in view, and is solid when the system asks for less transparency", async () => {
-  await using opened = await site.open({
-    colorScheme: "light",
-    viewport: { height: 300, width: 1280 },
+for (const url of [LANDING, NO_ANY]) {
+  test(`the header on ${url} stays in view, and is solid when the system asks for less transparency`, async () => {
+    await using opened = await site.open({
+      colorScheme: "light",
+      viewport: { height: 300, width: 1280 },
+    })
+    const { page } = opened
+    await page.goto(url)
+    await page.mouse.wheel(0, 200)
+    const header = page.getByRole("banner")
+    await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(0)
+    await expect(header).toBeInViewport({ ratio: 1 })
+    await expect(header).toHaveCSS("backdrop-filter", /blur/)
+    const devtools = await page.context().newCDPSession(page)
+    await devtools.send("Emulation.setEmulatedMedia", {
+      features: [
+        { name: "prefers-color-scheme", value: "light" },
+        { name: "prefers-reduced-transparency", value: "reduce" },
+      ],
+    })
+    await expect(header).toHaveCSS("backdrop-filter", "none")
+    await expect(header).toHaveCSS("background-color", LIGHT)
   })
-  const { page } = opened
-  await page.goto(NO_ANY)
-  await page.mouse.wheel(0, 200)
-  const header = page.getByRole("banner")
-  await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(0)
-  await expect(header).toBeInViewport({ ratio: 1 })
-  await expect(header).toHaveCSS("backdrop-filter", /blur/)
-  const devtools = await page.context().newCDPSession(page)
-  await devtools.send("Emulation.setEmulatedMedia", {
-    features: [
-      { name: "prefers-color-scheme", value: "light" },
-      { name: "prefers-reduced-transparency", value: "reduce" },
-    ],
-  })
-  await expect(header).toHaveCSS("backdrop-filter", "none")
-  await expect(header).toHaveCSS("background-color", LIGHT)
-})
+}
 
 test("the switcher marks the saved Toolchain before the page's scripts load", async () => {
   await using opened = await site.open()
@@ -1016,6 +1020,7 @@ test("nothing scrolls sideways at 360px wide", async () => {
   const { page } = opened
   const width = () => page.evaluate(() => document.documentElement.scrollWidth)
   for (const url of [
+    LANDING,
     COVERAGE,
     NO_ANY,
     NO_ENUM,
@@ -1070,6 +1075,18 @@ describe("automated accessibility checks pass", () => {
       }
     })
 
+    for (const width of [1280, 360]) {
+      test(`on the landing page at ${width}px, in ${colorScheme}`, async () => {
+        await using opened = await site.open({
+          colorScheme,
+          viewport: { height: 740, width },
+        })
+        const { page } = opened
+        await page.goto(LANDING)
+        expect(await violationsOn(page)).toEqual([])
+      })
+    }
+
     test(`on a phone, and with its menu open, in ${colorScheme}`, async () => {
       await using opened = await site.open({
         colorScheme,
@@ -1083,6 +1100,331 @@ describe("automated accessibility checks pass", () => {
       expect(await violationsOn(page)).toEqual([])
     })
   }
+})
+
+describe("the landing page", () => {
+  const PITCH =
+    /^One person.s lint and format conventions for TypeScript and React, held to the same tests in Biome, oxlint \+ oxfmt or ESLint \+ Prettier\.$/
+  const COMMAND = "npx kemptlint init"
+  const titles = Object.values(conventions).map(({ title }) =>
+    title.replaceAll("`", "")
+  )
+
+  const listed = (page: Page, name: string) =>
+    page
+      .getByRole("listitem")
+      .filter({ has: page.getByText(name, { exact: true }) })
+
+  test("has its sections in order, with the pitch and calculated totals", async () => {
+    await using opened = await site.open()
+    const { page } = opened
+    await page.goto(LANDING)
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+      "No any. No enum. No var."
+    )
+    await expect(page.getByRole("heading", { level: 2 })).toHaveText([
+      "No any",
+      "Every convention comes with a file that breaks it.",
+      `All ${titles.length} of them.`,
+      "One command, and it asks before it deletes.",
+      /^Yours may differ\. That.s fine\.$/,
+    ])
+    const main = page.getByRole("main")
+    await expect(main.getByText(`And ${titles.length - 3} more.`)).toBeVisible()
+    await expect(main.getByText(PITCH)).toBeVisible()
+    await expect(main.getByText(COMMAND, { exact: true })).toHaveCount(2)
+    await expect(main).not.toContainText(/\bgaps?\b/i)
+    await expect(page.locator('meta[name="description"]')).toHaveAttribute(
+      "content",
+      PITCH
+    )
+    await expect(page).toHaveTitle(
+      "kemptlint: lint and format conventions for TypeScript and React"
+    )
+  })
+
+  test("shows the same Convention as its own page, with a switcher that works", async () => {
+    await using opened = await site.open()
+    const { page } = opened
+    const shown = async () => {
+      const main = page.getByRole("main")
+      return {
+        examples: await main.getByRole("figure").allTextContents(),
+        outputs: (await main.locator("samp").allTextContents()).slice(0, 3),
+        rationale: await main
+          .getByText("switches the type checker off")
+          .textContent(),
+      }
+    }
+    await page.goto(NO_ANY)
+    const own = await shown()
+    expect(own.outputs).toHaveLength(3)
+    await page.goto(LANDING)
+    expect(await shown()).toEqual(own)
+    await expect(ruleOn(page, "suspicious/noExplicitAny")).toBeVisible()
+    await page.getByRole("radio", { name: "ESLint + Prettier" }).click()
+    await expect(
+      ruleOn(page, "@typescript-eslint/no-explicit-any")
+    ).toBeVisible()
+    await expect(ruleOn(page, "suspicious/noExplicitAny")).toBeHidden()
+    await page
+      .getByRole("heading", { level: 2 })
+      .getByRole("link", { name: "No any" })
+      .click()
+    await expect(page).toHaveURL(NO_ANY)
+    await expect(
+      page.getByRole("radio", { name: "ESLint + Prettier" })
+    ).toBeChecked()
+  })
+
+  test("lists every Convention by section, and links to the ones with a page", async () => {
+    await using opened = await site.open()
+    const { page } = opened
+    await page.goto(COVERAGE)
+    const published = await page
+      .getByRole("main")
+      .getByRole("table")
+      .getByRole("link")
+      .evaluateAll((links) => links.map((link) => link.getAttribute("href")))
+    await page.goto(LANDING)
+    const main = page.getByRole("main")
+    const items = main.getByRole("listitem")
+    await expect(items).toHaveCount(titles.length)
+    const shown = await items.evaluateAll((all) =>
+      all.map((item) => item.textContent?.trim().replace(/^[\d.]+\s+/, ""))
+    )
+    expect(shown.toSorted()).toEqual(titles.toSorted())
+    expect(
+      await items
+        .getByRole("link")
+        .evaluateAll((links) => links.map((link) => link.getAttribute("href")))
+    ).toEqual(published.filter((href) => href?.startsWith("/conventions/")))
+    await expect(listed(page, "No enum")).toHaveText(/^\s*1\.7\s+No enum\s*$/)
+    await expect(listed(page, "No enum").getByRole("link")).toHaveAttribute(
+      "href",
+      NO_ENUM
+    )
+    await expect(listed(page, "No var").getByRole("link")).toHaveCount(0)
+    await expect(
+      main.getByRole("heading", { level: 3, name: "1 Types" })
+    ).toBeVisible()
+    await main
+      .getByRole("link", { name: "See how each toolchain covers them" })
+      .click()
+    await expect(page).toHaveURL(COVERAGE)
+  })
+
+  test("numbers and groups the index as in the list", async () => {
+    await using opened = await site.open()
+    const { page } = opened
+    await page.goto(LANDING)
+    const shown = await page
+      .getByRole("main")
+      .getByRole("list")
+      .evaluateAll((lists) =>
+        lists.map((list) =>
+          [list.previousElementSibling, ...list.children].map((element) =>
+            element?.textContent?.trim().replace(/\s+/g, " ")
+          )
+        )
+      )
+    const grouped = Map.groupBy(
+      Object.values(conventions),
+      ({ section }) => section
+    )
+    expect(shown).toEqual(
+      SECTIONS.map((name, index) => [
+        `${index + 1} ${name}`,
+        ...(grouped.get(name) ?? []).map(
+          ({ title }, place) =>
+            `${index + 1}.${place + 1} ${title.replaceAll("`", "")}`
+        ),
+      ])
+    )
+    await expect(
+      page.getByRole("main").getByText("1.1", { exact: true })
+    ).toHaveCount(2)
+  })
+
+  test("has a wide margin column on a wide screen", async () => {
+    await using opened = await site.open({
+      viewport: { height: 900, width: 1440 },
+    })
+    const { page } = opened
+    await page.goto(LANDING)
+    const main = page.getByRole("main")
+    for (const [label, content] of [
+      ["1.1", "No any"],
+      ["Proof", "Every convention comes with"],
+      ["Enforcement", "Covered by"],
+    ] as const) {
+      const [margin, text] = await Promise.all([
+        main.getByText(label, { exact: true }).first().boundingBox(),
+        main
+          .getByText(content)
+          .filter({ visible: true })
+          .and(main.locator(":not(h1)"))
+          .first()
+          .boundingBox(),
+      ])
+      expect((text?.x ?? 0) - (margin?.x ?? 0)).toBeGreaterThan(300)
+    }
+  })
+
+  test("prints the command without its button", async () => {
+    await using opened = await site.open()
+    const { page } = opened
+    await page.goto(LANDING)
+    await page.emulateMedia({ media: "print" })
+    await expect(page.getByText(COMMAND, { exact: true }).first()).toBeVisible()
+    await expect(page.getByRole("button", { name: "Copy" })).toHaveCount(0)
+  })
+
+  test("shows what init printed", async () => {
+    await using opened = await site.open()
+    const { page } = opened
+    await page.goto(LANDING)
+    const main = page.getByRole("main")
+    await expect(
+      main.getByText(
+        "$ npx kemptlint init --toolchain oxlint --replace --no-install"
+      )
+    ).toBeVisible()
+    const output = main.locator("samp").last()
+    await expect(output).toContainText("Deleted eslint.config.js.")
+    await expect(output).toContainText("Wrote oxlint.config.ts.")
+    await expect(output).not.toContainText("kemptlint-init-run")
+  })
+
+  test("copies the command with either button, also by keyboard", async () => {
+    await using opened = await site.open({
+      permissions: ["clipboard-read", "clipboard-write"],
+    })
+    const { page } = opened
+    await page.goto(LANDING)
+    const buttons = page.getByRole("button", { exact: true, name: "Copy" })
+    const clipboard = () => page.evaluate(() => navigator.clipboard.readText())
+    await expect(buttons).toHaveCount(2)
+    for (const [index, copy] of [
+      (button: Locator) => button.click(),
+      (button: Locator) => button.press("Enter"),
+    ].entries()) {
+      await page.evaluate(() => navigator.clipboard.writeText("something else"))
+      const button = buttons.nth(index)
+      const status = page.getByRole("main").getByRole("status").nth(index)
+      const icon = button.locator("path").filter({ visible: true })
+      await expect(icon).toHaveCount(1)
+      const before = await icon.getAttribute("d")
+      await expect(status).toHaveText("")
+      await copy(button)
+      await expect(status).toHaveText("Copied")
+      await expect(icon).toHaveCount(1)
+      await expect(icon).not.toHaveAttribute("d", before ?? "")
+      expect(await clipboard()).toBe(COMMAND)
+      await expect(status).toHaveText("")
+      await expect(icon).toHaveAttribute("d", before ?? "")
+    }
+  })
+
+  test("says when the command can't be copied", async () => {
+    await using opened = await site.open()
+    const { page } = opened
+    await page.addInitScript(() => {
+      navigator.clipboard.writeText = () => Promise.reject(new Error("refused"))
+    })
+    await page.goto(LANDING)
+    const button = page.getByRole("button", { name: "Copy" }).first()
+    const icon = button.locator("path").filter({ visible: true })
+    const before = await icon.getAttribute("d")
+    await button.click()
+    await expect(page.getByRole("main").getByRole("status").first()).toHaveText(
+      "Couldn't copy"
+    )
+    expect(await icon.getAttribute("d")).toBe(before)
+  })
+
+  test("loads only what it uses", async () => {
+    await using opened = await site.open()
+    const { page } = opened
+    const requested: URL[] = []
+    page.on("request", (request) => requested.push(new URL(request.url())))
+    await page.goto(LANDING, { waitUntil: "networkidle" })
+    expect(new Set(requested.map(({ host }) => host)).size).toBe(1)
+    const paths = requested.map(({ pathname }) => pathname)
+    expect(paths.filter((path) => /pagefind|toc|TableOf/.test(path))).toEqual(
+      []
+    )
+    const fonts = await page.evaluate(() =>
+      [...document.fonts]
+        .filter(({ family }) => !family.includes("fallback"))
+        .map(({ status }) => status)
+    )
+    expect(fonts).toHaveLength(6)
+    expect(new Set(fonts)).toEqual(new Set(["loaded"]))
+    const starlightStyles = await page.evaluate(() =>
+      [...document.styleSheets]
+        .flatMap(({ cssRules }) => [...cssRules])
+        .filter(({ cssText }) => /@layer starlight|--sl-/.test(cssText))
+        .map(({ cssText }) => cssText.slice(0, 80))
+    )
+    expect(starlightStyles).toEqual([])
+  })
+
+  test("restores the theme and Toolchain before its scripts load", async () => {
+    await using opened = await site.open({ colorScheme: "dark" })
+    const { page } = opened
+    await page.addInitScript(() => {
+      localStorage.setItem("kemptlint-toolchain", "eslint")
+      localStorage.setItem("starlight-theme", "light")
+      document.addEventListener(
+        "readystatechange",
+        () => {
+          const { theme, toolchain } = document.documentElement.dataset
+          document.documentElement.dataset.early = `${theme} ${toolchain}`
+        },
+        { once: true }
+      )
+    })
+    await page.goto(LANDING)
+    await expect(page.locator("html")).toHaveAttribute(
+      "data-early",
+      "light eslint"
+    )
+    await expect(page.locator("body")).toHaveCSS("background-color", LIGHT)
+  })
+
+  test("is readable without JavaScript, and shows no dead button", async () => {
+    await using opened = await site.open({
+      colorScheme: "light",
+      javaScriptEnabled: false,
+    })
+    const { page } = opened
+    await page.goto(LANDING)
+    await expect(page.locator("body")).toHaveCSS("background-color", LIGHT)
+    await expect(page.getByRole("button")).toHaveCount(0)
+    await expect(page.getByRole("radio")).toHaveCount(0)
+    for (const name of ["Biome", "oxlint + oxfmt", "ESLint + Prettier"]) {
+      await expect(page.getByRole("heading", { level: 4, name })).toBeVisible()
+    }
+    await expect(page.getByText(COMMAND, { exact: true })).toHaveCount(2)
+  })
+
+  test("lets a keyboard user skip the header, which stays in view", async () => {
+    await using opened = await site.open()
+    const { page } = opened
+    await page.goto(LANDING)
+    await page.keyboard.press("Tab")
+    const skip = page.getByRole("link", { name: "Skip to content" })
+    await expect(skip).toBeFocused()
+    await skip.press("Enter")
+    await page.keyboard.press("Tab")
+    await expect(
+      page.getByRole("button", { name: "Copy" }).first()
+    ).toBeFocused()
+    await page.mouse.wheel(0, 1000)
+    await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(0)
+    await expect(page.getByRole("banner")).toBeInViewport({ ratio: 1 })
+  })
 })
 
 describe("the Coverage table", () => {

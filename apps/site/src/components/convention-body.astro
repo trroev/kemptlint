@@ -1,0 +1,36 @@
+---
+import { enforcement } from "../lib/conventions.ts"
+import { conventionPages } from "../lib/pages.ts"
+import styles from "./convention-body.module.css"
+import Enforcement from "./enforcement.astro"
+import Examples from "./examples.astro"
+import MarginRow from "./margin-row.astro"
+import { render } from "astro:content"
+
+type Props = { id: string; level: 2 | 3 }
+
+const { id, level } = Astro.props
+const { pages, tested } = await conventionPages()
+const page = pages.find((entry) => entry.id === id)
+const examples = tested.get(id)
+if (!(page && examples)) {
+  throw new Error(`${id}: it has no page, or its examples weren't tested`)
+}
+const { Content } = await render(page)
+---
+
+<MarginRow level={level}><div class={styles.rationale}><Content /></div></MarginRow>
+{
+  page.data.invisible ? null : (
+    <MarginRow heading="Examples" level={level}>
+      <Examples right={examples.right} wrong={examples.wrong} />
+    </MarginRow>
+  )
+}
+<MarginRow heading="Enforcement" level={level}>
+  <Enforcement
+    enforcement={enforcement(id)}
+    level={level === 2 ? 3 : 4}
+    outputs={examples.outputs}
+  />
+</MarginRow>

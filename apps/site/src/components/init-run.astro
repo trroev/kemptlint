@@ -1,0 +1,8 @@
+---
+import { initRun } from "../lib/init-run.ts"
+import ToolOutput from "./tool-output.astro"
+
+const run = await initRun()
+---
+
+<ToolOutput {...run} />

@@ -1,0 +1,82 @@
+.page {
+  --header-height: 4rem;
+
+  scroll-padding-block-start: calc(var(--header-height) + 1.5rem);
+  scrollbar-gutter: stable;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+:where(.page, .page *, .page ::before, .page ::after) {
+  box-sizing: border-box;
+}
+
+:where(.page) :where(body, h1, h2, h3, h4, p) {
+  margin: 0;
+}
+
+:where(.page) :where(h1, h2, h3, h4, p, code) {
+  overflow-wrap: break-word;
+}
+
+.page body {
+  --margin-column: clamp(9rem, 24vw, 24rem);
+}
+
+:where(.page body) {
+  background: var(--color-background);
+  color: var(--color-text);
+  font: 1rem / 1.65 var(--font-text);
+  -webkit-font-smoothing: antialiased;
+}
+
+:where(.page) :where(button, input) {
+  font: inherit;
+}
+
+:where(.page a) {
+  color: inherit;
+}
+
+:where(.page code) {
+  font-family: var(--font-code);
+}
+
+:where(.page p code) {
+  font-size: 0.875em;
+}
+
+:where(.page :focus-visible) {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.header {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 1;
+  block-size: var(--header-height);
+  padding-inline: var(--page-padding);
+  border-block-end: 1px solid var(--color-border);
+  background: color-mix(in oklch, var(--color-background) 82%, transparent);
+  backdrop-filter: blur(14px) saturate(1.4);
+
+  @media (prefers-reduced-transparency: reduce) {
+    background: var(--color-background);
+    backdrop-filter: none;
+  }
+}
+
+.skip {
+  position: fixed;
+  inset-block-start: 0.75rem;
+  inset-inline-start: 0.75rem;
+  z-index: 2;
+  padding: 0.5rem 1rem;
+  background: var(--color-text);
+  color: var(--color-background);
+
+  &:not(:focus) {
+    clip-path: inset(50%);
+  }
+}

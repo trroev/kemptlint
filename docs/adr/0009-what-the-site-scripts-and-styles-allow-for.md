@@ -4,7 +4,7 @@ The site has to work without JavaScript, on paper, in forced colours, with stora
 
 ## Before the first paint
 
-- **Inline scripts restore the reader's choices.** The one in `overrides/head.astro` sets the Toolchain and theme, the switcher's marks the right Toolchain, and the sidebar's opens the right groups. A bundled script runs after the first paint, so each choice would flash.
+- **Inline scripts restore the reader's choices.** The one in `components/page-setup.astro` sets the Toolchain and theme, the switcher's marks the right Toolchain, and the sidebar's opens the right groups. A bundled script runs after the first paint, so each choice would flash.
 - **The sidebar's script replaces Starlight's**, which would close the current page's group again if it was closed before.
 - **`data-restoring` turns the groups' transition off** while the sidebar is restored. While a section grows, the pane can't scroll as far.
 - **A reader can choose a Toolchain before the bundled script runs**, so it looks for a choice already made.
@@ -57,6 +57,15 @@ Back can show a page exactly as it was left, from the browser's cache, without r
 - **Paper shows every Toolchain**, whatever its width, because a reader can't switch there. Rows that are filtered out stay hidden, and the status line says how many are shown.
 - **Search skips the table**, or this page would turn up for almost every Convention, often above the Convention's own page. The words around the table are still found.
 - **The column headings stick below the site's header.** The page's scroll padding grows by their height, or they would cover a focused link.
+
+## The landing page
+
+- **It's its own HTML document, not a Starlight page.** Starlight would add its styles and its table of contents script, and the page uses neither. So the layout repeats what other pages get from Starlight: the skip link, the sticky header and a reset.
+- **The reset has no specificity and only applies to this page.** Our components were written on top of Starlight's reset, so they need one here too, but their own styles have to win.
+- **Its wider margin column is set on `body`.** Set on the root element, it would compete with the default in `variables.css`, and the build decides which of the two comes last.
+- **The command isn't inside its copy button.** Without JavaScript the button is hidden and the command has to stay, and text in a button can't be selected.
+- **The status under a copy button is always there**, empty until something is copied, so that screen readers announce it. It's emptied again after two seconds, or a second copy would change nothing and stay silent.
+- **Search skips the page**, because it isn't marked with `data-pagefind-body`. It repeats the title of every Convention.
 
 ## Layout
 

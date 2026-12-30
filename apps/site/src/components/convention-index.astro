@@ -1,0 +1,37 @@
+---
+import { sections } from "../lib/conventions.ts"
+import { conventionLinks } from "../lib/pages.ts"
+import styles from "./convention-index.module.css"
+import InlineCode from "./inline-code.astro"
+
+const linkTo = await conventionLinks()
+---
+
+<div class={styles.index}>
+  {
+    sections.map(({ conventions, name }, index) => (
+      <div class={styles.section}>
+        <h3 class={styles.name}>
+          <span class={styles.number}>{index + 1}</span>{" "}
+          {name}
+        </h3>
+        <ol class={styles.list}>
+          {conventions.map(({ id, number, title }) => {
+            const href = linkTo(id)
+            const Item = href === undefined ? "span" : "a"
+            return (
+              <li>
+                <Item class={styles.item} href={href}>
+                  <span class={styles.number}>{number}</span>{" "}
+                  <span class={styles.title}>
+                    <InlineCode text={title} />
+                  </span>
+                </Item>
+              </li>
+            )
+          })}
+        </ol>
+      </div>
+    ))
+  }
+</div>

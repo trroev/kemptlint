@@ -1,0 +1,26 @@
+---
+import { findConvention } from "../lib/conventions.ts"
+import { conventionLinks } from "../lib/pages.ts"
+import ConventionBody from "./convention-body.astro"
+import styles from "./convention-sample.module.css"
+import InlineCode from "./inline-code.astro"
+
+type Props = { id: string }
+
+const { id } = Astro.props
+const convention = findConvention(id)
+if (!convention) {
+  throw new Error(`${id}: not in the Canonical rule list`)
+}
+const linkTo = await conventionLinks()
+---
+
+<section class={styles.sample}>
+  <div class={styles.title}>
+    <p class={styles.number}>{convention.number}</p>
+    <h2 class={styles.heading}>
+      <a href={linkTo(id)}><InlineCode text={convention.title} /></a>
+    </h2>
+  </div>
+  <ConventionBody id={id} level={3} />
+</section>

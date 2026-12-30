@@ -1,0 +1,13 @@
+---
+import styles from "./landing-section.module.css"
+
+type Props = { label: string }
+
+const { label } = Astro.props
+---
+
+<section class={styles.section}>
+  <p class={styles.label}>{label}</p>
+  <div class={styles.content}><slot /></div>
+  <slot name="wide" />
+</section>

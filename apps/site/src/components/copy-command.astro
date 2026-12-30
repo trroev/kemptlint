@@ -1,0 +1,26 @@
+---
+import styles from "./copy-command.module.css"
+
+const COMMAND = "npx kemptlint init"
+---
+
+<div class={styles.command} data-copy>
+  <code class={styles.text}>{COMMAND}</code>
+  <button class={styles.button} data-copy-text={COMMAND} type="button">
+    <svg viewBox="0 0 16 16" aria-hidden="true">
+      <path
+        class={styles.sheets}
+        d="M5.75 5.75h7.5v7.5h-7.5zM10.25 5.5V2.75h-7.5v7.5H5.5"
+      ></path>
+      <path class={styles.tick} d="M3 8.5l3.25 3.25L13 4.75"></path>
+    </svg>
+    Copy
+  </button>
+  <p class={styles.status} data-copy-status role="status"></p>
+</div>
+
+<script>
+  import { startCopyButtons } from "../lib/copy.ts"
+
+  startCopyButtons()
+</script>

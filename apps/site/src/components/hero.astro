@@ -1,0 +1,9 @@
+---
+import CopyCommand from "./copy-command.astro"
+import styles from "./hero.module.css"
+---
+
+<section class={styles.hero}>
+  <slot />
+  <div class={styles.command}><CopyCommand /></div>
+</section>
