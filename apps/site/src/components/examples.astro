@@ -1,17 +1,26 @@
 ---
+import type { ShownFile } from "../lib/examples.ts"
+
 import styles from "./examples.module.css"
+import MarkedText from "./marked-text.astro"
 import ScrollingCode from "./scrolling-code.astro"
 
-type Props = { mistake: string; right: string; wrong: string }
+type Props = { right: ShownFile[]; wrong: ShownFile[] }
 
-const { mistake, right, wrong } = Astro.props
+const { right, wrong } = Astro.props
 
 const LONGEST_SIDE_BY_SIDE = 48
 
-const [before, after] = wrong.split(mistake)
 const longest = Math.max(
-  ...`${wrong}\n${right}`.split("\n").map((line) => line.length)
+  ...[...wrong, ...right]
+    .flatMap(({ code, name }) => [name.join(""), ...code.join("").split("\n")])
+    .map((line) => line.length)
 )
+
+const examples = [
+  { caption: "Wrong", class: styles.wrong, files: wrong },
+  { caption: "Right", class: styles.right, files: right },
+]
 ---
 
 <div
@@ -22,12 +31,21 @@ const longest = Math.max(
   ]}
   style={{ "--longest-line": longest }}
 >
-  <figure class={styles.example}>
-    <figcaption class={styles.wrong}>Wrong</figcaption>
-    <ScrollingCode><code>{before}<mark class={styles.mistake}>{mistake}</mark>{after}</code></ScrollingCode>
-  </figure>
-  <figure class={styles.example}>
-    <figcaption class={styles.right}>Right</figcaption>
-    <ScrollingCode><code>{right}</code></ScrollingCode>
-  </figure>
+  {
+    examples.map(({ caption, class: className, files }) => (
+      <figure class={styles.example}>
+        <figcaption class={className}>{caption}</figcaption>
+        {files.map(({ code, name }) => (
+          <div class={styles.file}>
+            {name.join("") && (
+              <p class={styles.name}>
+                <MarkedText parts={name} />
+              </p>
+            )}
+            <ScrollingCode><code><MarkedText parts={code} /></code></ScrollingCode>
+          </div>
+        ))}
+      </figure>
+    ))
+  }
 </div>

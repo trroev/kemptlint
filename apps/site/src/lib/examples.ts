@@ -5,7 +5,7 @@ import type {
 import type { Finding, Output, ScratchRepo, Tool } from "./tools.ts"
 
 import { existsSync } from "node:fs"
-import { readFile } from "node:fs/promises"
+import { readdir, readFile } from "node:fs/promises"
 import { availableParallelism } from "node:os"
 import { extname, join } from "node:path"
 
@@ -22,55 +22,131 @@ const TOOLS: Record<Toolchain, { formatter: Tool; linter: Tool }> = {
 
 export type Outputs = Partial<Record<Toolchain, Output>>
 
+export type ShownFile = { code: string[]; name: string[] }
+
 export type Examples = {
-  mistake: string
   outputs: Outputs
-  right: string
-  wrong: string
+  right: ShownFile[]
+  wrong: ShownFile[]
 }
 
-type Page = { data: { mistake: string }; id: string }
+type Page = {
+  data: {
+    fixture?: string | undefined
+    mistake?: string | string[] | undefined
+  }
+  id: string
+}
 
-type Source = { code: string; file: string }
+type SourceFile = { code: string; file: string; name?: string }
 
-type Found = { id: string; mistake: string; right: Source; wrong: Source }
+type Source = { files: SourceFile[]; target: string }
+
+type Found = { id: string; mistakes: string[]; right: Source; wrong: Source }
+
+const splitAtMistakes = (text: string, mistakes: string[]): string[] => {
+  if (mistakes.length === 0) {
+    return [text]
+  }
+  const longestFirst = mistakes.toSorted((a, b) => b.length - a.length)
+  return text.split(
+    new RegExp(`(${longestFirst.map(RegExp.escape).join("|")})`)
+  )
+}
+
+const show = ({ files }: Source, mistakes: string[]): ShownFile[] =>
+  files.map(({ code, name = "" }) => ({
+    code: splitAtMistakes(code.trimEnd(), mistakes),
+    name: splitAtMistakes(name, mistakes),
+  }))
+
+const times = (count: number): string =>
+  count === 1 ? "once" : `${count} times`
+
+const miscounted = (wrong: Source, mistakes: string[]): string[] => {
+  const marked = show(wrong, mistakes)
+    .flatMap(({ code, name }) => [name, code])
+    .flatMap((parts) => parts.filter((_, index) => index % 2 === 1))
+  return [...new Set(mistakes)].flatMap((mistake) => {
+    const listed = mistakes.filter((other) => other === mistake).length
+    const found = marked.filter((other) => other === mistake).length
+    return listed === found
+      ? []
+      : [
+          `the mistake "${mistake}" must be in the wrong example ${times(listed)}, not ${times(found)}`,
+        ]
+  })
+}
+
+const readLone = async (id: string, path: string): Promise<Source> => {
+  const file = `src/${id}${extname(path)}`
+  return { files: [{ code: await readFile(path, "utf8"), file }], target: file }
+}
+
+const readFolder = async (
+  id: string,
+  path: string
+): Promise<Source | undefined> => {
+  const names = (await readdir(path)).toSorted()
+  const files = await Promise.all(
+    names.map(async (name) => ({
+      code: await readFile(join(path, name), "utf8"),
+      file: `src/${id}/${name}`,
+      name,
+    }))
+  )
+  const [first, second] = files
+  return first && { files, target: second ? `src/${id}` : first.file }
+}
 
 const readFirst = async (
   id: string,
   stems: string[]
 ): Promise<Source | undefined> => {
   const path = stems
-    .flatMap((stem) => [`${stem}.ts`, `${stem}.tsx`])
+    .flatMap((stem) => [`${stem}.ts`, `${stem}.tsx`, stem])
     .find((candidate) => existsSync(candidate))
-  return path === undefined
-    ? undefined
-    : {
-        code: await readFile(path, "utf8"),
-        file: `src/${id}${extname(path)}`,
-      }
+  if (path === undefined) {
+    return
+  }
+  return stems.includes(path) ? readFolder(id, path) : readLone(id, path)
+}
+
+const readWrong = async (
+  { data: { fixture }, id }: Page,
+  own: string,
+  fixtures: string
+): Promise<Source | string> => {
+  if (fixture !== undefined) {
+    const path = join(fixtures, "src", id, fixture)
+    return existsSync(path)
+      ? readLone(id, path)
+      : `its Fixture has no file ${fixture}`
+  }
+  const wrong = await readFirst(id, [
+    join(own, "wrong"),
+    join(fixtures, "src", id),
+  ])
+  return wrong ?? "this page has no wrong example"
 }
 
 const find = async (
-  { data: { mistake }, id }: Page,
+  page: Page,
   fixtures: string
 ): Promise<{ found?: Found; problems: string[] }> => {
+  const { id } = page
+  const mistakes = [page.data.mistake ?? []].flat()
   const own = join(process.cwd(), "src/examples", id)
   const [wrong, right] = await Promise.all([
-    readFirst(id, [join(own, "wrong"), join(fixtures, "src", id)]),
+    readWrong(page, own, fixtures),
     readFirst(id, [join(own, "right"), join(fixtures, "src/fixed", id)]),
   ])
-  const times = wrong ? wrong.code.split(mistake).length - 1 : 0
   const problems = [
-    ...(wrong ? [] : [`${id}: this page has no wrong example`]),
-    ...(right ? [] : [`${id}: this page has no right example`]),
-    ...(wrong && times !== 1
-      ? [
-          `${id}: the mistake "${mistake}" must be in the wrong example once, not ${times} times`,
-        ]
-      : []),
-  ]
-  return wrong && right && problems.length === 0
-    ? { found: { id, mistake, right, wrong }, problems }
+    ...(typeof wrong === "string" ? [wrong] : miscounted(wrong, mistakes)),
+    ...(right ? [] : ["this page has no right example"]),
+  ].map((problem) => `${id}: ${problem}`)
+  return typeof wrong !== "string" && right && problems.length === 0
+    ? { found: { id, mistakes, right, wrong }, problems }
     : { problems }
 }
 
@@ -107,7 +183,12 @@ const findingsIn = async (
 }
 
 const sourcesOf = (examples: Source[]): Record<string, string> =>
-  Object.fromEntries(examples.map(({ code, file }) => [file, code]))
+  Object.fromEntries(
+    examples.flatMap(({ files }) => files.map(({ code, file }) => [file, code]))
+  )
+
+const isIn = ({ files }: Source, { file }: Finding): boolean =>
+  files.some((source) => source.file === file)
 
 const outputsFor = async (
   { id, wrong }: Found,
@@ -121,7 +202,7 @@ const outputsFor = async (
       }
       const { formatter, linter } = TOOLS[toolchain]
       const tool = "format" in entry ? formatter : linter
-      return [[toolchain, await repo.output(tool, wrong.file)] as const]
+      return [[toolchain, await repo.output(tool, wrong.target)] as const]
     })
   )
   return Object.fromEntries(outputs.flat())
@@ -168,10 +249,10 @@ export const testExamples = async (
         const name = TOOLCHAIN_NAMES[toolchain]
         const claimed = claimedBy(entryOf(id, toolchain))
         const isCaught = caught[toolchain].some(
-          ({ file, rule }) => file === wrong.file && claimed.includes(rule)
+          (finding) => isIn(wrong, finding) && claimed.includes(finding.rule)
         )
         const rules = rejected[toolchain]
-          .filter(({ file }) => file === right.file)
+          .filter((finding) => isIn(right, finding))
           .map(({ rule }) => rule)
         return [
           ...(claimed.length === 0 || isCaught
@@ -194,10 +275,9 @@ export const testExamples = async (
         [
           example.id,
           {
-            mistake: example.mistake,
             outputs: await outputsFor(example, wrongRepo),
-            right: example.right.code.trimEnd(),
-            wrong: example.wrong.code.trimEnd(),
+            right: show(example.right, []),
+            wrong: show(example.wrong, example.mistakes),
           },
         ] as const
     )

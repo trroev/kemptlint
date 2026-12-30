@@ -1,7 +1,7 @@
 import { execFile } from "node:child_process"
 import { cp, mkdtemp, rm } from "node:fs/promises"
 import { basename, join } from "node:path"
-import { promisify } from "node:util"
+import { promisify, stripVTControlCharacters } from "node:util"
 
 const SITE = join(import.meta.dirname, "..")
 const SKIPPED = new Set([".astro", ".vite", "dist", "test"])
@@ -29,7 +29,8 @@ export const build = async (
     }
   ).then(
     () => undefined,
-    (error: { stderr: string; stdout: string }) => error.stdout + error.stderr
+    (error: { stderr: string; stdout: string }) =>
+      stripVTControlCharacters(error.stdout + error.stderr)
   )
   const copy = cleanup.move()
   return {

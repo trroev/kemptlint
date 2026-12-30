@@ -446,7 +446,7 @@ Each convention has a fixture that breaks only that convention. A tick means the
 | Braces around every block                                                         | ✓                                                                    | ✓                                                     | ✓                 |
 | No nested ternaries                                                               | ✓                                                                    | ✓                                                     | ✓                 |
 
-1. Partly a GritQL plugin, which Biome can't turn off. See [Arrays](#arrays).
+1. Partly a GritQL plugin, for element types that Biome's rule skips, such as unions. Biome can't turn it off, but `// biome-ignore lint/plugin/array-syntax: reason` works on one line.
 2. Relies on a Biome nursery rule, which can change between minor versions, so kemptlint supports only the minors it was tested on.
 3. Needs type information, so oxlint runs with `oxlint-tsgolint` and follows TypeScript 7's tsconfig rules.
 4. Needs type information, so it runs on TypeScript files only, and needs TypeScript 6 installed. TypeScript 7 can stay for `tsc`.

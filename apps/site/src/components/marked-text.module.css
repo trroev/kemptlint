@@ -1,0 +1,6 @@
+.mistake {
+  background: none;
+  color: inherit;
+  text-decoration: underline wavy var(--color-mistake) 1.5px;
+  text-underline-offset: 0.3em;
+}

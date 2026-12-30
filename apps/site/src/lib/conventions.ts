@@ -64,7 +64,10 @@ const rulesOf = (
   toolchain: Toolchain
 ): string[] => {
   if ("lint" in entry) {
-    return Object.keys(entry.lint)
+    return [
+      ...Object.keys(entry.lint),
+      ...(entry.plugin ? [`plugin/${entry.plugin}`] : []),
+    ]
   }
   return toolchain === "biome"
     ? settingsIn(entry.format)

@@ -26,6 +26,10 @@ const COMMANDS = {
 
 export type Tool = keyof typeof COMMANDS
 
+const UNSHOWN_ARGS: Partial<Record<Tool, readonly string[]>> = {
+  oxlint: ["--threads=1"],
+}
+
 export type Finding = { file: string; rule: string }
 
 export type Output = { command: string; text: string }
@@ -208,9 +212,10 @@ export const scratchRepo = async (
     ...Object.entries(links).map(([name, target]) =>
       symlink(target, join(repo, "node_modules", name))
     ),
-    ...Object.entries({ ...CONFIGS, ...sources }).map(([file, text]) =>
-      writeFile(join(repo, file), text)
-    ),
+    ...Object.entries({ ...CONFIGS, ...sources }).map(async ([file, text]) => {
+      await mkdir(dirname(join(repo, file)), { recursive: true })
+      await writeFile(join(repo, file), text)
+    }),
   ])
 
   const reportOf = (tool: Tool): Promise<string> =>
@@ -244,11 +249,15 @@ export const scratchRepo = async (
       const args = [...COMMANDS[tool], file]
       const path = join(repo, `${tool}-${file.replaceAll("/", "-")}.log`)
       await using log = await open(path, "a")
-      const running = spawn(binary(tool), args, {
-        cwd: repo,
-        env,
-        stdio: ["ignore", log.fd, log.fd],
-      })
+      const running = spawn(
+        binary(tool),
+        [...(UNSHOWN_ARGS[tool] ?? []), ...args],
+        {
+          cwd: repo,
+          env,
+          stdio: ["ignore", log.fd, log.fd],
+        }
+      )
       const [code]: unknown[] = await once(running, "close")
       const text = tidy(await readFile(path, "utf8"), repo)
       if (code !== 1) {
