@@ -7,6 +7,9 @@ Every build of the site runs the real tools on each page's wrong and right examp
 - **A wrong example is caught when at least one claimed Rule fires.** `react-compiler` claims a dozen Rules, and no single example breaks them all. A Baseline Rule doesn't count.
 - **A right example must pass every Toolchain, also one with a Gap**, because a reader of any Toolchain may copy it.
 - **The page names its mistake.** The tools' own positions don't work: Biome marks a whole `enum`, ESLint gives a start point, and formatters give nothing.
+- **A mistake must be there exactly as often as it's listed.** The build then notices when an edit to a Fixture adds or removes one. When one listed text is part of another, the longer one counts.
+- **Files keep their names only when they come from a folder.** Most Fixtures are named after their Convention, which would tell a reader nothing. Tools check a folder of several files as a whole, because a cycle is only a cycle with both files.
+- **An invisible mistake is tested but not shown.** Printing a CRLF example would look the same as the right one.
 - **Conventions that share a Rule aren't told apart.** Every formatting Convention claims just `format`, and three share ESLint's `no-restricted-syntax`. The package's tests already do this for the Fixtures, so it only matters for a page with its own wrong example. Check there that the output is about the right mistake.
 - **A tool has to exit with 1 when its output is recorded**, which is how all five say they found a problem. That stops most crashes from being published as output. Biome and oxlint also exit with 1 when they can't read a file, but by then they have already caught that file once.
 - **Right examples have their own `tsconfig.json`**, because the site itself has no React. It takes the types from the Fixtures' packages.
@@ -18,6 +21,7 @@ Every build of the site runs the real tools on each page's wrong and right examp
 - **The tools get a clean environment.** oxlint prints one line per problem when an agent runs it, and `::error` lines on GitHub Actions.
 - **`FORCE_COLOR` is set and the colours are then removed**, because the tools only draw their output in full for a terminal.
 - **Both output streams go to one file**, so that their lines are in the order a terminal shows.
+- **oxlint runs on one thread when its output is recorded**, or it reports several files in a different order each time. The command on the page leaves that out.
 - **Timings, thread counts and the scratch repo's path are removed.**
 
 ## Smaller choices

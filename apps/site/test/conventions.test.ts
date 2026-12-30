@@ -1,7 +1,14 @@
 import assert from "node:assert/strict"
-import { appendFile, copyFile, readFile, rm, writeFile } from "node:fs/promises"
-import { join } from "node:path"
-import { describe, test } from "node:test"
+import {
+  appendFile,
+  copyFile,
+  mkdir,
+  readFile,
+  rm,
+  writeFile,
+} from "node:fs/promises"
+import { dirname, join } from "node:path"
+import { after, before, describe, test } from "node:test"
 
 import { build } from "../test-support/build.ts"
 import { publish } from "../test-support/pages.ts"
@@ -113,6 +120,92 @@ test("a page shows its Fixture and right example, or its own wrong example, with
   )
 })
 
+const marksIn = (html: string) =>
+  [...html.matchAll(/<mark[^>]*>([^<]*)<\/mark>/g)].map(([, text = ""]) =>
+    text
+      .replaceAll(/&#34;|&quot;/g, '"')
+      .replaceAll("&lt;", "<")
+      .replaceAll("&gt;", ">")
+  )
+
+describe("the published examples that aren't one simple file", () => {
+  let site: Awaited<ReturnType<typeof build>>
+  before(async () => {
+    site = await build()
+    assert.equal(site.failure, undefined)
+  })
+  after(() => site[Symbol.asyncDispose]())
+
+  test("array-syntax shows one file of its Fixture, and Biome's plugin", async () => {
+    const html = await pageIn(site.dir, "array-syntax")
+    assert.deepEqual(marksIn(html), ["Array<string>"])
+    const text = textOf(html)
+    assert.match(
+      text,
+      /Biome Covered by style\/useConsistentArrayType , plugin\/array-syntax Partly/
+    )
+    assert.match(text, /\$ oxlint --deny-warnings src\/array-syntax\.ts/)
+    assert.doesNotMatch(text, /\]\(#|simple\.ts/)
+  })
+
+  test("no-import-cycles shows and checks both files", async () => {
+    const html = await pageIn(site.dir, "no-import-cycles")
+    assert.deepEqual(marksIn(html), ['"./odd"', '"./even"'])
+    const text = textOf(html)
+    assert.match(
+      text,
+      /Wrong even\.ts import .* odd\.ts import .* Right parity\.ts export/
+    )
+    assert.match(
+      text,
+      /\$ biome check --error-on-warnings src\/no-import-cycles /
+    )
+    for (const output of text.split("$ ").slice(1)) {
+      assert.match(output, /src\/no-import-cycles\/even\.ts/)
+      assert.match(output, /src\/no-import-cycles\/odd\.ts/)
+    }
+  })
+
+  test("kebab-case-files marks the file's name, and nothing in the code", async () => {
+    const html = await pageIn(site.dir, "kebab-case-files")
+    assert.deepEqual(marksIn(html), ["userName.ts"])
+    const text = textOf(html)
+    assert.match(
+      text,
+      /Wrong userName\.ts export const userName = .* Right user-name\.ts export/
+    )
+    assert.match(text, /\$ eslint .* src\/kebab-case-files\/userName\.ts/)
+  })
+
+  test("no-duplicate-dependencies shows its package.json, and the Gap", async () => {
+    const html = await pageIn(site.dir, "no-duplicate-dependencies")
+    assert.deepEqual(marksIn(html), [
+      '"react": "^19.0.0"',
+      '"react": "^19.0.0"',
+    ])
+    const text = textOf(html)
+    assert.match(text, /Wrong package\.json \{.* Right package\.json \{/)
+    assert.match(
+      text,
+      /oxlint \+ oxfmt Gap .* adds this to CODING_STANDARDS\.md .* ESLint/
+    )
+  })
+
+  test("lf-line-endings shows only the output", async () => {
+    const html = await pageIn(site.dir, "lf-line-endings")
+    assert.deepEqual(marksIn(html), [])
+    assert.doesNotMatch(html, /<figure|>\s*Examples\s*</)
+    const text = textOf(html)
+    for (const command of [
+      "biome check --error-on-warnings",
+      "oxfmt --check",
+      "prettier --check",
+    ]) {
+      assert.ok(text.includes(`$ ${command} src/lf-line-endings.ts`), command)
+    }
+  })
+})
+
 test("a right example can use React, a plain image and a checked array item", async () => {
   await using site = await build(async (copy) => {
     await rm(join(copy, RIGHT))
@@ -172,6 +265,14 @@ test("tool output is the same in every build, whatever runs it", async () => {
   )
 })
 
+const BOTH_OR_NEITHER =
+  "conventions → no-any data does not match collection schema.\n\n  ****: Give the page either a mistake or invisible: true"
+
+const publishText = async (site: string, file: string, text: string) => {
+  await mkdir(dirname(join(site, file)), { recursive: true })
+  await writeFile(join(site, file), text)
+}
+
 const BROKEN: Record<
   string,
   { change: (site: string) => Promise<void>; message: string }
@@ -228,6 +329,52 @@ const BROKEN: Record<
     change: (site) => replace(join(site, PAGE), "mistake: any", "mistake: all"),
     message:
       'no-any: the mistake "all" must be in the wrong example once, not 0 times',
+  },
+  "a page's mistake is in its wrong example less often than it's listed": {
+    change: (site) =>
+      replace(join(site, PAGE), "mistake: any", "mistake: [any, any]"),
+    message:
+      'no-any: the mistake "any" must be in the wrong example 2 times, not once',
+  },
+  "a page's mistake is only in part of another one": {
+    change: (site) =>
+      replace(join(site, PAGE), "mistake: any", 'mistake: [any, "value: any"]'),
+    message:
+      'no-any: the mistake "any" must be in the wrong example once, not 0 times',
+  },
+  "a page names a file that its Fixture doesn't have": {
+    change: (site) =>
+      replace(
+        join(site, "src/content/conventions/array-syntax.md"),
+        "fixture: simple.ts",
+        "fixture: missing.ts"
+      ),
+    message: "array-syntax: its Fixture has no file missing.ts",
+  },
+  "a page has both a mistake and an invisible one": {
+    change: (site) =>
+      replace(
+        join(site, PAGE),
+        "mistake: any",
+        "mistake: any\ninvisible: true"
+      ),
+    message: BOTH_OR_NEITHER,
+  },
+  "a page has neither a mistake nor an invisible one": {
+    change: (site) => replace(join(site, PAGE), "mistake: any\n", ""),
+    message: BOTH_OR_NEITHER,
+  },
+  "a hidden example isn't caught": {
+    change: (site) =>
+      publishText(site, "src/examples/lf-line-endings/wrong.ts", PASSES),
+    message: "lf-line-endings: Biome doesn't catch the wrong example",
+  },
+  "one file of a right example fails": {
+    change: rewrite(
+      "src/examples/no-import-cycles/right/name.ts",
+      "export const name = 'Ada'\n"
+    ),
+    message: "no-import-cycles: Biome rejects the right example (format)",
   },
   "a right example is badly formatted": {
     change: rewrite(RIGHT, "export const name = 'Ada'\n"),

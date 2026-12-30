@@ -14,3 +14,22 @@ test("a tool that fails or finds nothing gives no output to publish", async () =
     message: /^biome didn't report a problem in src\/clean\.ts:\n/,
   })
 })
+
+test("oxlint always reports files in the same order", async () => {
+  const cycle = (other: string) => `import "./${other}"\n`
+  await using repo = await scratchRepo({
+    "src/cycle/even.ts": cycle("odd"),
+    "src/cycle/odd.ts": cycle("even"),
+  })
+  const runs = 10
+  for (let run = 1; run < runs; run += 1) {
+    await repo.output("oxlint", "src/cycle")
+  }
+  const { command, text } = await repo.output("oxlint", "src/cycle")
+  assert.equal(command, "oxlint --deny-warnings src/cycle")
+  const reported = [...text.matchAll(/\[src\/cycle\/(\w+)\.ts:/g)]
+  assert.deepEqual(
+    reported.map(([, name]) => name),
+    Array.from({ length: runs }, () => ["even", "odd"]).flat()
+  )
+})

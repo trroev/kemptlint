@@ -36,12 +36,19 @@ Copy lives in Markdown, so it can be reworded without touching a component. Use 
 
 ## Convention pages
 
-Each Convention has one file in `src/content/conventions`, named after its id in the Canonical rule list (`packages/kemptlint/src/conventions.ts`). It holds the title, exactly as in the list, a description, the Rationale and the `mistake`: the text to underline in the wrong example, which must be in it exactly once. The Rules, notes, Gaps and tool output are added when the site is built.
+Each Convention has one file in `src/content/conventions`, named after its id in the Canonical rule list (`packages/kemptlint/src/conventions.ts`). It holds the title, exactly as in the list, a description, the Rationale and one of these:
+
+- **`mistake`**: the text to underline in the wrong example, in its code or in a file name the page shows. Use a list for several, and repeat a text that's there more than once. Each must be there exactly as often as it's listed.
+- **`invisible: true`**: for a mistake that can't be seen, such as a line ending. The page has no examples, only the tools' output, so the Rationale has to explain it. The examples are still tested.
+
+The Rules, notes, Gaps and tool output are added when the site is built.
 
 The examples are real files in `src/examples/<id>`:
 
 - **`right.ts` or `right.tsx`** has to pass every Toolchain, also one with a Gap, and the type check in `src/examples/tsconfig.json`. Leave it out when the Fixture has a corrected version in `packages/fixtures/src/fixed`.
 - **`wrong.ts` or `wrong.tsx`** is only for when the Fixture reads badly. Otherwise the page shows the Fixture. Every Toolchain that covers the Convention has to catch it.
+
+Either can be a folder instead, `right/` or `wrong/`, when the example is several files or the file's name matters. The page then shows each file's name. A Fixture that's a folder works the same way. To show just one of its files, as if it were the whole Fixture, name it in the page's `fixture`.
 
 This repo's own lint skips the folder, comments included, because the build already checks it.
 

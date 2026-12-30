@@ -12,6 +12,9 @@ const NO_ENUM = "/conventions/no-enum/"
 const NO_TS_IGNORE = "/conventions/no-ts-ignore/"
 const NO_DEFAULT_EXPORT = "/conventions/no-default-export/"
 
+const NO_IMPORT_CYCLES = "/conventions/no-import-cycles/"
+const KEBAB_CASE_FILES = "/conventions/kebab-case-files/"
+
 const LIGHT = "oklch(0.985 0 0)"
 const DARK = "oklch(0.155 0.002 286)"
 
@@ -1015,6 +1018,8 @@ test("nothing scrolls sideways at 360px wide", async () => {
     NO_ENUM,
     NO_TS_IGNORE,
     NO_DEFAULT_EXPORT,
+    NO_IMPORT_CYCLES,
+    KEBAB_CASE_FILES,
     "/404.html",
   ]) {
     await page.goto(url)
@@ -1051,6 +1056,15 @@ describe("automated accessibility checks pass", () => {
       expect(await violationsOn(page)).toEqual([])
       await page.getByRole("radio", { name: "oxlint + oxfmt" }).click()
       expect(await violationsOn(page)).toEqual([])
+    })
+
+    test(`on pages that name their files, in ${colorScheme}`, async () => {
+      await using opened = await site.open({ colorScheme })
+      const { page } = opened
+      for (const url of [NO_IMPORT_CYCLES, KEBAB_CASE_FILES]) {
+        await page.goto(url)
+        expect(await violationsOn(page)).toEqual([])
+      }
     })
 
     test(`on a phone, and with its menu open, in ${colorScheme}`, async () => {

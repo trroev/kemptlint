@@ -15,5 +15,5 @@
       ]
     }
   },
-  "exclude": ["**/wrong.*"]
+  "exclude": ["**/wrong", "**/wrong.*"]
 }

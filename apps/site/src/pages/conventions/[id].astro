@@ -37,13 +37,13 @@ const plain = (text: string) => text.replaceAll("`", "")
   }}
 >
   <MarginRow><div class={styles.rationale}><Content /></div></MarginRow>
-  <MarginRow heading="Examples">
-    <Examples
-      mistake={examples.mistake}
-      right={examples.right}
-      wrong={examples.wrong}
-    />
-  </MarginRow>
+  {
+    page.data.invisible ? null : (
+      <MarginRow heading="Examples">
+        <Examples right={examples.right} wrong={examples.wrong} />
+      </MarginRow>
+    )
+  }
   <MarginRow heading="Enforcement">
     <Enforcement enforcement={enforcement(page.id)} outputs={examples.outputs} />
   </MarginRow>

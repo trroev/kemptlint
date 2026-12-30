@@ -3,16 +3,26 @@ import { z } from "astro/zod"
 
 import { defineCollection } from "astro:content"
 
+const text = z.string().min(1)
+
 export const collections = {
   conventions: defineCollection({
     loader: glob({
       base: "./src/content/conventions",
       pattern: "**/*.{md,mdx}",
     }),
-    schema: z.strictObject({
-      description: z.string(),
-      mistake: z.string().min(1),
-      title: z.string(),
-    }),
+    schema: z
+      .strictObject({
+        description: z.string(),
+        fixture: text.optional(),
+        invisible: z.literal(true).optional(),
+        mistake: z.union([text, z.array(text).min(1)]).optional(),
+        title: z.string(),
+      })
+      .refine(
+        ({ invisible, mistake }) =>
+          (invisible === undefined) !== (mistake === undefined),
+        "Give the page either a mistake or invisible: true"
+      ),
   }),
 }
