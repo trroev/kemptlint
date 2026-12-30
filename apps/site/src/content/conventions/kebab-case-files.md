@@ -4,4 +4,4 @@ description: Why kemptlint wants file names in kebab-case, and the Rule that cat
 mistake: userName.ts
 ---
 
-macOS and Windows usually ignore case in file names, Linux usually doesn't. An import with the wrong case can work on a laptop and fail in CI. All-lowercase names leave no case to get wrong, and hyphens keep the words apart.
+`userName.ts` and `username.ts` are usually the same file on macOS and Windows, but two different files on Linux. An import with the wrong case can then work on your laptop and fail in CI. A name in all lowercase leaves no case to get wrong, and hyphens keep the words apart.

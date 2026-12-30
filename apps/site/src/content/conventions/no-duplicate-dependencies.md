@@ -4,4 +4,4 @@ description: Why kemptlint bans listing a package twice in `package.json`, and w
 mistake: ['"react": "^19.0.0"', '"react": "^19.0.0"']
 ---
 
-Package managers don't agree on which entry counts. With React in both groups, npm uses the one in `devDependencies` and leaves it out of a production install; pnpm uses the one in `dependencies`. List it once, where it's needed.
+When a package is listed twice, the package manager decides which entry counts, and they don't all agree. With React in both groups, npm goes by `devDependencies` and leaves it out of a production install, while pnpm goes by `dependencies` and keeps it. List a package once: in `dependencies` when your code needs it at run time, and in `devDependencies` when only your tools do.
