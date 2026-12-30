@@ -399,7 +399,7 @@ describe("init", { concurrency: 4 }, () => {
 
   describe("package.json", () => {
     const BYTE_ORDER_MARK = "\uFEFF"
-    const initWith = async (files: Files) => {
+    const initWith = async (files: Files, ...flags: string[]) => {
       const repo = new Repo(
         {
           "package.json": manifest({ workspaces: ["packages/*"] }),
@@ -408,7 +408,7 @@ describe("init", { concurrency: 4 }, () => {
         },
         { isInstalled: false }
       )
-      return { repo, ...(await repo.init(...BIOME, "--no-install")) }
+      return { repo, ...(await repo.init(...BIOME, "--no-install", ...flags)) }
     }
 
     for (const [place, path, named] of [
@@ -435,6 +435,63 @@ describe("init", { concurrency: 4 }, () => {
           assert.deepEqual(repo.changed(), [])
         })
       }
+    }
+
+    const invalidScripts = [null, [], "x", { lint: 1 }, { build: false }]
+    for (const [path, field, values] of [
+      ["package.json", "workspaces", [null, [1], "packages/*"]],
+      ["package.json", "workspaces.packages", [null, [1], "packages/*"]],
+      ["package.json", "packageManager", [null, 1]],
+      ["package.json", "scripts", invalidScripts],
+      ["packages/e2e/package.json", "scripts", invalidScripts],
+    ] as const) {
+      for (const value of values) {
+        test(`stops before writing anything with ${field}: ${JSON.stringify(value)} in ${path}`, async () => {
+          const invalid =
+            field === "workspaces.packages"
+              ? { workspaces: { packages: value } }
+              : { [field]: value }
+          const { code, output, repo } = await initWith(
+            { [path]: invalid },
+            "--yes"
+          )
+          assert.equal(code, 1, output)
+          assert.ok(output.includes(join(repo.dir, path)), output)
+          assert.ok(output.includes(field), output)
+          assert.doesNotMatch(output, /^\s+at /m)
+          assert.equal(
+            repo.git("status", "--porcelain", "-uall", "--ignored"),
+            ""
+          )
+        })
+      }
+    }
+
+    for (const workspaces of [["packages/*"], { packages: ["packages/*"] }]) {
+      test(`finds packages with ${JSON.stringify(workspaces)} and null dependencies`, async () => {
+        const app = manifest({
+          workspaces,
+          dependencies: null,
+          devDependencies: null,
+        })
+        const { code, output, repo } = await initWith(
+          {
+            "package.json": app,
+            "packages/e2e/package.json": {
+              devDependencies: { turbo: "catalog:" },
+            },
+          },
+          "--yes"
+        )
+        assert.equal(code, 0, output)
+        assert.deepEqual(repo.json("biome.json").linter?.domains, {
+          turborepo: "recommended",
+        })
+        assert.deepEqual(repo.json("package.json"), {
+          ...app,
+          scripts: SCRIPTS,
+        })
+      })
     }
 
     test("is read with a byte order mark in the root, which stays when it's edited", async () => {

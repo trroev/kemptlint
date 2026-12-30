@@ -29,10 +29,10 @@ const cantRead = (what: string, error: unknown): InitError => {
   )
 }
 
-const isManifest = (value: unknown): value is Manifest =>
+const isObject = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value)
 
-const readManifest = (dir: string): Manifest | undefined => {
+const readManifest = (dir: string): Record<string, unknown> | undefined => {
   const path = join(dir, "package.json")
   if (!existsSync(path)) {
     return undefined
@@ -40,7 +40,7 @@ const readManifest = (dir: string): Manifest | undefined => {
   try {
     const text = readFileSync(path, "utf8").replace(/^\uFEFF/, "")
     const manifest: unknown = JSON.parse(text)
-    if (!isManifest(manifest)) {
+    if (!isObject(manifest)) {
       throw new TypeError("it must be a JSON object.")
     }
     return manifest
@@ -83,12 +83,22 @@ const pnpmPatterns = (dir: string): string[] => {
   }
 }
 
-const workspacePackages = (root: string): Package[] => {
-  const { workspaces = [] } = readManifest(root) ?? {}
-  const patterns = [
-    ...pnpmPatterns(root),
-    ...(Array.isArray(workspaces) ? workspaces : (workspaces.packages ?? [])),
-  ]
+const isString = (value: unknown): value is string => typeof value === "string"
+
+const workspacePackages = (root: string, main = readManifest(root)) => {
+  const workspaces = main?.workspaces
+  const listed = isObject(workspaces) ? workspaces.packages : workspaces
+  if (
+    listed !== undefined &&
+    (!Array.isArray(listed) || !listed.every(isString))
+  ) {
+    const field = isObject(workspaces) ? "workspaces.packages" : "workspaces"
+    throw cantRead(
+      join(root, "package.json"),
+      `\`${field}\` must be a list of patterns.`
+    )
+  }
+  const patterns = [...pnpmPatterns(root), ...(listed ?? [])]
   const excluded = patterns
     .filter((pattern) => pattern.startsWith("!"))
     .map((pattern) => pattern.slice(1))
@@ -127,10 +137,32 @@ export const rootAbove = (cwd: string): string | undefined => {
   return undefined
 }
 
-export const packagesOf = (root: string): Package[] => [
-  { dir: "", manifest: readManifest(root) ?? {} },
-  ...workspacePackages(root),
-]
+export const packagesOf = (root: string): Package[] => {
+  const main = readManifest(root) ?? {}
+  if (main.packageManager !== undefined && !isString(main.packageManager)) {
+    throw cantRead(
+      join(root, "package.json"),
+      "`packageManager` must be a string."
+    )
+  }
+  const packages = [
+    { dir: "", manifest: main },
+    ...workspacePackages(root, main),
+  ]
+  for (const { dir, manifest } of packages) {
+    const { scripts } = manifest
+    if (
+      scripts !== undefined &&
+      (!isObject(scripts) || !Object.values(scripts).every(isString))
+    ) {
+      throw cantRead(
+        join(root, dir, "package.json"),
+        "`scripts` must be an object of strings."
+      )
+    }
+  }
+  return packages
+}
 
 const git = (root: string, ...args: string[]): string | undefined => {
   try {
