@@ -174,7 +174,10 @@ describe("the published examples that aren't one simple file", () => {
       text,
       /Wrong userName\.ts export const userName = .* Right user-name\.ts export/
     )
-    assert.match(text, /\$ eslint .* src\/kebab-case-files\/userName\.ts/)
+    assert.match(
+      text,
+      /\$ eslint --max-warnings=0 src\/kebab-case-files\/userName\.ts /
+    )
   })
 
   test("no-duplicate-dependencies shows its package.json, and the Gap", async () => {
@@ -338,7 +341,7 @@ const BROKEN: Record<
   },
   "a page's mistake is only in part of another one": {
     change: (site) =>
-      replace(join(site, PAGE), "mistake: any", 'mistake: [any, "value: any"]'),
+      replace(join(site, PAGE), "mistake: any", 'mistake: [any, "any)"]'),
     message:
       'no-any: the mistake "any" must be in the wrong example once, not 0 times',
   },
