@@ -4,4 +4,4 @@ description: Why kemptlint bans `enum` in TypeScript, what to write instead, and
 mistake: enum Color
 ---
 
-An `enum` is one of the few parts of TypeScript that isn't only types. It compiles to an object that exists at run time, so a tool that just strips types can't handle it. A union of string literals says the same thing, takes a plain string, and is gone once compiled. When you need the values at run time, use an `as const` object.
+An `enum` isn't only a type. It compiles to an object, so Node can't run the file by just stripping its types. It's also awkward to use: when `Color.Red` is `"red"`, you still can't pass `"red"` as a `Color`. A union of string literals takes the plain string and leaves nothing behind once compiled. When you need the values at run time, use an `as const` object.
