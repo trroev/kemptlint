@@ -1,5 +1,13 @@
 # kemptlint
 
+## 0.2.1
+
+### Patch Changes
+
+- 4330593: `init` now stops before changing anything and names the file and field if `workspaces`, `scripts` or `packageManager` has the wrong type in `package.json`. It also checks the scripts in each workspace package.
+- 86e2366: `init` now stops before changing anything if a `package.json` is invalid, and names the file, where it used to crash with a stack trace. It also reads a `package.json` that starts with a byte order mark.
+- b6a9e1e: `init` now reads `pnpm-workspace.yaml` with a YAML parser, so it no longer misses packages listed with an anchor, an alias, a `#` inside quotes, or other valid YAML it used to misread. If the file is invalid, `init` stops before changing anything and says why, where it used to skip packages without a word. This adds the `yaml` package as a dependency (about 1.3 MB installed).
+
 ## 0.2.0
 
 ### Minor Changes
