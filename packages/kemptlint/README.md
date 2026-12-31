@@ -36,7 +36,7 @@ Needs Biome `>=2.6.10 <2.7.0`. `init` writes this `biome.json`:
 
 If the repo has a `.gitignore`, the config also tells Biome to skip the files it lists.
 
-Warnings must fail the run, so lint with `biome check --error-on-warnings`. Biome's own recommended rules stay on at their default severities, on top of the conventions below. The one exception is `noUselessSwitchCase`, which is off because it removes cases that the convention for `switch` requires.
+Warnings must fail the run, so lint with `biome check --error-on-warnings`. Biome's own recommended rules stay on at their default severities, on top of the conventions below. The one exception is `noUselessSwitchCase`, which is off because it removes cases that the convention for `switch` requires. If your `biome.json` turns it on, or sets a level for the whole `complexity` group, `biome check --write --unsafe` can run forever. To prevent that, leave the rule off. If you set a level for the group, add an entry to `overrides` with `"includes": ["**"]` that sets `noUselessSwitchCase` to `"off"`.
 
 ### Library rules
 

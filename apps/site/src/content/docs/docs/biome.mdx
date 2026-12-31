@@ -21,7 +21,9 @@ If the repo has a `.gitignore`, the config also tells Biome to skip the files it
 
 ## Linting
 
-Warnings must fail the run, so lint with `biome check --error-on-warnings`. Biome's own recommended rules stay on at their default severities, on top of the [Conventions](/conventions/). The one exception is `noUselessSwitchCase`, which is off because it removes cases that [the Convention for `switch`](/conventions/exhaustive-switch/) requires. To change a rule, see [Overrides](/docs/overrides/#biome). kemptlint also turns on [rules for some libraries](/docs/library-rules/), such as React.
+Warnings must fail the run, so lint with `biome check --error-on-warnings`. Biome's own recommended rules stay on at their default severities, on top of the [Conventions](/conventions/). The one exception is `noUselessSwitchCase`, which is off because it removes cases that [the Convention for `switch`](/conventions/exhaustive-switch/) requires. If your `biome.json` turns it on, or sets a level for the whole `complexity` group, `biome check --write --unsafe` can run forever. To prevent that, leave the rule off. If you set a level for the group, add an entry to `overrides` with `"includes": ["**"]` that sets `noUselessSwitchCase` to `"off"`.
+
+To change a rule, see [Overrides](/docs/overrides/#biome). kemptlint also turns on [rules for some libraries](/docs/library-rules/), such as React.
 
 ## Tailwind CSS
 
