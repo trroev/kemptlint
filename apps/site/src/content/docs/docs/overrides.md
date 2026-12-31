@@ -17,7 +17,7 @@ In Biome and oxlint, these exemptions also win over the rules you set for the wh
 
 ## Biome
 
-Anything you set in `biome.json` wins over kemptlint, except for its [array plugin](/docs/biome/#arrays) and its [exemptions](#files-with-exemptions). To turn a group of library rules on or off, see [Library rules](/docs/library-rules/).
+Anything you set in `biome.json` wins over kemptlint, except for its plugins for [arrays](/docs/biome/#arrays) and [`React.FC`](/docs/biome/#reactfc), and its [exemptions](#files-with-exemptions). To turn a group of library rules on or off, see [Library rules](/docs/library-rules/).
 
 To give your own packages their own import group, restate the whole list, because Biome replaces it:
 

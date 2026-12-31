@@ -21,6 +21,9 @@ const FIXED_BY_LINT =
 const PLUGIN =
   "Partly a GritQL plugin, for element types that Biome's rule skips, such as unions. Biome can't turn it off, but `// biome-ignore lint/plugin/array-syntax: reason` works on one line."
 
+const FC_PLUGIN =
+  "Partly a GritQL plugin, for `React.FC` and `React.FunctionComponent`, which Biome's rule misses. Biome can't turn it off, but `// biome-ignore lint/plugin/no-react-fc: reason` works on one line."
+
 const biomeImportOrder = {
   groups: [
     { type: true },
@@ -232,11 +235,11 @@ export const conventions = {
           types: {
             FC: { message: reactFcMessage },
             FunctionComponent: { message: reactFcMessage },
-            "React.FC": { message: reactFcMessage },
-            "React.FunctionComponent": { message: reactFcMessage },
           },
         },
       },
+      notes: [FC_PLUGIN],
+      plugin: "no-react-fc",
     },
     oxlint: {
       lint: {
@@ -267,7 +270,9 @@ export const conventions = {
     section: "Types",
     title: "A `switch` over a union handles every case",
     biome: {
-      lint: { "nursery/useExhaustiveSwitchCases": true },
+      lint: {
+        "nursery/useExhaustiveSwitchCases": { requireExplicitCase: true },
+      },
       notes: [NURSERY],
     },
     oxlint: {

@@ -221,6 +221,17 @@ for (const suffix of ["-lowest", ""]) {
       )
     })
 
+    test("`React.FC` is reported however it's written", () => {
+      const samples = files.filter((f) => f.startsWith("no-react-fc/"))
+      assert.equal(samples.length, 4)
+      assert.deepEqual(
+        samples.filter(
+          (f) => !rulesOf("no-react-fc").some((rule) => found.get(f)?.has(rule))
+        ),
+        []
+      )
+    })
+
     test("`T[]` is required whatever the element type", () => {
       const samples = files.filter((f) => /^array-syntax\/.+\.ts$/.test(f))
       assert.equal(samples.length, 12)
@@ -228,6 +239,20 @@ for (const suffix of ["-lowest", ""]) {
         samples.filter(
           (f) =>
             !rulesOf("array-syntax").some((rule) => found.get(f)?.has(rule))
+        ),
+        []
+      )
+    })
+
+    test("a missing case is reported with or without a `default`", () => {
+      const samples = files.filter((f) => f.startsWith("exhaustive-switch/"))
+      assert.equal(samples.length, 2)
+      assert.deepEqual(
+        samples.filter(
+          (f) =>
+            !rulesOf("exhaustive-switch").some((rule) =>
+              found.get(f)?.has(rule)
+            )
         ),
         []
       )

@@ -36,7 +36,7 @@ Needs Biome `>=2.6.10 <2.7.0`. `init` writes this `biome.json`:
 
 If the repo has a `.gitignore`, the config also tells Biome to skip the files it lists.
 
-Warnings must fail the run, so lint with `biome check --error-on-warnings`. Biome's own recommended rules stay on at their default severities, on top of the conventions below.
+Warnings must fail the run, so lint with `biome check --error-on-warnings`. Biome's own recommended rules stay on at their default severities, on top of the conventions below. The one exception is `noUselessSwitchCase`, which is off: see [`switch`](#switch).
 
 ### Library rules
 
@@ -136,9 +136,29 @@ For a whole file, put `// biome-ignore-all lint/plugin/array-syntax: reason` at 
 
 `biome check --write --unsafe` rewrites these arrays. It deletes comments inside the brackets, which is why the fix isn't a safe one. Check any `ReadonlyArray<string>[]` by hand first: Biome's own fix turns it into `readonly string[][]`, which makes the outer array readonly instead of the inner one.
 
+### `React.FC`
+
+Biome's own rule for no `React.FC` catches `FC` and `FunctionComponent` only when they're imported by name. `kemptlint/biome` adds a GritQL plugin that catches `React.FC` and `React.FunctionComponent`. Turning off `style/noRestrictedTypes` leaves the plugin on too. To ignore it on one line, put a comment above it:
+
+```tsx
+// biome-ignore lint/plugin/no-react-fc: the library expects this type
+export const Title: React.FC = () => <h1>Title</h1>
+```
+
+### `switch`
+
+Biome doesn't follow everything TypeScript knows about a value. After a type guard function or an `in` check, it can ask for a case that can't happen, and adding that case is a type error. Ignore the rule there instead:
+
+```ts
+// biome-ignore lint/nursery/useExhaustiveSwitchCases: the type guard above rules out "c"
+switch (kind) {
+```
+
+`noUselessSwitchCase` is off, because it removes cases that the convention for `switch` requires. If your `biome.json` turns it on, or sets a level for the whole `complexity` group, `biome check --write --unsafe` can run forever. To prevent that, leave the rule off. If you set a level for the group, add an entry to `overrides` with `"includes": ["**"]` that sets `noUselessSwitchCase` to `"off"`.
+
 ### Overrides
 
-Anything you set in `biome.json` wins over kemptlint, except for its [array plugin](#arrays). To give your own packages their own import group, restate the whole list, because Biome replaces it:
+Anything you set in `biome.json` wins over kemptlint, except for its plugins for [arrays](#arrays) and [`React.FC`](#reactfc). To give your own packages their own import group, restate the whole list, because Biome replaces it:
 
 ```json
 {
@@ -396,16 +416,16 @@ Each convention has a fixture that breaks only that convention. A tick means the
 | `import type` for types                                                           | ✓                                                                    | ✓                                                     | ✓                 |
 | No `enum`                                                                         | ✓                                                                    | **Gap**: only a JS plugin can, and those are in alpha | ✓                 |
 | No `namespace`                                                                    | ✓                                                                    | ✓                                                     | ✓                 |
-| No `React.FC`                                                                     | ✓                                                                    | ✓                                                     | ✓                 |
-| A `switch` over a union handles every case                                        | ✓ <sup>2</sup>                                                       | ✓ <sup>3</sup>                                        | ✓ <sup>4</sup>    |
-| No unsafe `as`                                                                    | ✓ <sup>2, 5</sup>                                                    | ✓ <sup>3</sup>                                        | ✓ <sup>4</sup>    |
+| No `React.FC`                                                                     | ✓ <sup>2</sup>                                                       | ✓                                                     | ✓                 |
+| A `switch` over a union handles every case                                        | ✓ <sup>3</sup>                                                       | ✓ <sup>4</sup>                                        | ✓ <sup>5</sup>    |
+| No unsafe `as`                                                                    | ✓ <sup>3, 6</sup>                                                    | ✓ <sup>4</sup>                                        | ✓ <sup>5</sup>    |
 | Exported functions in `.ts` files declare their return type                       | **Gap**: its only rule covers every function, not just exported ones | ✓                                                     | ✓                 |
 | Generics are named `T` or `TName`                                                 | ✓                                                                    | **Gap**: only a JS plugin can, and those are in alpha | ✓                 |
-| Booleans read as questions (`isOpen`, `hasError`)                                 | **Gap**: needs type information                                      | **Gap**: no rule for it                               | ✓ <sup>4</sup>    |
+| Booleans read as questions (`isOpen`, `hasError`)                                 | **Gap**: needs type information                                      | **Gap**: no rule for it                               | ✓ <sup>5</sup>    |
 | No default exports, except where a framework needs one                            | ✓                                                                    | ✓                                                     | ✓                 |
 | No `export *`                                                                     | ✓                                                                    | ✓                                                     | ✓                 |
 | Imports are grouped and sorted: types, React and Next, packages, local code       | ✓                                                                    | ✓                                                     | ✓                 |
-| Named imports are sorted                                                          | ✓                                                                    | ✓ <sup>6</sup>                                        | ✓                 |
+| Named imports are sorted                                                          | ✓                                                                    | ✓ <sup>7</sup>                                        | ✓                 |
 | File names are kebab-case                                                         | ✓                                                                    | ✓                                                     | ✓                 |
 | At most 3 parameters                                                              | ✓                                                                    | ✓                                                     | ✓                 |
 | No `console`                                                                      | ✓                                                                    | ✓                                                     | ✓                 |
@@ -416,14 +436,14 @@ Each convention has a fixture that breaks only that convention. A tick means the
 | LF line endings                                                                   | ✓                                                                    | ✓                                                     | ✓                 |
 | Parentheses around every arrow function's parameters                              | ✓                                                                    | ✓                                                     | ✓                 |
 | Trailing commas in multi-line lists, except function arguments and parameters     | ✓                                                                    | ✓                                                     | ✓                 |
-| Every promise is awaited or handled                                               | ✓ <sup>2</sup>                                                       | ✓ <sup>3</sup>                                        | ✓ <sup>4</sup>    |
+| Every promise is awaited or handled                                               | ✓ <sup>3</sup>                                                       | ✓ <sup>4</sup>                                        | ✓ <sup>5</sup>    |
 | No `.then()` nested in another `.then()`                                          | ✓                                                                    | ✓                                                     | ✓                 |
-| Throw only `Error` objects                                                        | ✓                                                                    | ✓ <sup>3</sup>                                        | ✓ <sup>4</sup>    |
+| Throw only `Error` objects                                                        | ✓                                                                    | ✓ <sup>4</sup>                                        | ✓ <sup>5</sup>    |
 | An error thrown from a `catch` passes on its `cause`                              | ✓                                                                    | ✓                                                     | ✓                 |
 | Every `Error` has a message                                                       | ✓                                                                    | ✓                                                     | ✓                 |
 | No expressions whose result is unused                                             | ✓                                                                    | ✓                                                     | ✓                 |
 | No comparisons or fallbacks that always go the same way                           | ✓                                                                    | ✓                                                     | ✓                 |
-| No checks the types show are unnecessary                                          | ✓                                                                    | ✓ <sup>3, 7</sup>                                     | ✓ <sup>4</sup>    |
+| No checks the types show are unnecessary                                          | ✓                                                                    | ✓ <sup>4, 8</sup>                                     | ✓ <sup>5</sup>    |
 | No `new` whose result is unused                                                   | ✓                                                                    | ✓                                                     | ✓                 |
 | No variables that are read but never assigned                                     | ✓                                                                    | ✓                                                     | ✓                 |
 | No variables whose type changes as they are assigned                              | ✓                                                                    | **Gap**: no rule for it                               | ✓                 |
@@ -435,11 +455,11 @@ Each convention has a fixture that breaks only that convention. A tick means the
 | No package listed twice in `package.json`                                         | ✓                                                                    | **Gap**: it doesn't lint `package.json`               | ✓                 |
 | `import.meta.dirname`, not `__dirname`                                            | ✓                                                                    | ✓                                                     | ✓                 |
 | No components defined inside components                                           | ✓                                                                    | ✓                                                     | ✓                 |
-| No `count && <Item />` that can render `0`                                        | ✓                                                                    | **Gap**: no rule for it                               | ✓ <sup>4</sup>    |
-| No assignments to props                                                           | ✓ <sup>2</sup>                                                       | ✓                                                     | ✓                 |
+| No `count && <Item />` that can render `0`                                        | ✓                                                                    | **Gap**: no rule for it                               | ✓ <sup>5</sup>    |
+| No assignments to props                                                           | ✓ <sup>3</sup>                                                       | ✓                                                     | ✓                 |
 | No stray `$` before a JSX expression                                              | ✓                                                                    | **Gap**: no rule for it                               | ✓                 |
 | No attributes React doesn't know                                                  | ✓                                                                    | ✓                                                     | ✓                 |
-| Components and hooks follow the Rules of React, as the React Compiler checks them | ✓ <sup>2</sup>                                                       | ✓                                                     | ✓                 |
+| Components and hooks follow the Rules of React, as the React Compiler checks them | ✓ <sup>3</sup>                                                       | ✓                                                     | ✓                 |
 | No async client components                                                        | ✓                                                                    | **Gap**: its rule only checks default exports         | ✓                 |
 | No event handlers on elements that aren't interactive                             | ✓                                                                    | ✓                                                     | ✓                 |
 | Every `iframe` has a `sandbox`                                                    | ✓                                                                    | ✓                                                     | ✓                 |
@@ -447,12 +467,13 @@ Each convention has a fixture that breaks only that convention. A tick means the
 | No nested ternaries                                                               | ✓                                                                    | ✓                                                     | ✓                 |
 
 1. Partly a GritQL plugin, for element types that Biome's rule skips, such as unions. Biome can't turn it off, but `// biome-ignore lint/plugin/array-syntax: reason` works on one line.
-2. Relies on a Biome nursery rule, which can change between minor versions, so kemptlint supports only the minors it was tested on.
-3. Needs type information, so oxlint runs with `oxlint-tsgolint` and follows TypeScript 7's tsconfig rules.
-4. Needs type information, so it runs on TypeScript files only, and needs TypeScript 6 installed. TypeScript 7 can stay for `tsc`.
-5. Broader than the convention: it also flags safe widening, such as `string` to `string | number`.
-6. oxfmt doesn't sort these. `oxlint --fix` does, and `format` doesn't.
-7. Relies on an oxlint nursery rule, so kemptlint supports only the minors it was tested on.
+2. Partly a GritQL plugin, for `React.FC` and `React.FunctionComponent`, which Biome's rule misses. Biome can't turn it off, but `// biome-ignore lint/plugin/no-react-fc: reason` works on one line.
+3. Relies on a Biome nursery rule, which can change between minor versions, so kemptlint supports only the minors it was tested on.
+4. Needs type information, so oxlint runs with `oxlint-tsgolint` and follows TypeScript 7's tsconfig rules.
+5. Needs type information, so it runs on TypeScript files only, and needs TypeScript 6 installed. TypeScript 7 can stay for `tsc`.
+6. Broader than the convention: it also flags safe widening, such as `string` to `string | number`.
+7. oxfmt doesn't sort these. `oxlint --fix` does, and `format` doesn't.
+8. Relies on an oxlint nursery rule, so kemptlint supports only the minors it was tested on.
 
 <!-- coverage:end -->
 

@@ -1,7 +1,8 @@
 import type { RuleList } from "../src/shape.ts"
 
 import assert from "node:assert/strict"
-import { execFileSync, spawnSync } from "node:child_process"
+import { execFileSync, spawn, spawnSync } from "node:child_process"
+import { once } from "node:events"
 import {
   cpSync,
   mkdirSync,
@@ -104,8 +105,8 @@ const groupsInCatalogRepo = (binary: string, config: object): string[] => {
   }
 }
 
-const arrayRepo = (sources: Record<string, string>, config = {}): string => {
-  const repo = mkdtempSync(join(tmpdir(), "kemptlint-arrays-"))
+const repoWith = (sources: Record<string, string>, config = {}): string => {
+  const repo = mkdtempSync(join(tmpdir(), "kemptlint-biome-"))
   for (const path of ["dist", "package.json"]) {
     cpSync(
       join(import.meta.dirname, "..", path),
@@ -122,6 +123,24 @@ const arrayRepo = (sources: Record<string, string>, config = {}): string => {
     writeFileSync(join(repo, "src", file), source)
   }
   return repo
+}
+
+const fixUnsafely = async (binary: string, cwd: string): Promise<boolean> => {
+  const child = spawn(binary, ["check", "--write", "--unsafe", "src"], {
+    cwd,
+    detached: true,
+    stdio: "ignore",
+  })
+  let finished = true
+  const timer = setTimeout(() => {
+    finished = false
+    if (child.pid !== undefined) {
+      process.kill(-child.pid, "SIGKILL")
+    }
+  }, 10_000)
+  await once(child, "exit")
+  clearTimeout(timer)
+  return finished
 }
 
 const pluginFiles = (binary: string, repo: string): string[] =>
@@ -253,6 +272,43 @@ for (const name of ["biome-lowest", "@biomejs/biome"]) {
       })
     }
 
+    test("`React.FC` is reported however it's written", () => {
+      const samples = files.filter((f) => f.startsWith("no-react-fc/"))
+      assert.equal(samples.length, 4)
+      assert.deepEqual(
+        samples.filter(
+          (f) => !rulesOf("no-react-fc").some((rule) => found.get(f)?.has(rule))
+        ),
+        []
+      )
+    })
+
+    test("the plugin reports only `React.FC` and its long name", (t) => {
+      const withReact = (source: string) =>
+        `import type * as React from "react"\n\nexport ${source}\n`
+      const repo = repoWith({
+        "ignored.ts":
+          'import type * as React from "react"\n\n// biome-ignore lint/plugin/no-react-fc: a reason\nexport type Title = React.FC\n',
+        "named.ts":
+          'import type { FC } from "react"\n\nexport type Title = FC<{ name: string }>\n',
+        "nested.ts": withReact(
+          "type Titles = Record<string, React.FC<{ name: string }>>"
+        ),
+        "other.ts": withReact("type Title = React.ComponentType"),
+        "typeof.ts": withReact("type Title = typeof React.FC"),
+        "value.ts":
+          'import React from "react"\n\nexport const title = React.FC\n',
+        "with-props.tsx": withReact(
+          "const Title: React.FC<{ name: string }> = ({ name }) => <h1>{name}</h1>"
+        ),
+      })
+      t.after(() => rmSync(repo, { force: true, recursive: true }))
+      assert.deepEqual(pluginFiles(binary, repo), [
+        "nested.ts",
+        "with-props.tsx",
+      ])
+    })
+
     test("`T[]` is required whatever the element type", () => {
       const samples = files.filter((f) => /^array-syntax\/.+\.ts$/.test(f))
       assert.equal(samples.length, 12)
@@ -265,8 +321,50 @@ for (const name of ["biome-lowest", "@biomejs/biome"]) {
       )
     })
 
+    test("a missing case is reported with or without a `default`", () => {
+      const samples = files.filter((f) => f.startsWith("exhaustive-switch/"))
+      assert.equal(samples.length, 2)
+      assert.deepEqual(
+        samples.filter(
+          (f) =>
+            !rulesOf("exhaustive-switch").some((rule) =>
+              found.get(f)?.has(rule)
+            )
+        ),
+        []
+      )
+    })
+
+    test("`--unsafe` adds a missing case and finishes, also when the case shares the `default`", async (t) => {
+      const withDefault = readFileSync(
+        join(fixturesDir, "src/exhaustive-switch/with-default.ts"),
+        "utf8"
+      )
+      const fixed = withDefault.replace("    default:", '    case "b":\n$&')
+      const repo = repoWith({ "fixed.ts": fixed, "missing.ts": withDefault })
+      t.after(() => rmSync(repo, { force: true, recursive: true }))
+      assert.ok(await fixUnsafely(binary, repo), "still running after 10 s")
+      for (const file of ["fixed.ts", "missing.ts"]) {
+        assert.equal(readFileSync(join(repo, "src", file), "utf8"), fixed)
+      }
+    })
+
+    test("a repo can turn on the rule against cases that share the `default`", (t) => {
+      const source =
+        'export const label = (kind: "a" | "b"): string => {\n  switch (kind) {\n    case "a":\n      return "first"\n    case "b":\n    default:\n      return "other"\n  }\n}\n'
+      const repo = repoWith(
+        { "label.ts": source },
+        { linter: { rules: { complexity: { noUselessSwitchCase: "error" } } } }
+      )
+      t.after(() => rmSync(repo, { force: true, recursive: true }))
+      assert.deepEqual(
+        [...checkIn(repo, binary)],
+        [["label.ts", new Set(["complexity/noUselessSwitchCase"])]]
+      )
+    })
+
     test("arrays in an `extends` or `implements` list are left alone, but not arrays inside them", (t) => {
-      const repo = arrayRepo({
+      const repo = repoWith({
         "class.ts":
           "export abstract class Names implements ReadonlyArray<string | number> {}\n",
         "inside.ts":
@@ -280,7 +378,7 @@ for (const name of ["biome-lowest", "@biomejs/biome"]) {
 
     test("a repo's own plugins run too, and a comment ignores kemptlint's", (t) => {
       const array = "export type Names = Array<string | undefined>\n"
-      const repo = arrayRepo(
+      const repo = repoWith(
         {
           "array.ts": array,
           "ignored.ts": `// biome-ignore lint/plugin/array-syntax: a reason\n${array}`,
@@ -300,7 +398,7 @@ for (const name of ["biome-lowest", "@biomejs/biome"]) {
     test("only `--unsafe` rewrites an array, because that drops comments inside the brackets", (t) => {
       const source =
         "export type Names = ReadonlyArray<\n  // Kept.\n  string | undefined\n>\n"
-      const repo = arrayRepo({ "names.ts": source })
+      const repo = repoWith({ "names.ts": source })
       t.after(() => rmSync(repo, { force: true, recursive: true }))
       const names = join(repo, "src/names.ts")
       checkIn(repo, binary, ["--write", "src"])
@@ -313,7 +411,7 @@ for (const name of ["biome-lowest", "@biomejs/biome"]) {
     })
 
     test("a rewritten array means the same, even inside another type", (t) => {
-      const repo = arrayRepo({
+      const repo = repoWith({
         "types.ts":
           "type Item = { name: string } | string\n\nexport type Union = Array<string | undefined>\nexport type Rows = ReadonlyArray<string | undefined>[]\nexport type Row = ReadonlyArray<Item | undefined>[number]\n",
       })
