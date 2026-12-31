@@ -2,7 +2,7 @@ import type { Files } from "../test-support/repo.ts"
 
 import assert from "node:assert/strict"
 import { execFileSync } from "node:child_process"
-import { rmSync } from "node:fs"
+import { rmSync, symlinkSync } from "node:fs"
 import { join } from "node:path"
 import { describe, test } from "node:test"
 
@@ -660,6 +660,40 @@ describe("init", { concurrency: 4 }, () => {
         const { description, scripts } = repo.json("package.json")
         assert.equal(description, "new")
         assert.deepEqual(scripts, SCRIPTS)
+      })
+
+      test("refuses to replace a script that's staged but not committed", async () => {
+        const repo = new Repo({ ...config, "package.json": committed })
+        const scripts = { ...old, lint: "eslint . --max-warnings=3" }
+        repo.write({ "package.json": manifest({ scripts }) })
+        repo.git("add", "package.json")
+        const { code, output } = await repo.init(...BIOME, "--replace")
+        assert.equal(code, 1, output)
+        assert.deepEqual(repo.json("package.json").scripts, scripts)
+      })
+
+      test("adds a script whose removal isn't committed", async () => {
+        const repo = new Repo({ ...config, "package.json": committed })
+        repo.write({ "package.json": manifest() })
+        const { code, output } = await repo.init(...BIOME, "--replace")
+        assert.equal(code, 0, output)
+        assert.deepEqual(repo.json("package.json").scripts, SCRIPTS)
+      })
+
+      test("checks the file that a symlinked package.json points to", async () => {
+        const repo = new Repo({ ...config, "shared/package.json": committed })
+        symlinkSync("shared/package.json", join(repo.dir, "package.json"))
+        repo.commit()
+        const scripts = { ...old, lint: "eslint . --max-warnings=3" }
+        repo.write({ "shared/package.json": manifest({ scripts }) })
+        const refused = await repo.init(...BIOME, "--replace")
+        assert.equal(refused.code, 1, refused.output)
+        assert.deepEqual(repo.json("shared/package.json").scripts, scripts)
+
+        repo.commit()
+        const { code, output } = await repo.init(...BIOME, "--replace")
+        assert.equal(code, 0, output)
+        assert.deepEqual(repo.json("shared/package.json").scripts, SCRIPTS)
       })
 
       test("adds scripts where there were none", async () => {

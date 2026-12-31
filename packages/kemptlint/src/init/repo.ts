@@ -1,6 +1,12 @@
 import { execFileSync } from "node:child_process"
-import { existsSync, globSync, readdirSync, readFileSync } from "node:fs"
-import { dirname, join, relative } from "node:path"
+import {
+  existsSync,
+  globSync,
+  readdirSync,
+  readFileSync,
+  realpathSync,
+} from "node:fs"
+import { basename, dirname, join, relative } from "node:path"
 import { parseDocument } from "yaml"
 
 import { InitError } from "./init-error.ts"
@@ -216,7 +222,12 @@ export const notRestorable = (root: string, files: string[]): string[] =>
   })
 
 export const committedScripts = (root: string): Record<string, unknown> => {
-  const text = git(root, "show", "HEAD:./package.json")
+  const path = join(root, "package.json")
+  if (!existsSync(path)) {
+    return {}
+  }
+  const target = realpathSync(path)
+  const text = git(dirname(target), "show", `HEAD:./${basename(target)}`)
   if (text === undefined) {
     return {}
   }
