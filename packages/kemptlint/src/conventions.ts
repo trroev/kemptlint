@@ -270,7 +270,9 @@ export const conventions = {
     section: "Types",
     title: "A `switch` over a union handles every case",
     biome: {
-      lint: { "nursery/useExhaustiveSwitchCases": true },
+      lint: {
+        "nursery/useExhaustiveSwitchCases": { requireExplicitCase: true },
+      },
       notes: [NURSERY],
     },
     oxlint: {

@@ -1,7 +1,8 @@
 import type { RuleList } from "../src/shape.ts"
 
 import assert from "node:assert/strict"
-import { execFileSync, spawnSync } from "node:child_process"
+import { execFileSync, spawn, spawnSync } from "node:child_process"
+import { once } from "node:events"
 import {
   cpSync,
   mkdirSync,
@@ -122,6 +123,24 @@ const repoWith = (sources: Record<string, string>, config = {}): string => {
     writeFileSync(join(repo, "src", file), source)
   }
   return repo
+}
+
+const fixUnsafely = async (binary: string, cwd: string): Promise<boolean> => {
+  const child = spawn(binary, ["check", "--write", "--unsafe", "src"], {
+    cwd,
+    detached: true,
+    stdio: "ignore",
+  })
+  let finished = true
+  const timer = setTimeout(() => {
+    finished = false
+    if (child.pid !== undefined) {
+      process.kill(-child.pid, "SIGKILL")
+    }
+  }, 10_000)
+  await once(child, "exit")
+  clearTimeout(timer)
+  return finished
 }
 
 const pluginFiles = (binary: string, repo: string): string[] =>
@@ -299,6 +318,48 @@ for (const name of ["biome-lowest", "@biomejs/biome"]) {
             !rulesOf("array-syntax").some((rule) => found.get(f)?.has(rule))
         ),
         []
+      )
+    })
+
+    test("a missing case is reported with or without a `default`", () => {
+      const samples = files.filter((f) => f.startsWith("exhaustive-switch/"))
+      assert.equal(samples.length, 2)
+      assert.deepEqual(
+        samples.filter(
+          (f) =>
+            !rulesOf("exhaustive-switch").some((rule) =>
+              found.get(f)?.has(rule)
+            )
+        ),
+        []
+      )
+    })
+
+    test("`--unsafe` adds a missing case and finishes, also when the case shares the `default`", async (t) => {
+      const withDefault = readFileSync(
+        join(fixturesDir, "src/exhaustive-switch/with-default.ts"),
+        "utf8"
+      )
+      const fixed = withDefault.replace("    default:", '    case "b":\n$&')
+      const repo = repoWith({ "fixed.ts": fixed, "missing.ts": withDefault })
+      t.after(() => rmSync(repo, { force: true, recursive: true }))
+      assert.ok(await fixUnsafely(binary, repo), "still running after 10 s")
+      for (const file of ["fixed.ts", "missing.ts"]) {
+        assert.equal(readFileSync(join(repo, "src", file), "utf8"), fixed)
+      }
+    })
+
+    test("a repo can turn on the rule against cases that share the `default`", (t) => {
+      const source =
+        'export const label = (kind: "a" | "b"): string => {\n  switch (kind) {\n    case "a":\n      return "first"\n    case "b":\n    default:\n      return "other"\n  }\n}\n'
+      const repo = repoWith(
+        { "label.ts": source },
+        { linter: { rules: { complexity: { noUselessSwitchCase: "error" } } } }
+      )
+      t.after(() => rmSync(repo, { force: true, recursive: true }))
+      assert.deepEqual(
+        [...checkIn(repo, binary)],
+        [["label.ts", new Set(["complexity/noUselessSwitchCase"])]]
       )
     })
 

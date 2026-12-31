@@ -244,6 +244,20 @@ for (const suffix of ["-lowest", ""]) {
       )
     })
 
+    test("a missing case is reported with or without a `default`", () => {
+      const samples = files.filter((f) => f.startsWith("exhaustive-switch/"))
+      assert.equal(samples.length, 2)
+      assert.deepEqual(
+        samples.filter(
+          (f) =>
+            !rulesOf("exhaustive-switch").some((rule) =>
+              found.get(f)?.has(rule)
+            )
+        ),
+        []
+      )
+    })
+
     test("files a framework needs may break a convention", () => {
       const exempt = files.filter(
         (f) => f.startsWith("exempt/") && /\.tsx?$/.test(f)

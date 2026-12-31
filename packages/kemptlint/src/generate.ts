@@ -113,6 +113,8 @@ const TAILWIND_CSS = { css: { parser: { tailwindDirectives: true } } }
 
 const FRONT_MATTER = { markdown: { parser: { frontmatter: true } } }
 
+const CONFLICTING_RULES = { complexity: { noUselessSwitchCase: "off" } }
+
 const biomePlugins = (list: RuleList): Json[] =>
   Object.entries(list).flatMap(([id, { biome, exempt, files }]) => {
     if (!("lint" in biome && biome.plugin)) {
@@ -142,7 +144,10 @@ export const biomeConfigs = (list: RuleList): { base: Json; next: Json } => {
       plugins: biomePlugins(list),
       linter: {
         domains: { react: "recommended", test: "recommended" },
-        rules: { preset: "recommended", ...linter?.rules },
+        rules: merge("Rules that conflict", CONFLICTING_RULES, {
+          preset: "recommended",
+          ...linter?.rules,
+        }),
       },
       ...(assist && { assist }),
       overrides: [

@@ -310,6 +310,20 @@ for (const home of HOMES) {
       )
     })
 
+    test("a missing case is reported with or without a `default`", () => {
+      const samples = files.filter((f) => f.startsWith("exhaustive-switch/"))
+      assert.equal(samples.length, 2)
+      assert.deepEqual(
+        samples.filter(
+          (f) =>
+            !rulesOf("exhaustive-switch").some((rule) =>
+              found.get(f)?.has(rule)
+            )
+        ),
+        []
+      )
+    })
+
     test("the clean fixture reports nothing", () => {
       const clean = files.filter(
         (f) => f.startsWith("clean") || f.startsWith("fixed/")

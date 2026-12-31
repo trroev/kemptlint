@@ -28,7 +28,10 @@ describe("Biome configs", () => {
     assert.deepEqual((base.linter as { rules: unknown }).rules, {
       preset: "recommended",
       style: { noEnum: "error" },
-      complexity: { useMaxParams: { level: "error", options: { max: 3 } } },
+      complexity: {
+        noUselessSwitchCase: "off",
+        useMaxParams: { level: "error", options: { max: 3 } },
+      },
     })
   })
 
