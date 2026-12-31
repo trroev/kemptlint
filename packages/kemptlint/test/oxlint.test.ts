@@ -223,7 +223,7 @@ for (const suffix of ["-lowest", ""]) {
 
     test("`React.FC` is reported however it's written", () => {
       const samples = files.filter((f) => f.startsWith("no-react-fc/"))
-      assert.equal(samples.length, 3)
+      assert.equal(samples.length, 4)
       assert.deepEqual(
         samples.filter(
           (f) => !rulesOf("no-react-fc").some((rule) => found.get(f)?.has(rule))

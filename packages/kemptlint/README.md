@@ -147,7 +147,7 @@ export const Title: React.FC = () => <h1>Title</h1>
 
 ### Overrides
 
-Anything you set in `biome.json` wins over kemptlint, except for its [array plugin](#arrays). To give your own packages their own import group, restate the whole list, because Biome replaces it:
+Anything you set in `biome.json` wins over kemptlint, except for its plugins for [arrays](#arrays) and [`React.FC`](#reactfc). To give your own packages their own import group, restate the whole list, because Biome replaces it:
 
 ```json
 {
