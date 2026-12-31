@@ -2,7 +2,7 @@ import type { Files } from "../test-support/repo.ts"
 
 import assert from "node:assert/strict"
 import { execFileSync } from "node:child_process"
-import { rmSync } from "node:fs"
+import { rmSync, symlinkSync } from "node:fs"
 import { join } from "node:path"
 import { describe, test } from "node:test"
 
@@ -615,6 +615,104 @@ describe("init", { concurrency: 4 }, () => {
         assert.deepEqual(repo.changed(), before)
         assert.ok(repo.has(file))
       }
+    })
+
+    describe("with an uncommitted package.json", () => {
+      const config = { "eslint.config.js": "export default []\n" }
+      const old = { format: "eslint . --fix", lint: "eslint ." }
+      const committed = manifest({ scripts: old })
+
+      for (const [form, files, scripts] of [
+        [
+          "a changed lint script",
+          { "package.json": committed },
+          { ...old, lint: "eslint . --max-warnings=3" },
+        ],
+        [
+          "a changed format script",
+          { "package.json": committed },
+          { ...old, format: "eslint . --fix --quiet" },
+        ],
+        [
+          "a new lint script",
+          { "package.json": manifest() },
+          { lint: "eslint ." },
+        ],
+        ["scripts in an untracked file", {}, { lint: "eslint ." }],
+      ] as const) {
+        test(`refuses to replace ${form}`, async () => {
+          const repo = new Repo({ ...config, ...files })
+          repo.write({ "package.json": manifest({ scripts }) })
+          const before = repo.changed()
+          const { code, output } = await repo.init(...BIOME, "--replace")
+          assert.equal(code, 1, output)
+          assert.match(output, /^ {2}package\.json$/m)
+          assert.deepEqual(repo.changed(), before)
+          assert.deepEqual(repo.json("package.json").scripts, scripts)
+        })
+      }
+
+      test("replaces committed scripts when the change is elsewhere", async () => {
+        const repo = new Repo({ ...config, "package.json": committed })
+        repo.write({ "package.json": { ...committed, description: "new" } })
+        const { code, output } = await repo.init(...BIOME, "--replace")
+        assert.equal(code, 0, output)
+        const { description, scripts } = repo.json("package.json")
+        assert.equal(description, "new")
+        assert.deepEqual(scripts, SCRIPTS)
+      })
+
+      test("refuses to replace a script that's staged but not committed", async () => {
+        const repo = new Repo({ ...config, "package.json": committed })
+        const scripts = { ...old, lint: "eslint . --max-warnings=3" }
+        repo.write({ "package.json": manifest({ scripts }) })
+        repo.git("add", "package.json")
+        const { code, output } = await repo.init(...BIOME, "--replace")
+        assert.equal(code, 1, output)
+        assert.deepEqual(repo.json("package.json").scripts, scripts)
+      })
+
+      test("refuses without --replace too, before it asks", async () => {
+        const repo = new Repo({ ...config, "package.json": committed })
+        const scripts = { ...old, lint: "eslint . --max-warnings=3" }
+        repo.write({ "package.json": manifest({ scripts }) })
+        const { code, output } = await repo.init(...BIOME, "--yes")
+        assert.equal(code, 1, output)
+        assert.match(output, /^ {2}package\.json$/m)
+        assert.deepEqual(repo.json("package.json").scripts, scripts)
+      })
+
+      test("adds a script whose removal isn't committed", async () => {
+        const repo = new Repo({ ...config, "package.json": committed })
+        repo.write({ "package.json": manifest() })
+        const { code, output } = await repo.init(...BIOME, "--replace")
+        assert.equal(code, 0, output)
+        assert.deepEqual(repo.json("package.json").scripts, SCRIPTS)
+      })
+
+      test("checks the file that a symlinked package.json points to", async () => {
+        const repo = new Repo({ ...config, "shared/package.json": committed })
+        symlinkSync("shared/package.json", join(repo.dir, "package.json"))
+        repo.commit()
+        const scripts = { ...old, lint: "eslint . --max-warnings=3" }
+        repo.write({ "shared/package.json": manifest({ scripts }) })
+        const refused = await repo.init(...BIOME, "--replace")
+        assert.equal(refused.code, 1, refused.output)
+        assert.deepEqual(repo.json("shared/package.json").scripts, scripts)
+
+        repo.commit()
+        const { code, output } = await repo.init(...BIOME, "--replace")
+        assert.equal(code, 0, output)
+        assert.deepEqual(repo.json("shared/package.json").scripts, SCRIPTS)
+      })
+
+      test("adds scripts where there were none", async () => {
+        const repo = new Repo(config)
+        repo.write({ "package.json": manifest() })
+        const { code, output } = await repo.init(...BIOME, "--replace")
+        assert.equal(code, 0, output)
+        assert.deepEqual(repo.json("package.json").scripts, SCRIPTS)
+      })
     })
   })
 

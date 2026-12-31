@@ -16,6 +16,7 @@ import { InitError } from "./init-error.ts"
 import { appendExtends, editJson } from "./json-file.ts"
 import { packageManagerOf } from "./package-manager.ts"
 import {
+  committedScripts,
   filesOf,
   notRestorable,
   packagesOf,
@@ -183,7 +184,16 @@ const confirmReplace = async (
   say("Custom rules and ignore lists aren't carried over.")
 
   const touched = [...old.files, ...new Set(old.keys.map(({ file }) => file))]
-  const unsafe = notRestorable(root, touched)
+  const committed = committedScripts(root)
+  const losesScript = changes.some(
+    ({ from, name }) => from !== undefined && from !== committed[name]
+  )
+  const unsafe = [
+    ...new Set([
+      ...notRestorable(root, touched),
+      ...(losesScript ? ["package.json"] : []),
+    ]),
+  ]
   if (unsafe.length > 0) {
     throw new InitError(
       `Git couldn't restore these, because they have uncommitted changes or aren't tracked:\n${unsafe
