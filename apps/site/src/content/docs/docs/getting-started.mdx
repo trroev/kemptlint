@@ -18,8 +18,8 @@ Run this in the root of the repo:
 - installs the Toolchain
 - writes a small config that extends kemptlint
 - adds `lint` and `format` scripts to `package.json`
-- extends the Shared tsconfig
-- copies `CODING_STANDARDS.md`, which tells reviewers what the tools can't check
+- extends the [Shared tsconfig](/docs/tsconfig/)
+- copies [`CODING_STANDARDS.md`](/docs/coding-standards/), which tells reviewers what the tools can't check
 
 If the repo already has a linter or formatter, `init` lists the config it would delete and asks first. It only deletes files that git can restore.
 
@@ -47,7 +47,7 @@ npx kemptlint init --toolchain biome --yes
 - `--toolchain` takes `biome`, `oxlint` or `eslint`.
 - `--yes` accepts the defaults. Deleting existing config isn't one of them.
 
-Run `npx kemptlint --help` for the rest.
+[CLI flags](/docs/cli/) has the rest.
 
 ## Choose a Toolchain
 

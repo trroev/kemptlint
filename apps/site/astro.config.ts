@@ -80,6 +80,16 @@ export default defineConfig({
           items: ["docs/biome", "docs/oxlint-oxfmt", "docs/eslint-prettier"],
           label: "Toolchains",
         },
+        {
+          items: [
+            "docs/library-rules",
+            "docs/overrides",
+            "docs/tsconfig",
+            "docs/coding-standards",
+          ],
+          label: "Your repo",
+        },
+        { items: ["docs/cli", "docs/versioning"], label: "Reference" },
       ],
       title: "kemptlint",
     }),

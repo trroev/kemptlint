@@ -50,6 +50,8 @@ The site has two parts, Docs and Conventions, listed in `src/lib/areas.ts`. The 
 
 To add a page to the docs, put it in `src/content/docs/docs` and list it in a group under `sidebar` in `astro.config.ts`. That order also decides the previous and next links. A Toolchain page reads the versions it needs from kemptlint's `package.json`, so they're never typed by hand.
 
+A new `init` flag needs an entry in `docs/cli.md`. A test fails if `--help` lists a flag that page doesn't. Another fails if a code example in kemptlint's README is on no docs page.
+
 Code blocks are one colour, set by the Shiki theme in `astro.config.ts`. A test follows every internal link on the built site, and fails on a missing page or heading.
 
 `conventions/index.mdx` is the Coverage table. The words around it are in the MDX file, and the table is generated from the Canonical rule list, so a new Convention needs no change there. A row links to its Convention's page once that page exists.

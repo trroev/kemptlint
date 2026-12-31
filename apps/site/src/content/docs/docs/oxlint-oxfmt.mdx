@@ -39,6 +39,8 @@ Lint with `oxlint --deny-warnings && oxfmt --check`. oxlint's default rules (its
 
 `format` runs `oxfmt`, which sorts import statements but not the names inside the braces. `oxlint --fix` sorts those, along with every other fix it has.
 
+To change a rule or the import order, see [Overrides](/docs/overrides/#oxlint--oxfmt).
+
 ## Type information
 
 Type-aware rules follow TypeScript 7, whichever version the repo itself uses. If a tsconfig has an option TypeScript 7 removed, such as `baseUrl` or `"moduleResolution": "node"`, lint fails with "Invalid tsconfig" and those rules don't run. `init` lists the ones it finds and how to fix them. In a monorepo, build the packages first, so that their `.d.ts` files exist.
