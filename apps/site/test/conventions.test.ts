@@ -207,6 +207,18 @@ describe("the published examples that aren't one simple file", () => {
       assert.ok(text.includes(`$ ${command} src/lf-line-endings.ts`), command)
     }
   })
+
+  test("exhaustive-switch shows the list's notes under their Toolchain", async () => {
+    const text = textOf(await pageIn(site.dir, "exhaustive-switch"))
+    assert.match(
+      text,
+      /useExhaustiveSwitchCases Relies on a Biome nursery rule, .* \$ biome check/
+    )
+    assert.match(
+      text,
+      /switch-exhaustiveness-check Needs type information, so oxlint runs with oxlint-tsgolint .* \$ oxlint/
+    )
+  })
 })
 
 test("a right example can use React, a plain image and a checked array item", async () => {
@@ -215,27 +227,6 @@ test("a right example can use React, a plain image and a checked array item", as
     await writeFile(join(copy, `${RIGHT}x`), REACT_EXAMPLE)
   })
   assert.equal(site.failure, undefined)
-})
-
-test("a page shows the list's notes under their Toolchain", async () => {
-  await using site = await build((copy) =>
-    publish(copy, {
-      id: "exhaustive-switch",
-      mistake: "switch (kind)",
-      right: PASSES,
-      title: "A `switch` over a union handles every case",
-    })
-  )
-  assert.equal(site.failure, undefined)
-  const text = textOf(await pageIn(site.dir, "exhaustive-switch"))
-  assert.match(
-    text,
-    /useExhaustiveSwitchCases Relies on a Biome nursery rule, .* \$ biome check/
-  )
-  assert.match(
-    text,
-    /switch-exhaustiveness-check Needs type information, so oxlint runs with oxlint-tsgolint .* \$ oxlint/
-  )
 })
 
 test("tool output is the same in every build, whatever runs it", async () => {
