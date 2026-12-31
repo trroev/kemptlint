@@ -81,7 +81,7 @@ mobile-starlight-toc .toggle,
   box-shadow: none;
 }
 
-.sl-markdown-content code:not(:where(.not-content *)) {
+.sl-markdown-content code:not(:where(pre *, .not-content *)) {
   padding: 0;
   font-size: 0.875em;
 }
@@ -97,6 +97,9 @@ mobile-starlight-toc .toggle,
 }
 
 .page > .header {
+  display: grid;
+  block-size: auto;
+  min-block-size: var(--sl-nav-height);
   border-block-end-color: var(--color-border);
   background: color-mix(in oklch, var(--color-background) 82%, transparent);
   backdrop-filter: blur(14px) saturate(1.4);

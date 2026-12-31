@@ -32,7 +32,7 @@ Back can show a page exactly as it was left, from the browser's cache, without r
 
 - **JavaScript:** `data-toolchain` is missing from the root element. Every Toolchain is then shown, each with its name, and the switcher, search and theme button are hidden. The theme follows the system.
 - **Storage:** reading or writing it can throw. Choices then last until the next page, and only the current page's group is open. The empty `catch` blocks are deliberate.
-- **A wide window:** beside the sidebar, less than 64rem leaves too little for the text, so headings move out of the margin. On phones the header has no room for the GitHub link, so it's in the menu, with the links to Docs and Conventions. A page without a sidebar has no menu, so there GitHub stays in the header, and the other two get a second row.
+- **A wide window:** beside the sidebar, less than 64rem leaves too little for the text, so headings move out of the margin. On phones the header has no room for the GitHub link, so it's in the menu, with the links to Docs and Conventions. A page without a sidebar has no menu, so there GitHub stays in the header, and the other two get a second row. The header grows when larger text needs more rows, because a fixed height would push the first one off the screen.
 
 ## Paper and forced colours
 

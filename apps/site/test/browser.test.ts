@@ -481,6 +481,30 @@ describe("the site's two parts", () => {
     }
   }
 
+  for (const size of ["125%", "200%"]) {
+    for (const url of [LANDING, "/404.html"]) {
+      test(`stay inside the header of ${url} with text at ${size}`, async () => {
+        await using opened = await site.open({
+          viewport: { height: 740, width: 360 },
+        })
+        const { page } = opened
+        await page.goto(url)
+        await page.addStyleTag({ content: `html { font-size: ${size} }` })
+        const banner = page.getByRole("banner")
+        const header = await banner.boundingBox()
+        for (const control of await banner
+          .locator("a:visible, button:visible")
+          .all()) {
+          const box = await control.boundingBox()
+          expect(box?.y).toBeGreaterThanOrEqual(0)
+          expect((box?.y ?? 0) + (box?.height ?? 0)).toBeLessThanOrEqual(
+            header?.height ?? 0
+          )
+        }
+      })
+    }
+  }
+
   test("have their own sidebar, and each remembers its groups", async () => {
     await using opened = await site.open()
     const { page } = opened
@@ -578,6 +602,19 @@ describe("the docs", () => {
     await expect
       .poll(() => block.evaluate((element) => element.scrollLeft))
       .toBeGreaterThan(0)
+  })
+
+  test("have code blocks as large as the code in the text", async () => {
+    await using opened = await site.open()
+    const { page } = opened
+    await page.goto(ESLINT)
+    const sizeOf = (selector: string) =>
+      page
+        .getByRole("main")
+        .locator(selector)
+        .first()
+        .evaluate((element) => getComputedStyle(element).fontSize)
+    expect(await sizeOf("pre code")).toBe(await sizeOf("p code"))
   })
 
   test("name the versions kemptlint supports", async () => {
