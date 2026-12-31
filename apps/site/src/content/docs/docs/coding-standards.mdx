@@ -1,0 +1,31 @@
+---
+title: CODING_STANDARDS.md
+description: The file init copies for reviewers, with what the tools can't check.
+---
+
+import InlineCode from "../../../components/inline-code.astro"
+import { enforcement } from "../../../lib/conventions.ts"
+
+export const { line } = enforcement("no-enum").find(
+  ({ toolchain }) => toolchain === "oxlint"
+)
+
+Lint can't check everything. [`init`](/docs/getting-started/) copies `CODING_STANDARDS.md` to the root of the repo, to tell reviewers, human or AI, what to check instead. It holds Judgement calls and Gap lines.
+
+## Judgement calls
+
+A Judgement call is a convention that no tool can check, such as "Make invalid states unrepresentable" or "Test user-visible behaviour". They cover TypeScript, naming and modules, React, and tests, and they're the same for every Toolchain. [Read them all on GitHub](https://github.com/trroev/kemptlint/blob/main/packages/kemptlint/CODING_STANDARDS.md).
+
+## Gap lines
+
+A Gap is a [Convention](/conventions/) that your Toolchain doesn't enforce. For each one, `init` adds a Gap line to the file, so that a reviewer checks it. For example, oxlint has a Gap for [No `enum`](/conventions/no-enum/), so with oxlint + oxfmt the file also says:
+
+> <InlineCode text={line} />
+
+Gap lines differ by Toolchain. [Coverage](/conventions/) shows where each one has Gaps.
+
+## If you already have the file
+
+`init` never edits a `CODING_STANDARDS.md` that's already there. When you set up kemptlint or switch Toolchain, it lists the Gap lines to add and the ones to remove. It looks for the exact sentence, so it lists a line you've reworded as one to add.
+
+Once it's in your repo, the file is yours to edit. To leave it out, pass [`--no-standards`](/docs/cli/#choose-what-it-adds).

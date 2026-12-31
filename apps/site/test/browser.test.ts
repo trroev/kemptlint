@@ -1,5 +1,7 @@
 import type { Locator, Page } from "@playwright/test"
 
+import { execFileSync } from "node:child_process"
+import { join } from "node:path"
 import { after, describe, test } from "node:test"
 import { AxeBuilder } from "@axe-core/playwright"
 import { expect } from "@playwright/test"
@@ -7,6 +9,7 @@ import manifest from "kemptlint/package.json" with { type: "json" }
 
 import { conventions } from "../../../packages/kemptlint/src/conventions.ts"
 import { SECTIONS } from "../../../packages/kemptlint/src/shape.ts"
+import { packageDir } from "../src/lib/tools.ts"
 import { serve } from "../test-support/browser.ts"
 import { publish } from "../test-support/pages.ts"
 
@@ -24,7 +27,20 @@ const GETTING_STARTED = "/docs/getting-started/"
 const BIOME = "/docs/biome/"
 const OXLINT = "/docs/oxlint-oxfmt/"
 const ESLINT = "/docs/eslint-prettier/"
-const DOCS = [GETTING_STARTED, BIOME, OXLINT, ESLINT]
+const STANDARDS = "/docs/coding-standards/"
+const CLI = "/docs/cli/"
+const DOCS = [
+  GETTING_STARTED,
+  BIOME,
+  OXLINT,
+  ESLINT,
+  "/docs/library-rules/",
+  "/docs/overrides/",
+  "/docs/tsconfig/",
+  STANDARDS,
+  CLI,
+  "/docs/versioning/",
+]
 
 const LIGHT = "oklch(0.985 0 0)"
 const DARK = "oklch(0.155 0.002 286)"
@@ -514,7 +530,7 @@ describe("the site's two parts", () => {
     await expect(groupIn(page, "Async")).toHaveAttribute("open")
 
     await page.goto(GETTING_STARTED)
-    await expect(sidebar.getByRole("group")).toHaveCount(2)
+    await expect(sidebar.getByRole("group")).toHaveCount(4)
     await expect(sidebar.getByRole("link")).toHaveText(["Getting started"])
     await expect(sidebar.getByRole("link")).toHaveAttribute(
       "aria-current",
@@ -635,6 +651,31 @@ describe("the docs", () => {
         ).toBeVisible()
       }
     }
+  })
+
+  test("name every flag that --help lists", async () => {
+    const help = execFileSync(
+      process.execPath,
+      [join(await packageDir("kemptlint"), "dist/cli.js"), "--help"],
+      { encoding: "utf8" }
+    )
+    const flags = new Set(help.match(/--[a-z][\w-]*/g))
+    expect(flags).toContain("--toolchain")
+    await using opened = await site.open()
+    const { page } = opened
+    await page.goto(CLI)
+    const named = await page.getByRole("main").locator("code").allTextContents()
+    expect([...flags].filter((flag) => !named.includes(flag))).toEqual([])
+  })
+
+  test("quote a Gap line from the Canonical rule list", async () => {
+    await using opened = await site.open()
+    const { page } = opened
+    await page.goto(STANDARDS)
+    const { line } = conventions["no-enum"].oxlint
+    await expect(
+      page.getByRole("main").getByText(line.text.replaceAll("`", ""))
+    ).toBeVisible()
   })
 })
 

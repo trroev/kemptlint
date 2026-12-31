@@ -15,13 +15,13 @@ Needs Biome <code>{peerDependencies["@biomejs/biome"]}</code>. [`init`](/docs/ge
 }
 ```
 
-`kemptlint/biome/next` turns on Biome's Next rules and allows default exports in the files Next requires them in. Leave it out in other repos. In a monorepo it reaches every package, so one that isn't a Next app, such as a package of emails that need `<img>`, needs an override.
+`kemptlint/biome/next` turns on Biome's Next rules and allows default exports in the files Next requires them in. Leave it out in other repos. In a monorepo it reaches every package, so one that isn't a Next app, such as a package of emails that need `<img>`, needs an [override](/docs/overrides/#biome).
 
 If the repo has a `.gitignore`, the config also tells Biome to skip the files it lists.
 
 ## Linting
 
-Warnings must fail the run, so lint with `biome check --error-on-warnings`. Biome's own recommended rules stay on at their default severities, on top of the [Conventions](/conventions/).
+Warnings must fail the run, so lint with `biome check --error-on-warnings`. Biome's own recommended rules stay on at their default severities, on top of the [Conventions](/conventions/). To change a rule, see [Overrides](/docs/overrides/#biome). kemptlint also turns on [rules for some libraries](/docs/library-rules/), such as React.
 
 ## Tailwind CSS
 

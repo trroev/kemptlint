@@ -40,6 +40,8 @@ Lint with `eslint --max-warnings=0 . && prettier --check .`. The recommended rul
 
 `format` first runs ESLint with `kemptlint/eslint/imports`, which is your own config with everything but import order turned off, then Prettier. The path to that file assumes a `node_modules` folder, so it doesn't work with Yarn Plug'n'Play. `kemptlint/prettier` leaves `pnpm-lock.yaml` and `bun.lock` alone.
 
+To change a rule or the import order, see [Overrides](/docs/overrides/#eslint--prettier).
+
 ## TypeScript
 
 Many of the rules need type information, and typescript-eslint doesn't support TypeScript 7 yet. In a TypeScript 7 repo, `init` asks to install 6 beside it, under the names Microsoft documents. `tsc` stays on 7:
