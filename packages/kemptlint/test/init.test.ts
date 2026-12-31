@@ -602,11 +602,17 @@ describe("init", { concurrency: 4 }, () => {
         ".gitignore": "node_modules\n.prettierrc\n",
       })
       ignored.write({ ".prettierrc": "{}\n" })
+      const linked = new Repo({
+        "package.json": manifest(),
+        "shared/prettierrc": "{}\n",
+      })
+      symlinkSync("shared/prettierrc", join(linked.dir, ".prettierrc"))
 
       for (const [repo, file] of [
         [modified, "eslint.config.js"],
         [untracked, ".prettierrc"],
         [ignored, ".prettierrc"],
+        [linked, ".prettierrc"],
       ] as const) {
         const before = repo.changed()
         const { code, output } = await repo.init(...BIOME, "--replace")
