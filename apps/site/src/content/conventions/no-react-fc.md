@@ -1,6 +1,6 @@
 ---
 title: No `React.FC`
-description: Why kemptlint bans `React.FC`, how to type a component instead, and the Rule that catches it in each Toolchain.
+description: Why kemptlint bans `React.FC`, how to type a component instead, and the Rule for it in each Toolchain.
 mistake: FC<Props>
 ---
 
