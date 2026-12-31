@@ -183,14 +183,16 @@ const confirmReplace = async (
   }
   say("Custom rules and ignore lists aren't carried over.")
 
-  const touched = [...old.files, ...new Set(old.keys.map(({ file }) => file))]
   const committed = committedScripts(root)
   const losesScript = changes.some(
     ({ from, name }) => from !== undefined && from !== committed[name]
   )
   const unsafe = [
     ...new Set([
-      ...notRestorable(root, touched),
+      ...notRestorable(root, {
+        deleted: old.files,
+        edited: old.keys.map(({ file }) => file),
+      }),
       ...(losesScript ? ["package.json"] : []),
     ]),
   ]
