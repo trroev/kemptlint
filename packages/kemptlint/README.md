@@ -36,7 +36,7 @@ Needs Biome `>=2.6.10 <2.7.0`. `init` writes this `biome.json`:
 
 If the repo has a `.gitignore`, the config also tells Biome to skip the files it lists.
 
-Warnings must fail the run, so lint with `biome check --error-on-warnings`. Biome's own recommended rules stay on at their default severities, on top of the conventions below. The one exception is `noUselessSwitchCase`, which is off because it removes cases that the convention for `switch` requires. If your `biome.json` turns it on, or sets a level for the whole `complexity` group, `biome check --write --unsafe` can run forever. To prevent that, leave the rule off. If you set a level for the group, add an entry to `overrides` with `"includes": ["**"]` that sets `noUselessSwitchCase` to `"off"`.
+Warnings must fail the run, so lint with `biome check --error-on-warnings`. Biome's own recommended rules stay on at their default severities, on top of the conventions below. The one exception is `noUselessSwitchCase`, which is off: see [`switch`](#switch).
 
 ### Library rules
 
@@ -144,6 +144,17 @@ Biome's own rule for no `React.FC` catches `FC` and `FunctionComponent` only whe
 // biome-ignore lint/plugin/no-react-fc: the library expects this type
 export const Title: React.FC = () => <h1>Title</h1>
 ```
+
+### `switch`
+
+Biome doesn't follow everything TypeScript knows about a value. After a type guard function or an `in` check, it can ask for a case that can't happen, and adding that case is a type error. Ignore the rule there instead:
+
+```ts
+// biome-ignore lint/nursery/useExhaustiveSwitchCases: the type guard above rules out "c"
+switch (kind) {
+```
+
+`noUselessSwitchCase` is off, because it removes cases that the convention for `switch` requires. If your `biome.json` turns it on, or sets a level for the whole `complexity` group, `biome check --write --unsafe` can run forever. To prevent that, leave the rule off. If you set a level for the group, add an entry to `overrides` with `"includes": ["**"]` that sets `noUselessSwitchCase` to `"off"`.
 
 ### Overrides
 
