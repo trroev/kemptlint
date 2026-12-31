@@ -1,5 +1,14 @@
 # kemptlint
 
+## 0.2.2
+
+### Patch Changes
+
+- 581d52c: `init` now stops before changing anything if it would remove a config key from a symlinked `package.json` whose target has uncommitted changes, because git couldn't restore it.
+- 95b636b: `init` now stops before changing anything if it would overwrite a `lint` or `format` script that isn't committed, because git couldn't restore it.
+- ffe964e: kemptlint now supports oxfmt 0.85 as well as 0.84, and `init` installs 0.85. A repo on 0.84 can stay there.
+- 813cd54: kemptlint now supports oxlint 1.100 as well as 1.99, and `init` installs 1.100. A repo on 1.99 can stay there.
+
 ## 0.2.1
 
 ### Patch Changes
