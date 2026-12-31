@@ -73,8 +73,27 @@ export default defineConfig({
         Sidebar: "./src/overrides/sidebar.astro",
       },
       customCss: ["./src/styles/variables.css", "./src/styles/starlight.css"],
+      expressiveCode: false,
+      sidebar: [
+        { items: ["docs/getting-started"], label: "Start here" },
+        {
+          items: ["docs/biome", "docs/oxlint-oxfmt", "docs/eslint-prettier"],
+          label: "Toolchains",
+        },
+      ],
       title: "kemptlint",
     }),
   ],
+  markdown: {
+    shikiConfig: {
+      theme: {
+        bg: "transparent",
+        fg: "inherit",
+        name: "one-colour",
+        settings: [],
+        type: "light",
+      },
+    },
+  },
   prerenderConflictBehavior: "error",
 })

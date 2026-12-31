@@ -1,0 +1,75 @@
+---
+title: ESLint + Prettier
+description: What init writes for ESLint and Prettier, and what TypeScript has to look like.
+---
+
+import { peerDependencies } from "kemptlint/package.json"
+
+## Setup
+
+Needs ESLint <code>{peerDependencies.eslint}</code>, Prettier <code>{peerDependencies.prettier}</code> and TypeScript 6 (see [TypeScript](#typescript)). [`init`](/docs/getting-started/) installs those and every plugin, because a repo has to list them itself.
+
+It writes two files. `eslint.config.js`:
+
+```js
+import { includeIgnoreFile } from "eslint/config"
+import kemptlint from "kemptlint/eslint"
+import next from "kemptlint/eslint/next"
+
+export default [
+  includeIgnoreFile(`${import.meta.dirname}/.gitignore`),
+  ...kemptlint,
+  ...next,
+]
+```
+
+And `prettier.config.js`:
+
+```js
+export { default } from "kemptlint/prettier"
+```
+
+Both end in `.mjs` instead unless `package.json` says `"type": "module"`.
+
+- `kemptlint/eslint/next` turns on Next's recommended rules and allows default exports in the files Next requires them in. It needs `@next/eslint-plugin-next`. Leave it out in other repos.
+- `includeIgnoreFile` makes ESLint skip what git ignores. It's left out if there's no `.gitignore`.
+
+## Linting and formatting
+
+Lint with `eslint --max-warnings=0 . && prettier --check .`. The recommended rules of ESLint, typescript-eslint, `@eslint-react`, `react-hooks` and Next stay on at their own severities, on top of the [Conventions](/conventions/). Warnings must fail the run. There are no test rules.
+
+`format` first runs ESLint with `kemptlint/eslint/imports`, which is your own config with everything but import order turned off, then Prettier. The path to that file assumes a `node_modules` folder, so it doesn't work with Yarn Plug'n'Play. `kemptlint/prettier` leaves `pnpm-lock.yaml` and `bun.lock` alone.
+
+## TypeScript
+
+Many of the rules need type information, and typescript-eslint doesn't support TypeScript 7 yet. In a TypeScript 7 repo, `init` asks to install 6 beside it, under the names Microsoft documents. `tsc` stays on 7:
+
+```json
+{
+  "devDependencies": {
+    "@typescript/native": "npm:typescript@^7",
+    "typescript": "npm:@typescript/typescript6@^6.0.2"
+  }
+}
+```
+
+Without a terminal, pass `--typescript-6` to allow it. A repo already on TypeScript 6 or older needs no change.
+
+- **`es2026`** as a `lib` or `target` makes lint fail on every file, because TypeScript 6 doesn't know it. Use `es2025` or `esnext`. `init` lists where it finds it.
+- **Every TypeScript file has to be in a `tsconfig.json`**, or lint fails on it with "was not found by the project service". Folders that start with a dot need naming: add `".storybook/*"` to `include`. For a few loose files, such as `vitest.config.ts`, list them in `eslint.config.js`:
+
+  ```js
+  export default [
+    ...kemptlint,
+    {
+      files: ["**/*.ts"],
+      languageOptions: {
+        parserOptions: {
+          projectService: { allowDefaultProject: ["vitest.config.ts"] },
+        },
+      },
+    },
+  ]
+  ```
+
+- **JavaScript files** are linted without type information, so they don't need a tsconfig. The [Conventions](/conventions/) that need it are off there.

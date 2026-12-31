@@ -1,32 +1,68 @@
 ---
 import NavGroup from "../components/nav-group.astro"
+import { AREAS, areaOf } from "../lib/areas.ts"
 import { sections } from "../lib/conventions.ts"
 import { REPOSITORY } from "../lib/links.ts"
 import { conventionLinks } from "../lib/pages.ts"
 import styles from "./sidebar.module.css"
 
-const { id: route } = Astro.locals.starlightRoute
+const { id: route, sidebar } = Astro.locals.starlightRoute
+const area = areaOf(route)
 const linkTo = await conventionLinks()
+
+const docsGroups = sidebar
+  .filter((entry) => entry.type === "group")
+  .map(({ entries, label }) => ({
+    items: entries
+      .filter((entry) => entry.type === "link")
+      .map(({ href, isCurrent, label: title }) => ({
+        current: isCurrent,
+        href,
+        title,
+      })),
+    name: label,
+  }))
+
+const conventionGroups = sections.map(({ conventions, name }) => ({
+  items: conventions.map(({ id, title }) => ({
+    current: route === `conventions/${id}`,
+    href: linkTo(id),
+    title,
+  })),
+  name,
+}))
 ---
 
-<div>
-  <a
-    aria-current={route === "conventions" ? "page" : undefined}
-    class={styles.link}
-    href="/conventions/"
-  >
-    Coverage
-  </a>
+<div data-nav-area={area ?? "conventions"}>
+  <ul class={styles.areas}>
+    {
+      AREAS.map(({ href, id, title }) => (
+        <li>
+          <a
+            aria-current={id === area ? "true" : undefined}
+            class={styles.link}
+            href={href}
+          >
+            {title}
+          </a>
+        </li>
+      ))
+    }
+  </ul>
   {
-    sections.map(({ conventions, name }) => (
-      <NavGroup
-        items={conventions.map(({ id, title }) => ({
-          current: route === `conventions/${id}`,
-          href: linkTo(id),
-          title,
-        }))}
-        name={name}
-      />
+    area !== "docs" && (
+      <a
+        aria-current={route === "conventions" ? "page" : undefined}
+        class={styles.link}
+        href="/conventions/"
+      >
+        Coverage
+      </a>
+    )
+  }
+  {
+    (area === "docs" ? docsGroups : conventionGroups).map((group) => (
+      <NavGroup {...group} />
     ))
   }
   <a class:list={[styles.link, styles.repository]} href={REPOSITORY}>GitHub</a>
@@ -34,7 +70,8 @@ const linkTo = await conventionLinks()
 
 <script is:inline>
   {
-    const KEY = "kemptlint-sidebar"
+    const { navArea } = document.querySelector("[data-nav-area]").dataset
+    const KEY = `kemptlint-sidebar-${navArea}`
     const groups = [...document.querySelectorAll("[data-nav-group]")]
     const pane = document.getElementById("starlight__sidebar")
     const load = () => {
@@ -47,7 +84,7 @@ const linkTo = await conventionLinks()
     const place = () => {
       const { page, scroll = 0 } = load()
       pane.scrollTop = scroll
-      const current = pane.querySelector("[aria-current]")
+      const current = pane.querySelector('[aria-current="page"]')
       const closed = current?.closest("details:not([open])")
       if (page !== location.pathname && current && !closed) {
         const top = current.offsetTop
@@ -63,7 +100,7 @@ const linkTo = await conventionLinks()
       for (const group of groups) {
         group.open =
           open.includes(group.dataset.navGroup) ||
-          group.querySelector("[aria-current]") !== null
+          group.querySelector('[aria-current="page"]') !== null
       }
       pane.dataset.restoring = ""
       place()

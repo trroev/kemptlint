@@ -1,0 +1,49 @@
+---
+title: Biome
+description: What init writes for Biome, and what kemptlint changes in it.
+---
+
+import { peerDependencies } from "kemptlint/package.json"
+
+## Setup
+
+Needs Biome <code>{peerDependencies["@biomejs/biome"]}</code>. [`init`](/docs/getting-started/) writes this `biome.json`:
+
+```json
+{
+  "extends": ["kemptlint/biome", "kemptlint/biome/next"]
+}
+```
+
+`kemptlint/biome/next` turns on Biome's Next rules and allows default exports in the files Next requires them in. Leave it out in other repos. In a monorepo it reaches every package, so one that isn't a Next app, such as a package of emails that need `<img>`, needs an override.
+
+If the repo has a `.gitignore`, the config also tells Biome to skip the files it lists.
+
+## Linting
+
+Warnings must fail the run, so lint with `biome check --error-on-warnings`. Biome's own recommended rules stay on at their default severities, on top of the [Conventions](/conventions/).
+
+## Tailwind CSS
+
+`kemptlint/biome` lets Biome parse Tailwind v4's CSS syntax, such as `@theme`, `@utility` and `@apply`. Without it, Biome reports those as errors. It's always on, because it doesn't change how plain CSS is checked or formatted. To turn it off, set `css.parser.tailwindDirectives` to `false` in `biome.json`.
+
+## Markdown front matter
+
+`kemptlint/biome` tells Biome to recognise front matter, the `---` block at the start of some Markdown files. Biome doesn't by default, and formats it as ordinary text.
+
+kemptlint 0.1.0 didn't set this, so its `format` damaged front matter: a single line became a heading, and YAML lists lost their indentation. Updating stops that, but doesn't repair those files. Restore them from git, then run `format` again.
+
+## Arrays
+
+Biome's own rule for [`T[]`, not `Array<T>`](/conventions/array-syntax/), skips some element types, such as unions, objects and functions. `kemptlint/biome` adds a GritQL plugin that catches those. Your own `plugins` still run beside it.
+
+Biome has no setting that turns off a plugin from a config you extend, and turning off `style/useConsistentArrayType` leaves the plugin on. To ignore it on one line, put a comment above it:
+
+```ts
+// biome-ignore lint/plugin/array-syntax: matches the library's own types
+export type Names = Array<string | undefined>
+```
+
+For a whole file, put `// biome-ignore-all lint/plugin/array-syntax: reason` at the top.
+
+`biome check --write --unsafe` rewrites these arrays. It deletes comments inside the brackets, which is why the fix isn't a safe one. Check any `ReadonlyArray<string>[]` by hand first: Biome's own fix turns it into `readonly string[][]`, which makes the outer array readonly instead of the inner one.
