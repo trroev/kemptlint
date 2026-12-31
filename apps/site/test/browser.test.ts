@@ -47,6 +47,7 @@ const site = await serve(async (copy) => {
     right: LINE_OF_49,
     text: "Suppressing an error is a quokka.",
     title: "No `@ts-ignore`",
+    wrong: "// @ts-ignore\nexport const answer: string = 42\n",
   })
   await publish(copy, {
     id: "no-default-export",
