@@ -214,12 +214,20 @@ export const filesOf = (root: string, packages: Package[]): string[] => {
     .sort()
 }
 
-export const notRestorable = (root: string, files: string[]): string[] =>
-  files.filter((file) => {
-    const tracked = git(root, "ls-files", "--error-unmatch", "--", file)
-    const status = git(root, "status", "--porcelain", "--", file)
-    return tracked === undefined || status !== ""
-  })
+const isRestorable = (dir: string, file: string): boolean =>
+  git(dir, "ls-files", "--error-unmatch", "--", file) !== undefined &&
+  git(dir, "status", "--porcelain", "--", file) === ""
+
+export const notRestorable = (
+  root: string,
+  { deleted, edited }: { deleted: string[]; edited: string[] }
+): string[] => [
+  ...deleted.filter((file) => !isRestorable(root, file)),
+  ...edited.filter((file) => {
+    const target = realpathSync(join(root, file))
+    return !isRestorable(dirname(target), basename(target))
+  }),
+]
 
 export const committedScripts = (root: string): Record<string, unknown> => {
   const path = join(root, "package.json")

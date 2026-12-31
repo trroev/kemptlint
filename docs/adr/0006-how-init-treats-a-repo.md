@@ -5,6 +5,7 @@
 ## Files and git
 
 - It asks before deleting config, and refuses if git has no committed, unmodified copy.
+- For a symlinked `package.json`, it checks the file the link points to, because that's what it edits. For symlinked config it checks the link, because that's what it deletes.
 - A `lint` or `format` script is overwritten only if it runs the replaced tools and nothing else. Otherwise it stays, and `init` prints what to add.
 - It refuses to overwrite a script that differs from the one in the last commit. It compares the script and not the whole `package.json`, because uncommitted changes elsewhere in the file aren't lost.
 - Config is searched for in what git doesn't ignore, plus each package's own folder. `node_modules` is filtered out again, because git lists it in a repo with no `.gitignore`. Without git, it walks the folders.

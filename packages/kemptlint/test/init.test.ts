@@ -706,6 +706,43 @@ describe("init", { concurrency: 4 }, () => {
         assert.deepEqual(repo.json("shared/package.json").scripts, SCRIPTS)
       })
 
+      for (const [form, link, target, files] of [
+        ["the root", "package.json", "shared/package.json", {}],
+        [
+          "a workspace package",
+          "packages/a/package.json",
+          "../../shared/package.json",
+          {
+            "package.json": manifest({ workspaces: ["packages/*"] }),
+            "packages/a/index.js": "",
+          },
+        ],
+      ] as const) {
+        test(`refuses to remove a key through a symlink at ${form}`, async () => {
+          const shared = { name: "a", prettier: {} }
+          const repo = new Repo({ ...files, "shared/package.json": shared })
+          symlinkSync(target, join(repo.dir, link))
+          repo.commit()
+          const edited = { ...shared, prettier: { semi: false } }
+          repo.write({ "shared/package.json": edited })
+          const before = repo.changed()
+          const refused = await repo.init(...BIOME, "--replace", "--no-install")
+          assert.equal(refused.code, 1, refused.output)
+          assert.ok(refused.output.includes(`\n  ${link}\n`), refused.output)
+          assert.deepEqual(repo.changed(), before)
+          assert.deepEqual(repo.json("shared/package.json"), edited)
+
+          repo.commit()
+          const { code, output } = await repo.init(
+            ...BIOME,
+            "--replace",
+            "--no-install"
+          )
+          assert.equal(code, 0, output)
+          assert.equal(repo.json("shared/package.json").prettier, undefined)
+        })
+      }
+
       test("adds scripts where there were none", async () => {
         const repo = new Repo(config)
         repo.write({ "package.json": manifest() })
