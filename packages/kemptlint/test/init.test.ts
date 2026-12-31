@@ -1009,6 +1009,29 @@ export default {
       assert.match(output, /import next from "kemptlint\/oxlint\/next"/)
     })
 
+    test("keeps the lowest supported oxfmt, and updates an older one", async () => {
+      for (const [spec, isKept] of [
+        ["~0.84.0", true],
+        ["~0.83.0", false],
+      ] as const) {
+        const repo = new Repo(
+          {
+            "package.json": oxManifest({
+              devDependencies: { ...OX_DEPS, oxfmt: spec },
+            }),
+          },
+          { isInstalled: false }
+        )
+        const { code, output } = await repo.init(...OX, "--no-install")
+        assert.equal(code, 0, output)
+        assert.equal(
+          output.includes("npm install --save-dev oxfmt@~0.85.0"),
+          !isKept,
+          output
+        )
+      }
+    })
+
     test("re-running keeps an oxfmt config of the repo's own, and says so", async () => {
       const repo = new Repo({ "package.json": oxManifest() })
       await repo.init(...OX)

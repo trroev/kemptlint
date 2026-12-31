@@ -15,7 +15,7 @@
 ## Versions
 
 - A spec such as `catalog:` says nothing about the version, so it counts as supported.
-- Packages are installed as `~2.6.10` or `^10.4.0`. That's the peer range, in the form package managers save unchanged.
+- Packages are installed as `~2.6.10` or `^10.4.0`. That's the peer range, in the form package managers save unchanged. When the range covers several minors of one major, only the newest is installed, such as `~0.85.0`, so that new repos don't start on an old one. A repo already on another supported minor keeps it.
 - ESLint on TypeScript 7 uses Microsoft's aliases: linters import TypeScript 6 as `typescript`, and `tsc` stays on 7.
 - With `--no-install`, it doesn't ask about those aliases, because it only prints the command.
 - Yarn gets `-W` only on version 1, which needs it at a workspace root. Later versions reject it.
