@@ -5,7 +5,9 @@
 ## Files and git
 
 - It asks before deleting config, and refuses if git has no committed, unmodified copy.
-- A `lint` or `format` script is overwritten only if it runs the replaced tools and nothing else, so nothing is lost. Otherwise it stays, and `init` prints what to add.
+- For a symlinked `package.json`, it checks the file the link points to, because that's what it edits. For symlinked config it checks the link, because that's what it deletes.
+- A `lint` or `format` script is overwritten only if it runs the replaced tools and nothing else. Otherwise it stays, and `init` prints what to add.
+- It refuses to overwrite a script that differs from the one in the last commit. It compares the script and not the whole `package.json`, because uncommitted changes elsewhere in the file aren't lost.
 - Config is searched for in what git doesn't ignore, plus each package's own folder. `node_modules` is filtered out again, because git lists it in a repo with no `.gitignore`. Without git, it walks the folders.
 - It stops if `pnpm-workspace.yaml` isn't valid YAML, isn't a map, or has a `packages` that isn't a list of patterns, because carrying on would silently miss packages. The `yaml` package's warnings count as errors, because it only warns about an unquoted `!packages/a`, which pnpm rejects. The package's limit on aliases is off, because it guards against untrusted files and this one is the user's own.
 - It stops if any `package.json` it reads isn't valid JSON or isn't an object, and names the file, because carrying on could crash after it has written some files. A leading byte order mark is accepted, as npm does, and stays when `init` edits the file, though `npm install` removes it from the root one. pnpm accepts one only in a workspace package, so with one in the root its install fails, and `init` stops there.

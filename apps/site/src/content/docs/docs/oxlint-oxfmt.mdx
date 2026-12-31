@@ -1,0 +1,46 @@
+---
+title: oxlint + oxfmt
+description: What init writes for oxlint and oxfmt, and what their type-aware rules need.
+---
+
+import { peerDependencies } from "kemptlint/package.json"
+
+## Setup
+
+Needs oxlint <code>{peerDependencies.oxlint}</code>, oxlint-tsgolint <code>{peerDependencies["oxlint-tsgolint"]}</code> and oxfmt <code>{peerDependencies.oxfmt}</code>. oxlint and oxfmt release a new minor nearly every week, and kemptlint supports only the ones it was tested on, so stay on the versions `init` installs until kemptlint moves.
+
+[`init`](/docs/getting-started/) writes two files. `oxlint.config.ts`:
+
+```ts
+import kemptlint from "kemptlint/oxlint"
+import next from "kemptlint/oxlint/next"
+
+export default {
+  extends: [kemptlint, next],
+  ignorePatterns: ["**/node_modules"],
+  options: { typeAware: true },
+}
+```
+
+And `oxfmt.config.ts`:
+
+```ts
+export { default } from "kemptlint/oxfmt"
+```
+
+Both end in `.mts` instead unless `package.json` says `"type": "module"`. With `"commonjs"`, Node can't load a `.ts` config, and with no type it prints a `MODULE_TYPELESS_PACKAGE_JSON` warning on every run. If 0.1.0 wrote you `.ts` configs, rename them to `.mts` to stop the warning.
+
+- `kemptlint/oxlint/next` turns on oxlint's Next rules and allows default exports in the files Next requires them in. Leave it out in other repos.
+- `ignorePatterns` and `typeAware` have to be in your own file. oxlint drops an extended config's `ignorePatterns`, and documents `typeAware` as root-only. Without `typeAware`, the [Conventions](/conventions/) that need [type information](#type-information) are silently off.
+
+## Linting and formatting
+
+Lint with `oxlint --deny-warnings && oxfmt --check`. oxlint's default rules (its `correctness` category) stay on as warnings, which must fail the run. The same category is on for React, accessibility, imports, promises and tests (Vitest and Jest).
+
+`format` runs `oxfmt`, which sorts import statements but not the names inside the braces. `oxlint --fix` sorts those, along with every other fix it has.
+
+To change a rule or the import order, see [Overrides](/docs/overrides/#oxlint--oxfmt).
+
+## Type information
+
+Type-aware rules follow TypeScript 7, whichever version the repo itself uses. If a tsconfig has an option TypeScript 7 removed, such as `baseUrl` or `"moduleResolution": "node"`, lint fails with "Invalid tsconfig" and those rules don't run. `init` lists the ones it finds and how to fix them. In a monorepo, build the packages first, so that their `.d.ts` files exist.

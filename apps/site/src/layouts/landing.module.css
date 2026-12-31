@@ -5,6 +5,10 @@
   scrollbar-gutter: stable;
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
+
+  @media (width < 50rem) {
+    --header-height: 5.5rem;
+  }
 }
 
 :where(.page, .page *, .page ::before, .page ::after) {
@@ -55,7 +59,8 @@
   position: sticky;
   inset-block-start: 0;
   z-index: 1;
-  block-size: var(--header-height);
+  display: grid;
+  min-block-size: var(--header-height);
   padding-inline: var(--page-padding);
   border-block-end: 1px solid var(--color-border);
   background: color-mix(in oklch, var(--color-background) 82%, transparent);
