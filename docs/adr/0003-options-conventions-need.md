@@ -8,6 +8,7 @@ A fixture violates exactly one Convention, so a Rule that reports more than its 
 - **`no-undeclared-dependencies` in ESLint** adds `import-x/no-unresolved`, because `no-extraneous-dependencies` skips packages that aren't installed. Its `ignore` leaves only bare package names.
 - **`no-prop-mutation` in Biome** adds `useReactCompiler`, because `noReactPropAssignments` misses arrow functions.
 - **`array-syntax` in Biome** adds a GritQL plugin (`array-syntax.grit`) for the element types `useConsistentArrayType` skips. It ignores `extends` and `implements` lists, where `T[]` isn't valid. Its fix is unsafe because it drops comments.
+- **`no-react-fc` in Biome** adds a GritQL plugin (`no-react-fc.grit`) for `React.FC` and `React.FunctionComponent`, because `noRestrictedTypes` matches only names without a dot.
 
 ## How the list is checked
 

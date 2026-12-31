@@ -55,6 +55,7 @@ describe("init", { concurrency: 4 }, () => {
       "LICENSE",
       "README.md",
       "dist/array-syntax.grit",
+      "dist/no-react-fc.grit",
       "package.json",
       "tsconfig.strict.json",
     ])

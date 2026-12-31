@@ -287,6 +287,17 @@ for (const home of HOMES) {
       })
     }
 
+    test("`React.FC` is reported however it's written", () => {
+      const samples = files.filter((f) => f.startsWith("no-react-fc/"))
+      assert.equal(samples.length, 3)
+      assert.deepEqual(
+        samples.filter(
+          (f) => !rulesOf("no-react-fc").some((rule) => found.get(f)?.has(rule))
+        ),
+        []
+      )
+    })
+
     test("`T[]` is required whatever the element type", () => {
       const samples = files.filter((f) => /^array-syntax\/.+\.ts$/.test(f))
       assert.equal(samples.length, 12)

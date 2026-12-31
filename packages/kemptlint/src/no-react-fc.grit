@@ -1,0 +1,10 @@
+engine biome(1.0)
+language js(typescript, jsx)
+
+TsReferenceType(name=$name) as $type where {
+  $name <: or {
+    `React.FC`,
+    `React.FunctionComponent`
+  },
+  register_diagnostic(span=$type, message="Type the props parameter instead.", severity="error")
+}
