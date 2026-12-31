@@ -3,16 +3,19 @@ import { docsSchema } from "@astrojs/starlight/schema"
 import { glob } from "astro/loaders"
 import { z } from "astro/zod"
 
+import { oneFilePerPage } from "./lib/one-file-per-page.ts"
 import { defineCollection } from "astro:content"
 
 const text = z.string().min(1)
 
 export const collections = {
   conventions: defineCollection({
-    loader: glob({
-      base: "./src/content/conventions",
-      pattern: "**/*.{md,mdx}",
-    }),
+    loader: oneFilePerPage(
+      glob({
+        base: "./src/content/conventions",
+        pattern: "**/*.{md,mdx}",
+      })
+    ),
     schema: z
       .strictObject({
         description: z.string(),
@@ -27,5 +30,8 @@ export const collections = {
         "Give the page either a mistake or invisible: true"
       ),
   }),
-  docs: defineCollection({ loader: docsLoader(), schema: docsSchema() }),
+  docs: defineCollection({
+    loader: oneFilePerPage(docsLoader()),
+    schema: docsSchema(),
+  }),
 }

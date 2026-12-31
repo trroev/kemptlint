@@ -54,7 +54,7 @@ Renovate opens a PR that updates the dev dependency, never the peer range. For a
 
 oxlint and oxfmt release a minor nearly every week. Skipping some is fine: repos stay on the supported minor until kemptlint moves.
 
-`init` installs `~` the lowest version when a range ends inside a major, and `^` when it ends at the next one, so widening over several minors also means changing `installSpec` in `packages/kemptlint/src/init/versions.ts`.
+`init` installs `^` the lowest version when a range ends at the next major. When it ends inside a major, `init` installs `~` the lowest version, or `~` the newest minor's `.0` if the range covers several. `installSpec` in `packages/kemptlint/src/init/versions.ts` works this out from the peer range, so widening doesn't mean changing it, only the versions `init.test.ts` expects.
 
 `typescript` in `packages/kemptlint` is TypeScript 6, for typescript-eslint. `@typescript/native` is 7, and is what `tsc` runs.
 

@@ -19,7 +19,13 @@ export const installSpec = (name: string): string => {
     return `^${ownPackage.version}`
   }
   const { below, lowest } = peerRange(name)
-  return `${below[0] > lowest[0] ? "^" : "~"}${lowest.join(".")}`
+  if (below[0] > lowest[0]) {
+    return `^${lowest.join(".")}`
+  }
+  const newestMinor = below[1] - 1
+  return newestMinor > lowest[1]
+    ? `~${lowest[0]}.${newestMinor}.0`
+    : `~${lowest.join(".")}`
 }
 
 const isBelow = (a: Version, b: Version): boolean => {

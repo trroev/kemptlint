@@ -44,9 +44,17 @@ This page isn't a Starlight page. `src/layouts/landing.astro` is its whole HTML 
 
 ## Docs pages
 
-Every other page is Markdown or MDX in `src/content/docs`, Starlight's own collection. Its path is its address: `conventions/index.mdx` is `/conventions/`.
+Every other page is Markdown or MDX in `src/content/docs`, Starlight's own collection. Its path is its address: `docs/biome.mdx` is `/docs/biome/`.
 
-That page is the Coverage table. The words around it are in the MDX file, and the table is generated from the Canonical rule list, so a new Convention needs no change there. A row links to its Convention's page once that page exists.
+The site has two parts, Docs and Conventions, listed in `src/lib/areas.ts`. The first folder of an address decides which part a page is in, and so its sidebar and which header link is marked.
+
+To add a page to the docs, put it in `src/content/docs/docs` and list it in a group under `sidebar` in `astro.config.ts`. That order also decides the previous and next links. A Toolchain page reads the versions it needs from kemptlint's `package.json`, so they're never typed by hand.
+
+A new `init` flag needs an entry in `docs/cli.md`. A test fails if `--help` lists a flag that page doesn't. Another fails if a code example in kemptlint's README is on no docs page.
+
+Code blocks are one colour, set by the Shiki theme in `astro.config.ts`. A test follows every internal link on the built site, and fails on a missing page or heading.
+
+`conventions/index.mdx` is the Coverage table. The words around it are in the MDX file, and the table is generated from the Canonical rule list, so a new Convention needs no change there. A row links to its Convention's page once that page exists.
 
 ## Convention pages
 
@@ -82,8 +90,8 @@ The design also relies on parts of Starlight that can change in any version. On 
   - `Head` adds `src/components/page-setup.astro`: the fonts, and the script that restores the reader's choices before the first paint. It also renders Starlight's own.
   - `Header` replaces the title, search, social links and theme select.
   - `PageTitle` replaces the title, with the Convention's number and Section on convention pages.
-  - `Sidebar` replaces the list, the way it's remembered, and the menu's footer on phones.
-- **Internal class names**, in `src/styles/starlight.css`: `.page > .header`, `.content-panel`, `.sl-markdown-content`, `.sl-menu-button` and `.not-content`. The last is also on our own components, to keep Starlight's Markdown styles off them. All the `--sl-*` variables are set there too.
+  - `Sidebar` replaces the list, the way it's remembered, and the menu's footer on phones. For the docs it reads the groups from the route's `sidebar`.
+- **Internal class names**, in `src/styles/starlight.css`: `.page > .header`, `.content-panel`, `.sl-markdown-content`, `.sl-menu-button`, `.right-sidebar-panel`, `mobile-starlight-toc .toggle`, `.pagination-links` and `.not-content`. The last is also on our own components, to keep Starlight's Markdown styles off them. All the `--sl-*` variables are set there too.
 - **Internal names in our components:**
   - the `starlight__sidebar` id, for the sidebar's scroll position. On phones it's a popover, which our script places when it opens and closes when the reader leaves.
   - the `_top` id on the title, which the skip link and the table of contents point to
