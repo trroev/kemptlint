@@ -824,7 +824,7 @@ describe("init", { concurrency: 4 }, () => {
     const OX = ["--toolchain", "oxlint"]
     const OX_DEPS = {
       kemptlint: `^${version}`,
-      oxfmt: "~0.84.0",
+      oxfmt: "~0.85.0",
       oxlint: "~1.99.0",
       "oxlint-tsgolint": "~7.1.2000",
     }
@@ -849,7 +849,7 @@ describe("init", { concurrency: 4 }, () => {
         const { devDependencies, scripts } = repo.json("package.json")
         assert.match(devDependencies.oxlint, /^~1\.99\.\d+$/)
         assert.match(devDependencies["oxlint-tsgolint"], /^~7\.1\.\d+$/)
-        assert.match(devDependencies.oxfmt, /^[~^]0\.84\.\d+$/)
+        assert.match(devDependencies.oxfmt, /^[~^]0\.85\.\d+$/)
         assert.deepEqual(
           { format: scripts.format, lint: scripts.lint },
           OX_SCRIPTS
@@ -1007,6 +1007,29 @@ export default {
       assert.equal(repo.read("oxlint.config.ts"), own)
       assert.equal(repo.read("oxfmt.config.ts"), OXFMT_CONFIG)
       assert.match(output, /import next from "kemptlint\/oxlint\/next"/)
+    })
+
+    test("keeps the lowest supported oxfmt, and updates an older one", async () => {
+      for (const [spec, isKept] of [
+        ["~0.84.0", true],
+        ["~0.83.0", false],
+      ] as const) {
+        const repo = new Repo(
+          {
+            "package.json": oxManifest({
+              devDependencies: { ...OX_DEPS, oxfmt: spec },
+            }),
+          },
+          { isInstalled: false }
+        )
+        const { code, output } = await repo.init(...OX, "--no-install")
+        assert.equal(code, 0, output)
+        assert.equal(
+          output.includes("npm install --save-dev oxfmt@~0.85.0"),
+          !isKept,
+          output
+        )
+      }
     })
 
     test("re-running keeps an oxfmt config of the repo's own, and says so", async () => {
