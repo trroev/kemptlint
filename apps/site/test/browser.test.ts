@@ -553,6 +553,17 @@ describe("the site's two parts", () => {
     await expect(groupIn(page, "Toolchains")).toHaveAttribute("open")
   })
 
+  test("list every docs page in the sidebar", async () => {
+    await using opened = await site.open()
+    const { page } = opened
+    await page.goto(GETTING_STARTED)
+    const links = await page
+      .getByRole("navigation", { name: "Main" })
+      .locator("details a")
+      .evaluateAll((all) => all.map((link) => link.getAttribute("href")))
+    expect(links.toSorted()).toEqual(DOCS.toSorted())
+  })
+
   test("remember their own scroll position", async () => {
     await using opened = await site.open({
       viewport: { height: 400, width: 1200 },
@@ -664,7 +675,10 @@ describe("the docs", () => {
     await using opened = await site.open()
     const { page } = opened
     await page.goto(CLI)
-    const named = await page.getByRole("main").locator("code").allTextContents()
+    const named = await page
+      .getByRole("main")
+      .locator("li strong code")
+      .allTextContents()
     expect([...flags].filter((flag) => !named.includes(flag))).toEqual([])
   })
 

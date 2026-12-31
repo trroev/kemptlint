@@ -24,6 +24,8 @@ In a repo that doesn't use React, the React rules can misfire, for example on a 
 }
 ```
 
+That turns off the group, but not the React rules kemptlint sets by name. One of those, `useReactCompiler`, misfires on the same functions, so set `linter.rules.nursery.useReactCompiler` to `"off"` too.
+
 ## Playwright and Turborepo
 
 If you add Playwright or Turborepo later, run `init` again to see what's missing, or set the group yourself: `playwright` or `turborepo`. `init` never changes a group you've set, even to `"none"`.

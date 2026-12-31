@@ -5,9 +5,18 @@ description: How to change a rule or the import order in your own config, for ea
 
 Your config extends kemptlint, so you change a rule in your own file. What wins, and what you have to repeat, depends on the Toolchain.
 
+## Files with exemptions
+
+kemptlint turns two rules off in some files:
+
+- **Default exports** are allowed in `*.config.*` and `*.stories.*` files, in `.storybook`, and, with the Next config, in the files Next requires them in.
+- **`__dirname` and `__filename`** are allowed in `.cjs` and `.cts` files.
+
+In Biome and oxlint, these exemptions also win over the rules you set for the whole repo. To check those files, set the rule in `overrides`, with the files it's for. In ESLint, your own entries win.
+
 ## Biome
 
-Anything you set in `biome.json` wins over kemptlint, except for its [array plugin](/docs/biome/#arrays). To turn a group of library rules on or off, see [Library rules](/docs/library-rules/).
+Anything you set in `biome.json` wins over kemptlint, except for its [array plugin](/docs/biome/#arrays) and its [exemptions](#files-with-exemptions). To turn a group of library rules on or off, see [Library rules](/docs/library-rules/).
 
 To give your own packages their own import group, restate the whole list, because Biome replaces it:
 
@@ -41,7 +50,7 @@ To give your own packages their own import group, restate the whole list, becaus
 
 ## oxlint + oxfmt
 
-Rules you set in `oxlint.config.ts` win over kemptlint, except the return type rule. It only covers `.ts` files, so changing it takes an override too:
+Rules you set in `oxlint.config.ts` win over kemptlint, except for its [exemptions](#files-with-exemptions) and the return type rule. That rule only covers `.ts` files, so changing it takes an override too:
 
 ```ts
 export default {
@@ -100,6 +109,8 @@ export default [
   },
 ]
 ```
+
+An entry that sets a plugin's rule, such as one that starts with `@typescript-eslint/`, needs `files` too: `["**/*.{ts,tsx}"]`, for example. kemptlint also lints `package.json`, where those plugins aren't loaded, so without `files` ESLint stops with "could not find plugin".
 
 Some rules hold several Conventions, and setting one yourself replaces them all:
 

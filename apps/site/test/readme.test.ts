@@ -17,7 +17,7 @@ test("every code example in the README is on a docs page", async () => {
   }
   const readme = await readFile(README, "utf8")
   const examples = [
-    ...readme.matchAll(/^ *```\w+\n(?<code>.*?)^ *```$/gms),
+    ...readme.matchAll(/^ *```\w*\n(?<code>.*?)^ *```$/gms),
   ].map(({ groups }) => groups?.code ?? "")
   expect(examples.length).toBeGreaterThan(0)
   expect(
