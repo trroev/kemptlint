@@ -7,12 +7,13 @@ Your config extends kemptlint, so you change a rule in your own file. What wins,
 
 ## Files with exemptions
 
-kemptlint turns two rules off in some files:
+kemptlint turns some rules off in some files:
 
 - **Default exports** are allowed in `*.config.*` and `*.stories.*` files, in `.storybook`, and, with the Next config, in the files Next requires them in.
 - **`__dirname` and `__filename`** are allowed in `.cjs` and `.cts` files.
+- **`require()`** is allowed in `.cjs` and `.cts` files with ESLint.
 
-In Biome and oxlint, these exemptions also win over the rules you set for the whole repo. To check those files, set the rule in `overrides`, with the files it's for. In ESLint, your own entries win.
+In Biome and oxlint, these exemptions also win over the rules you set for the whole repo. To check those files, set the rule in `overrides`, with the files it's for. Biome's own `__dirname` rule never checks `.cjs` files, so there it only works for `.cts`. In ESLint, your own entries win.
 
 ## Biome
 
@@ -97,7 +98,7 @@ export default {
 
 ## ESLint + Prettier
 
-Entries after `...kemptlint` win, except that the return type rule covers only `.ts` files, so changing it needs `files: ["**/*.ts"]`:
+Entries after `...kemptlint` win. The return type rule covers only `.ts` files, so an entry that changes it should too:
 
 ```js
 export default [
@@ -110,7 +111,7 @@ export default [
 ]
 ```
 
-An entry that sets a plugin's rule, such as one that starts with `@typescript-eslint/`, needs `files` too: `["**/*.{ts,tsx}"]`, for example. kemptlint also lints `package.json`, where those plugins aren't loaded, so without `files` ESLint stops with "could not find plugin".
+An entry that turns on a plugin's rule, such as one that starts with `@typescript-eslint/`, needs `files` too: `["**/*.{ts,tsx}"]`, for example. kemptlint also lints `package.json`, where those plugins aren't loaded, so without `files` ESLint stops with "could not find plugin".
 
 Some rules hold several Conventions, and setting one yourself replaces them all:
 

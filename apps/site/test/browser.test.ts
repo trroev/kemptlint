@@ -1,7 +1,8 @@
 import type { Locator, Page } from "@playwright/test"
 
 import { execFileSync } from "node:child_process"
-import { join } from "node:path"
+import { readdir } from "node:fs/promises"
+import { join, parse } from "node:path"
 import { after, describe, test } from "node:test"
 import { AxeBuilder } from "@axe-core/playwright"
 import { expect } from "@playwright/test"
@@ -29,18 +30,9 @@ const OXLINT = "/docs/oxlint-oxfmt/"
 const ESLINT = "/docs/eslint-prettier/"
 const STANDARDS = "/docs/coding-standards/"
 const CLI = "/docs/cli/"
-const DOCS = [
-  GETTING_STARTED,
-  BIOME,
-  OXLINT,
-  ESLINT,
-  "/docs/library-rules/",
-  "/docs/overrides/",
-  "/docs/tsconfig/",
-  STANDARDS,
-  CLI,
-  "/docs/versioning/",
-]
+const DOCS = (
+  await readdir(join(import.meta.dirname, "../src/content/docs/docs"))
+).map((file) => `/docs/${parse(file).name}/`)
 
 const LIGHT = "oklch(0.985 0 0)"
 const DARK = "oklch(0.155 0.002 286)"
