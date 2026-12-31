@@ -71,6 +71,10 @@ Back can show a page exactly as it was left, from the browser's cache, without r
 - **The status under a copy button is always there**, empty until something is copied, so that screen readers announce it. It's emptied again after two seconds, or a second copy would change nothing and stay silent.
 - **Search skips the page**, because it isn't marked with `data-pagefind-body`. It repeats the title of every Convention.
 
+## Pages
+
+- **The site checks for a page with both a Markdown and an MDX file itself, before Astro loads the pages.** Astro has the same check, but it can read both files before it has stored either. Then it misses the pair, keeps one of the two and builds. How often depends on the Markdown settings.
+
 ## Layout
 
 - Starlight's styles are in cascade layers, so ours win without `!important`. It puts a margin above every block that follows another, which margin rows reset.
