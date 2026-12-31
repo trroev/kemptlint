@@ -454,6 +454,33 @@ describe("the site's two parts", () => {
     }
   })
 
+  for (const width of [320, 360]) {
+    for (const url of [LANDING, "/404.html"]) {
+      test(`fit in the header of ${url} at ${width}px, below the other controls`, async () => {
+        await using opened = await site.open({
+          isMobile: true,
+          viewport: { height: 740, width },
+        })
+        const { page } = opened
+        await page.goto(url)
+        const banner = page.getByRole("banner")
+        const header = await banner.boundingBox()
+        const boxes = await Promise.all(
+          (await banner.locator("a:visible, button:visible").all()).map(
+            (control) => control.boundingBox()
+          )
+        )
+        expect(boxes).toHaveLength(6)
+        for (const box of boxes) {
+          expect(box?.y).toBeGreaterThanOrEqual(8)
+          expect((box?.y ?? 0) + (box?.height ?? 0)).toBeLessThanOrEqual(
+            (header?.height ?? 0) - 8
+          )
+        }
+      })
+    }
+  }
+
   test("have their own sidebar, and each remembers its groups", async () => {
     await using opened = await site.open()
     const { page } = opened
@@ -1586,6 +1613,29 @@ describe("the landing page", () => {
       await expect(status).toHaveText("")
       await expect(icon).toHaveAttribute("d", before ?? "")
     }
+  })
+
+  test("copies the command on a docs page, with the message clear of the text", async () => {
+    await using opened = await site.open({
+      isMobile: true,
+      permissions: ["clipboard-read", "clipboard-write"],
+      viewport: { height: 740, width: 320 },
+    })
+    const { page } = opened
+    await page.goto(GETTING_STARTED)
+    await page.getByRole("button", { exact: true, name: "Copy" }).click()
+    const status = page.getByRole("main").getByRole("status")
+    await expect(status).toHaveText("Copied")
+    const message = await status.boundingBox()
+    const text = await page
+      .getByText("asks which Toolchain you want")
+      .boundingBox()
+    expect((message?.y ?? 0) + (message?.height ?? 0)).toBeLessThanOrEqual(
+      text?.y ?? 0
+    )
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
+      COMMAND
+    )
   })
 
   test("says when the command can't be copied", async () => {

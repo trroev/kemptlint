@@ -32,6 +32,12 @@
 
 html {
   scrollbar-gutter: stable;
+
+  &:not([data-has-sidebar]) {
+    @media (width < 50rem) {
+      --sl-nav-height: 5.5rem;
+    }
+  }
 }
 
 .content-panel {
@@ -44,6 +50,10 @@ html {
 
 .sl-markdown-content > :is(p, ul, ol, [data-copy]) {
   max-inline-size: 34em;
+}
+
+.sl-markdown-content > [data-copy] {
+  margin-block-end: 2.5rem;
 }
 
 .sl-markdown-content :is(h2, h3):not(:where(.not-content *)) {
