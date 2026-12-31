@@ -36,7 +36,7 @@ Needs Biome `>=2.6.10 <2.7.0`. `init` writes this `biome.json`:
 
 If the repo has a `.gitignore`, the config also tells Biome to skip the files it lists.
 
-Warnings must fail the run, so lint with `biome check --error-on-warnings`. Biome's own recommended rules stay on at their default severities, on top of the conventions below.
+Warnings must fail the run, so lint with `biome check --error-on-warnings`. Biome's own recommended rules stay on at their default severities, on top of the conventions below. The one exception is `noUselessSwitchCase`, which is off because it removes cases that the convention for `switch` requires.
 
 ### Library rules
 

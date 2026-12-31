@@ -29,7 +29,7 @@ A linter and formatter pair a repo can choose: Biome; oxlint + oxfmt; ESLint + P
 _Avoid_: Stack, provider
 
 **Baseline**:
-A Toolchain's own recommended Rules, including those it groups by library, at their default severities. kemptlint may choose which groups are on, never which Rules are in them. Not part of the Canonical rule list, not fixture-tested, not claimed.
+A Toolchain's own recommended Rules, including those it groups by library, at their default severities. kemptlint may choose which groups are on, never which Rules are in them, except to turn off one that conflicts with a Convention. Not part of the Canonical rule list, not fixture-tested, not claimed.
 _Avoid_: Defaults, core
 
 **Shared tsconfig**:
