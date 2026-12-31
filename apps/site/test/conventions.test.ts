@@ -290,17 +290,17 @@ const BROKEN: Record<
   },
   "a Convention has both a Markdown and an MDX page": {
     change: (site) => copyFile(join(site, PAGE), join(site, `${PAGE}x`)),
-    message:
-      "Pages with both a Markdown and an MDX file in src/content/conventions: no-any",
+    message: "multiple entries with the same slug: `no-any`",
   },
-  "a docs page has both a Markdown and an MDX file": {
-    change: (site) =>
-      copyFile(
-        join(site, "src/content/docs/docs/biome.mdx"),
-        join(site, "src/content/docs/docs/biome.md")
-      ),
-    message:
-      "Pages with both a Markdown and an MDX file in src/content/docs: docs/biome",
+  "a docs page has a second file in a folder": {
+    change: async (site) => {
+      await mkdir(join(site, "src/content/docs/docs/biome"))
+      await writeFile(
+        join(site, "src/content/docs/docs/biome/index.md"),
+        "---\ntitle: Biome\n---\n"
+      )
+    },
+    message: "multiple entries with the same slug: `docs/biome`",
   },
   "a page has no Convention": {
     change: (site) =>

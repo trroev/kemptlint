@@ -24,10 +24,9 @@ Back can show a page exactly as it was left, from the browser's cache, without r
 
 - The pane stays where the reader left it. On another page than then, it also brings the current page's link into view, if its section is open.
 - On phones the pane is a closed menu. It can't scroll while closed and has no position of its own, so it's placed when it opens, and the last position is kept.
-
 - Docs and Conventions each keep their own state. Saving writes only the groups on the page, so with one shared state a docs page would close every Convention section.
 - The script finds the current page with `[aria-current="page"]`, because the links to the two parts use `aria-current="true"`.
-- The 404 page is in neither part. It shows the Conventions' sidebar and marks no part.
+- The 404 page is in neither part. It has no sidebar, and its header marks no part.
 
 ## When something is missing
 
@@ -73,7 +72,7 @@ Back can show a page exactly as it was left, from the browser's cache, without r
 
 ## Pages
 
-- **The site checks for a page with both a Markdown and an MDX file itself, before Astro loads the pages.** Astro has the same check, but it can read both files before it has stored either. Then it misses the pair, keeps one of the two and builds. How often depends on the Markdown settings.
+- **The site checks again for two files that make the same page**, such as `biome.md` and `biome.mdx`, whenever Astro stores one. Astro checks earlier, when it reads a file, and can read both before it has stored either. Then it misses the pair, keeps one of the two and builds. How often depends on the Markdown settings.
 
 ## Layout
 

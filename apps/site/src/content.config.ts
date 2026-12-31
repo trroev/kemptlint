@@ -6,15 +6,15 @@ import { z } from "astro/zod"
 import { oneFilePerPage } from "./lib/one-file-per-page.ts"
 import { defineCollection } from "astro:content"
 
-const CONVENTIONS = "src/content/conventions"
-
 const text = z.string().min(1)
 
 export const collections = {
   conventions: defineCollection({
     loader: oneFilePerPage(
-      CONVENTIONS,
-      glob({ base: CONVENTIONS, pattern: "**/*.{md,mdx}" })
+      glob({
+        base: "./src/content/conventions",
+        pattern: "**/*.{md,mdx}",
+      })
     ),
     schema: z
       .strictObject({
@@ -31,7 +31,7 @@ export const collections = {
       ),
   }),
   docs: defineCollection({
-    loader: oneFilePerPage("src/content/docs", docsLoader()),
+    loader: oneFilePerPage(docsLoader()),
     schema: docsSchema(),
   }),
 }

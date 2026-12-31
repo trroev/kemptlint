@@ -1,5 +1,5 @@
 import { glob, readFile } from "node:fs/promises"
-import { join } from "node:path"
+import { join, relative } from "node:path"
 
 const ORIGIN = "https://site.test"
 
@@ -19,7 +19,12 @@ const valuesOf = (html: string, pattern: RegExp): string[] =>
 export const checkLinks = async (
   dist: string
 ): Promise<{ checked: number; dead: string[] }> => {
-  const files = await Array.fromAsync(glob("**/*", { cwd: dist }))
+  const entries = await Array.fromAsync(
+    glob("**/*", { cwd: dist, withFileTypes: true })
+  )
+  const files = entries
+    .filter((entry) => entry.isFile())
+    .map((entry) => relative(dist, join(entry.parentPath, entry.name)))
   const pages = new Map(
     await Promise.all(
       files

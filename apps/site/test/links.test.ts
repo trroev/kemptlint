@@ -13,7 +13,7 @@ title: Planted
 ## Here
 
 [Here](#here), [a page](/docs/biome/), [a heading](/docs/biome/#arrays),
-[no page](/docs/nowhere/), [no heading](#nowhere),
+[no page](/docs/nowhere/), [only a folder](/docs), [no heading](#nowhere),
 [no heading there](/docs/biome/#nowhere), [elsewhere](https://example.com/nowhere/)
 `
 
@@ -25,6 +25,7 @@ test("every internal link works, and a dead one is found", async () => {
   const { checked, dead } = await checkLinks(site.dir)
   expect(dead).toEqual([
     "docs/planted/index.html: /docs/nowhere/",
+    "docs/planted/index.html: /docs",
     "docs/planted/index.html: #nowhere",
     "docs/planted/index.html: /docs/biome/#nowhere",
   ])
