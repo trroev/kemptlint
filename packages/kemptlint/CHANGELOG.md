@@ -1,5 +1,16 @@
 # kemptlint
 
+## 0.3.0
+
+### Minor Changes
+
+- 5c292e5: With Biome, `React.FC` and `React.FunctionComponent` are now reported, as oxlint and ESLint already do. Biome's own rule catches only `FC` and `FunctionComponent` imported by name, so `kemptlint/biome` adds a plugin for the rest. After updating, type the props instead, as in `({ name }: Props)`. Biome can't turn the plugin off, but a `biome-ignore lint/plugin/no-react-fc` comment ignores a line.
+- 5c292e5: With Biome, a `switch` over a union that misses a case is now reported even if it has a `default`, as oxlint and ESLint already do. After updating, add the cases it lists. `biome check --write --unsafe` adds them for you, but gives them the same result as `default`, so check that it's right for each one. If a member of the union contains a double quote, add its case by hand: Biome doesn't escape the quote, so its fix breaks the file.
+
+  After a type guard function or an `in` check, Biome can ask for a case that can't happen. Adding it is a type error, so put `// biome-ignore lint/nursery/useExhaustiveSwitchCases: reason` above that `switch` instead.
+
+  Biome's `noUselessSwitchCase` is now off, because it asks you to remove those cases again. If your `biome.json` turns it on, or sets a level for the whole `complexity` group, `biome check --write --unsafe` can run forever. To prevent that, leave the rule off. If you set a level for the group, add an entry to `overrides` with `"includes": ["**"]` that sets `noUselessSwitchCase` to `"off"`.
+
 ## 0.2.2
 
 ### Patch Changes
