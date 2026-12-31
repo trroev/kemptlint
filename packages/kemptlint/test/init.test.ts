@@ -825,7 +825,7 @@ describe("init", { concurrency: 4 }, () => {
     const OX_DEPS = {
       kemptlint: `^${version}`,
       oxfmt: "~0.85.0",
-      oxlint: "~1.99.0",
+      oxlint: "~1.100.0",
       "oxlint-tsgolint": "~7.1.2000",
     }
     const OX_SCRIPTS = {
@@ -847,7 +847,7 @@ describe("init", { concurrency: 4 }, () => {
         const { code, output } = await repo.init(...OX)
         assert.equal(code, 0, output)
         const { devDependencies, scripts } = repo.json("package.json")
-        assert.match(devDependencies.oxlint, /^~1\.99\.\d+$/)
+        assert.match(devDependencies.oxlint, /^~1\.100\.\d+$/)
         assert.match(devDependencies["oxlint-tsgolint"], /^~7\.1\.\d+$/)
         assert.match(devDependencies.oxfmt, /^[~^]0\.85\.\d+$/)
         assert.deepEqual(
@@ -1009,15 +1009,17 @@ export default {
       assert.match(output, /import next from "kemptlint\/oxlint\/next"/)
     })
 
-    test("keeps the lowest supported oxfmt, and updates an older one", async () => {
-      for (const [spec, isKept] of [
-        ["~0.84.0", true],
-        ["~0.83.0", false],
+    test("keeps the lowest supported oxlint and oxfmt, and updates older ones", async () => {
+      for (const [name, spec, isKept] of [
+        ["oxlint", "~1.99.0", true],
+        ["oxlint", "~1.98.0", false],
+        ["oxfmt", "~0.84.0", true],
+        ["oxfmt", "~0.83.0", false],
       ] as const) {
         const repo = new Repo(
           {
             "package.json": oxManifest({
-              devDependencies: { ...OX_DEPS, oxfmt: spec },
+              devDependencies: { ...OX_DEPS, [name]: spec },
             }),
           },
           { isInstalled: false }
@@ -1025,7 +1027,7 @@ export default {
         const { code, output } = await repo.init(...OX, "--no-install")
         assert.equal(code, 0, output)
         assert.equal(
-          output.includes("npm install --save-dev oxfmt@~0.85.0"),
+          output.includes(`npm install --save-dev ${name}@${OX_DEPS[name]}`),
           !isKept,
           output
         )
