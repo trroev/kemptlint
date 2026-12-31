@@ -672,6 +672,16 @@ describe("init", { concurrency: 4 }, () => {
         assert.deepEqual(repo.json("package.json").scripts, scripts)
       })
 
+      test("refuses without --replace too, before it asks", async () => {
+        const repo = new Repo({ ...config, "package.json": committed })
+        const scripts = { ...old, lint: "eslint . --max-warnings=3" }
+        repo.write({ "package.json": manifest({ scripts }) })
+        const { code, output } = await repo.init(...BIOME, "--yes")
+        assert.equal(code, 1, output)
+        assert.match(output, /^ {2}package\.json$/m)
+        assert.deepEqual(repo.json("package.json").scripts, scripts)
+      })
+
       test("adds a script whose removal isn't committed", async () => {
         const repo = new Repo({ ...config, "package.json": committed })
         repo.write({ "package.json": manifest() })
