@@ -4,4 +4,4 @@ description: Why kemptlint imports types with `import type`, and the Rule that c
 mistake: import { Stats }
 ---
 
-`import type` says that an import is only there for the type checker, so it's always removed from the code that runs. Without it, a tool that handles one file at a time can't tell whether a name is a type. When Node runs TypeScript directly, it keeps the plain import, and the file fails to load if the other module only has a type by that name.
+A plain import of a type looks just like an import of a value, and a tool that compiles one file at a time can't tell them apart. When Node runs TypeScript directly, it keeps the import, and the file fails to load because the other module has no value by that name. `import type` leaves no doubt: it's always removed before the code runs.

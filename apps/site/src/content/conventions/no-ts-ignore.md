@@ -4,4 +4,4 @@ description: Why kemptlint bans `@ts-ignore`, what to write instead, and the Rul
 mistake: "@ts-ignore"
 ---
 
-`@ts-ignore` hides every type error on the next line, and it stays quiet when there's nothing left to hide. A new mistake on that line then goes unreported too. Fix the error if you can. If you can't, use `@ts-expect-error` and say why. It also hides whatever is on the line, but TypeScript reports the comment itself once the error is gone, so you know when to delete it.
+`@ts-ignore` hides every type error on the next line, not only the one you meant. It also stays quiet once that error is gone, so it's still there to hide the next one. Fix the error if you can. If you can't, write `@ts-expect-error` and say why. TypeScript then tells you when there's nothing left to hide, and you can delete it.

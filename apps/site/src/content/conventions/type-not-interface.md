@@ -4,4 +4,4 @@ description: Why kemptlint writes object types with `type`, and the Rule that ca
 mistake: interface User
 ---
 
-For most object types either works, so this is mainly about using one. `type` can also name a union or a tuple, which `interface` can't, so it covers more. It's also stricter: two interfaces with the same name quietly merge into one, while two types with the same name are an error. `interface` does have two advantages. Only an `interface` can add to a library's types, so turn the Rule off for that line. And extending one can be faster to type-check than a large `&` intersection, so keep object types flat.
+A `type` can name an object, a union or a tuple. An `interface` can't name a union, so using it for objects leaves you with two ways to write a type. Two interfaces with the same name in one file also merge without a warning, while a second `type` with that name is an error. Write them all with `type`. The one exception is adding to a library's own types: only an `interface` can do that, so turn the Rule off there.

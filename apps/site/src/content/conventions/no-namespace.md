@@ -4,4 +4,4 @@ description: Why kemptlint bans `namespace` in TypeScript, what to use instead, 
 mistake: namespace Colors
 ---
 
-TypeScript had namespaces before JavaScript had modules. Now a file does the same job: its names stay private until you export them, and an import shows where each one comes from. Like an `enum`, a `namespace` with values in it compiles to an object, so Node can't run the file by just stripping its types.
+A `namespace` is from before JavaScript had modules, and a file now does the same job. Like an `enum`, it compiles to an object when there are values in it, so Node can't run the file by just stripping its types. Put the code in a file of its own and export what others need. The rest stays private, and every import shows where a name comes from.

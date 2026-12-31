@@ -4,4 +4,4 @@ description: Why kemptlint bans `as` when it narrows a type, what to do instead,
 mistake: as User
 ---
 
-`as` can tell TypeScript that a value has a more specific type than it can prove. Nothing checks that when the code runs, so if the data is different, the error can turn up later, far from the `as`. Check the value instead, and TypeScript works out the type from your checks. For data from outside, such as an API response, a schema library can do the checking. `as const` is fine, because it doesn't claim anything TypeScript can't see.
+With `as` you can claim a type that TypeScript can't confirm, and nothing checks it when the code runs. If the data turns out to be different, the error can show up far from the `as` that caused it. Check the value instead, and TypeScript works out the type from your checks. For data from outside, such as an API response, a schema library can do that for you. `as const` is fine, because it doesn't claim anything TypeScript can't see.
