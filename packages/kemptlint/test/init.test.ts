@@ -824,7 +824,7 @@ describe("init", { concurrency: 4 }, () => {
     const OX = ["--toolchain", "oxlint"]
     const OX_DEPS = {
       kemptlint: `^${version}`,
-      oxfmt: "~0.84.0",
+      oxfmt: "~0.85.0",
       oxlint: "~1.99.0",
       "oxlint-tsgolint": "~7.1.2000",
     }
@@ -849,7 +849,7 @@ describe("init", { concurrency: 4 }, () => {
         const { devDependencies, scripts } = repo.json("package.json")
         assert.match(devDependencies.oxlint, /^~1\.99\.\d+$/)
         assert.match(devDependencies["oxlint-tsgolint"], /^~7\.1\.\d+$/)
-        assert.match(devDependencies.oxfmt, /^[~^]0\.84\.\d+$/)
+        assert.match(devDependencies.oxfmt, /^[~^]0\.85\.\d+$/)
         assert.deepEqual(
           { format: scripts.format, lint: scripts.lint },
           OX_SCRIPTS

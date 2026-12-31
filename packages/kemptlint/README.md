@@ -170,7 +170,7 @@ Anything you set in `biome.json` wins over kemptlint, except for its [array plug
 
 ## oxlint + oxfmt
 
-Needs oxlint `>=1.99.0 <1.100.0`, oxlint-tsgolint `>=7.1.2000 <7.2.0` and oxfmt `>=0.84.0 <0.85.0`. oxlint and oxfmt release a new minor nearly every week, and kemptlint supports only the ones it was tested on, so stay on the versions `init` installs until kemptlint moves.
+Needs oxlint `>=1.99.0 <1.100.0`, oxlint-tsgolint `>=7.1.2000 <7.2.0` and oxfmt `>=0.84.0 <0.86.0`. oxlint and oxfmt release a new minor nearly every week, and kemptlint supports only the ones it was tested on, so stay on the versions `init` installs until kemptlint moves.
 
 `init` writes two files. `oxlint.config.ts`:
 
