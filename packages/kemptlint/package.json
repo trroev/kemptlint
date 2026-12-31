@@ -165,7 +165,7 @@
     "globals": "17.15.1",
     "oxfmt": "0.84.0",
     "oxfmt-lowest": "npm:oxfmt@0.84.0",
-    "oxlint": "1.99.0",
+    "oxlint": "1.100.0",
     "oxlint-lowest": "npm:oxlint@1.99.0",
     "oxlint-tsgolint": "7.1.2000",
     "oxlint-tsgolint-lowest": "npm:oxlint-tsgolint@7.1.2000",
