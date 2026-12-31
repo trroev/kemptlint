@@ -32,18 +32,21 @@ const cantRead = (what: string, error: unknown): InitError => {
 const isObject = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value)
 
+const parseManifest = (text: string): Record<string, unknown> => {
+  const manifest: unknown = JSON.parse(text.replace(/^\uFEFF/, ""))
+  if (!isObject(manifest)) {
+    throw new TypeError("it must be a JSON object.")
+  }
+  return manifest
+}
+
 const readManifest = (dir: string): Record<string, unknown> | undefined => {
   const path = join(dir, "package.json")
   if (!existsSync(path)) {
     return undefined
   }
   try {
-    const text = readFileSync(path, "utf8").replace(/^\uFEFF/, "")
-    const manifest: unknown = JSON.parse(text)
-    if (!isObject(manifest)) {
-      throw new TypeError("it must be a JSON object.")
-    }
-    return manifest
+    return parseManifest(readFileSync(path, "utf8"))
   } catch (error) {
     throw cantRead(path, error)
   }
@@ -211,6 +214,19 @@ export const notRestorable = (root: string, files: string[]): string[] =>
     const status = git(root, "status", "--porcelain", "--", file)
     return tracked === undefined || status !== ""
   })
+
+export const committedScripts = (root: string): Record<string, unknown> => {
+  const text = git(root, "show", "HEAD:./package.json")
+  if (text === undefined) {
+    return {}
+  }
+  try {
+    const { scripts } = parseManifest(text)
+    return isObject(scripts) ? scripts : {}
+  } catch {
+    return {}
+  }
+}
 
 export const versionOf = (
   root: string,

@@ -616,6 +616,60 @@ describe("init", { concurrency: 4 }, () => {
         assert.ok(repo.has(file))
       }
     })
+
+    describe("with an uncommitted package.json", () => {
+      const config = { "eslint.config.js": "export default []\n" }
+      const old = { format: "eslint . --fix", lint: "eslint ." }
+      const committed = manifest({ scripts: old })
+
+      for (const [form, files, scripts] of [
+        [
+          "a changed lint script",
+          { "package.json": committed },
+          { ...old, lint: "eslint . --max-warnings=3" },
+        ],
+        [
+          "a changed format script",
+          { "package.json": committed },
+          { ...old, format: "eslint . --fix --quiet" },
+        ],
+        [
+          "a new lint script",
+          { "package.json": manifest() },
+          { lint: "eslint ." },
+        ],
+        ["scripts in an untracked file", {}, { lint: "eslint ." }],
+      ] as const) {
+        test(`refuses to replace ${form}`, async () => {
+          const repo = new Repo({ ...config, ...files })
+          repo.write({ "package.json": manifest({ scripts }) })
+          const before = repo.changed()
+          const { code, output } = await repo.init(...BIOME, "--replace")
+          assert.equal(code, 1, output)
+          assert.match(output, /^ {2}package\.json$/m)
+          assert.deepEqual(repo.changed(), before)
+          assert.deepEqual(repo.json("package.json").scripts, scripts)
+        })
+      }
+
+      test("replaces committed scripts when the change is elsewhere", async () => {
+        const repo = new Repo({ ...config, "package.json": committed })
+        repo.write({ "package.json": { ...committed, description: "new" } })
+        const { code, output } = await repo.init(...BIOME, "--replace")
+        assert.equal(code, 0, output)
+        const { description, scripts } = repo.json("package.json")
+        assert.equal(description, "new")
+        assert.deepEqual(scripts, SCRIPTS)
+      })
+
+      test("adds scripts where there were none", async () => {
+        const repo = new Repo(config)
+        repo.write({ "package.json": manifest() })
+        const { code, output } = await repo.init(...BIOME, "--replace")
+        assert.equal(code, 0, output)
+        assert.deepEqual(repo.json("package.json").scripts, SCRIPTS)
+      })
+    })
   })
 
   describe("re-running", () => {

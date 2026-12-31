@@ -13,7 +13,7 @@ npx kemptlint init --toolchain biome --yes
 
 - **`--toolchain`** takes `biome`, `oxlint` or `eslint`. It's the one question with no default.
 - **`--yes`**, or `-y`, accepts the default for every other question, except the two below.
-- **`--replace`** replaces existing lint and format config without asking. It still stops if git can't restore the config it would delete. Commit `package.json` first, because it can overwrite your `lint` and `format` scripts without that check. Custom rules and ignore lists aren't carried over.
+- **`--replace`** replaces existing lint and format config without asking. It still stops if git can't restore the config it would delete, or a `lint` or `format` script it would overwrite. Custom rules and ignore lists aren't carried over.
 - **`--typescript-6`** lets `init` install [TypeScript 6 beside 7](/docs/eslint-prettier/#typescript) without asking. Only ESLint needs it.
 
 ## Choose what it adds
