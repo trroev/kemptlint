@@ -1,5 +1,6 @@
 import assert from "node:assert/strict"
 import { execFile } from "node:child_process"
+import { appendFile, readFile } from "node:fs/promises"
 import { join } from "node:path"
 import { test } from "node:test"
 
@@ -14,9 +15,13 @@ test("a tool that fails or finds nothing gives no output to publish", async () =
   await assert.rejects(repo.output("eslint", "src/missing.ts"), {
     message: /^eslint didn't report a problem in src\/missing\.ts:\n/,
   })
-  await assert.rejects(repo.output("biome", "src/clean.ts"), {
-    message: /^biome didn't report a problem in src\/clean\.ts:\n/,
-  })
+  for (const tool of ["biome", "eslint"] as const) {
+    await assert.rejects(repo.output(tool, "src/clean.ts"), {
+      message: new RegExp(
+        `^${tool} didn't report a problem in src/clean\\.ts:\\n`
+      ),
+    })
+  }
 })
 
 test("oxlint always reports files in the same order", async () => {
@@ -67,4 +72,24 @@ test("ESLint's output is what its command prints for the same file or folder", a
     assert.equal(text, printed.replaceAll(`${repo.dir}/`, "").trim())
     assert.deepEqual(text.match(/^src\/.+$/gm), files)
   }
+})
+
+test("ESLint starts once, however many examples it checks", async () => {
+  await using repo = await scratchRepo({
+    "src/one.ts": "export var one = 1\n",
+    "src/two.ts": "export var two = 2\n",
+  })
+  await appendFile(
+    join(repo.dir, "eslint.config.js"),
+    `import { appendFileSync } from "node:fs"\nappendFileSync("starts.log", "started\\n")\n`
+  )
+  await Promise.all([
+    repo.findings("eslint"),
+    repo.output("eslint", "src/one.ts"),
+    repo.output("eslint", "src/two.ts"),
+  ])
+  assert.equal(
+    await readFile(join(repo.dir, "starts.log"), "utf8"),
+    "started\n"
+  )
 })
