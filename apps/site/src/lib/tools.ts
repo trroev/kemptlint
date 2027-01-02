@@ -34,7 +34,10 @@ export type Finding = { file: string; rule: string }
 
 export type Output = { command: string; text: string }
 
+type Printed = { hasFailed: boolean; printed: string }
+
 export type ScratchRepo = AsyncDisposable & {
+  dir: string
   findings: (tool: Tool) => Promise<Finding[]>
   output: (tool: Tool, file: string) => Promise<Output>
 }
@@ -88,13 +91,26 @@ const oxlintReport = z.object({
 })
 
 const eslintReport = z.array(
-  z.object({
+  z.looseObject({
+    errorCount: z.number(),
     filePath: z.string(),
     messages: z.array(
-      z.object({ message: z.string(), ruleId: z.string().nullable() })
+      z.looseObject({ message: z.string(), ruleId: z.string().nullable() })
     ),
   })
 )
+
+type EslintPackage = {
+  ESLint: new (options: {
+    cwd: string
+  }) => {
+    loadFormatter: (name: string) => Promise<{
+      format: (
+        results: z.infer<typeof eslintReport>
+      ) => Promise<string> | string
+    }>
+  }
+}
 
 const OXLINT_PLUGINS: Record<string, string> = {
   next: "nextjs",
@@ -218,7 +234,7 @@ export const scratchRepo = async (
     }),
   ])
 
-  const reportOf = (tool: Tool): Promise<string> =>
+  const runReport = (tool: Tool): Promise<string> =>
     new Promise((done, fail) => {
       execFile(
         binary(tool),
@@ -234,9 +250,52 @@ export const scratchRepo = async (
       )
     })
 
+  let eslintRun: Promise<string> | undefined
+  const reportOf = (tool: Tool): Promise<string> => {
+    if (tool !== "eslint") {
+      return runReport(tool)
+    }
+    eslintRun ??= runReport(tool)
+    return eslintRun
+  }
+
+  const printEslint = async (target: string): Promise<Printed> => {
+    const path = join(repo, target)
+    const results = eslintReport
+      .parse(JSON.parse(await reportOf("eslint")))
+      .filter(
+        ({ filePath }) => filePath === path || filePath.startsWith(`${path}/`)
+      )
+    const { ESLint }: EslintPackage = createRequire(
+      join(kemptlint, "package.json")
+    )("eslint")
+    const formatter = await new ESLint({ cwd: repo }).loadFormatter("stylish")
+    return {
+      hasFailed: results.some(({ errorCount }) => errorCount > 0),
+      printed: await formatter.format(results),
+    }
+  }
+
+  const print = async (tool: Tool, target: string): Promise<Printed> => {
+    const path = join(repo, `${tool}-${target.replaceAll("/", "-")}.log`)
+    await using log = await open(path, "a")
+    const running = spawn(
+      binary(tool),
+      [...(UNSHOWN_ARGS[tool] ?? []), ...COMMANDS[tool], target],
+      {
+        cwd: repo,
+        env,
+        stdio: ["ignore", log.fd, log.fd],
+      }
+    )
+    const [code]: unknown[] = await once(running, "close")
+    return { hasFailed: code === 1, printed: await readFile(path, "utf8") }
+  }
+
   const owned = cleanup.move()
   return {
     [Symbol.asyncDispose]: () => owned.disposeAsync(),
+    dir: repo,
     findings: async (tool) => {
       const findings = REPORTS[tool].read(await reportOf(tool), repo)
       const stray = findings.find(({ file }) => !(file in sources))
@@ -246,24 +305,14 @@ export const scratchRepo = async (
       return findings
     },
     output: async (tool, file) => {
-      const args = [...COMMANDS[tool], file]
-      const path = join(repo, `${tool}-${file.replaceAll("/", "-")}.log`)
-      await using log = await open(path, "a")
-      const running = spawn(
-        binary(tool),
-        [...(UNSHOWN_ARGS[tool] ?? []), ...args],
-        {
-          cwd: repo,
-          env,
-          stdio: ["ignore", log.fd, log.fd],
-        }
-      )
-      const [code]: unknown[] = await once(running, "close")
-      const text = tidy(await readFile(path, "utf8"), repo)
-      if (code !== 1) {
+      const { hasFailed, printed } = await (tool === "eslint"
+        ? printEslint(file)
+        : print(tool, file))
+      const text = tidy(printed, repo)
+      if (!hasFailed) {
         throw new Error(`${tool} didn't report a problem in ${file}:\n${text}`)
       }
-      return { command: [tool, ...args].join(" "), text }
+      return { command: [tool, ...COMMANDS[tool], file].join(" "), text }
     },
   }
 }

@@ -4,6 +4,7 @@ Every build of the site runs the real tools on each page's wrong and right examp
 
 - **The tools run in two scratch repos**, one for the wrong examples and one for the right ones, set up as `init` leaves a repo without Next. Together in one repo, an example could change what a tool says about another.
 - **Each tool runs twice on a wrong example.** Once over all of them, as JSON, to see which Rules fired. Then on the page's file alone, because the summary counts every file and a reader checks one.
+- **ESLint is the exception: it runs once.** It takes over a second to start, so a run for every page was most of the site's build time. Each page's part of that one report goes through ESLint's own formatter, and a test checks that the result is what the command prints. The command adds a line when it finds only warnings, which the formatter doesn't. An example like that can't be published, because a Convention's Rule is always an error.
 - **A wrong example is caught when at least one claimed Rule fires.** `react-compiler` claims a dozen Rules, and no single example breaks them all. A Baseline Rule doesn't count.
 - **A right example must pass every Toolchain, also one with a Gap**, because a reader of any Toolchain may copy it.
 - **The page names its mistake.** The tools' own positions don't work: Biome marks a whole `enum`, ESLint gives a start point, and formatters give nothing.
@@ -11,7 +12,7 @@ Every build of the site runs the real tools on each page's wrong and right examp
 - **Files keep their names only when they come from a folder.** Most Fixtures are named after their Convention, which would tell a reader nothing. Tools check a folder of several files as a whole, because a cycle is only a cycle with both files.
 - **An invisible mistake is tested but not shown.** Printing a CRLF example would look the same as the right one.
 - **Conventions that share a Rule aren't told apart.** Every formatting Convention claims just `format`, and three share ESLint's `no-restricted-syntax`. The package's tests already do this for the Fixtures, so it only matters for a page with its own wrong example. Check there that the output is about the right mistake.
-- **A tool has to exit with 1 when its output is recorded**, which is how all five say they found a problem. That stops most crashes from being published as output. Biome and oxlint also exit with 1 when they can't read a file, but by then they have already caught that file once.
+- **A tool has to exit with 1 when its output is recorded**, which is how they say they found a problem. For ESLint, its report must have an error for that page instead. That stops most crashes from being published as output. Biome and oxlint also exit with 1 when they can't read a file, but by then they have already caught that file once.
 - **Right examples have their own `tsconfig.json`**, because the site itself has no React. It takes the types from the Fixtures' packages.
 - **The scratch repos have `next` installed but Biome's Next Rules off.** An example may import from Next, but most readers don't have its Rules.
 - **They use kemptlint's tsconfig**, like the examples' own type check. Without `noUncheckedIndexedAccess`, the typed Rules would reject a check that the type checker demands.
