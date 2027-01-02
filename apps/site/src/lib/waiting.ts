@@ -1,18 +1,6 @@
 import type { ConventionId } from "./conventions.ts"
 
 export const WAITING: readonly ConventionId[] = [
-  "no-default-export",
-  "no-export-star",
-  "sorted-imports",
-  "sorted-named-imports",
-  "max-params",
-  "no-console",
-  "no-semicolons",
-  "double-quotes",
-  "line-width",
-  "two-space-indent",
-  "arrow-parens",
-  "trailing-commas",
   "no-floating-promises",
   "no-nested-promises",
   "throw-only-errors",
